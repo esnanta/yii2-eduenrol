@@ -20,7 +20,7 @@ class ProjectController extends Controller
      */
     public function actionSetup(): int
     {
-        $result = $this->confirmTarget('Prepare application files and apply News migrations');
+        $result = $this->confirmTarget('Prepare application files and apply project migrations');
         if ($result !== ExitCode::OK) {
             return $result;
         }
@@ -72,10 +72,10 @@ class ProjectController extends Controller
         return $this->applyMigrations();
     }
 
-    /** Apply required News migrations to the configured database. */
+    /** Apply required project migrations to the configured database. */
     public function actionMigrate(): int
     {
-        $result = $this->confirmTarget('Apply News migrations');
+        $result = $this->confirmTarget('Apply project migrations');
         return $result === ExitCode::OK ? $this->applyMigrations() : $result;
     }
 
@@ -83,9 +83,14 @@ class ProjectController extends Controller
     {
         $db = Yii::$app->db;
         if ($db->driverName !== 'mysql' || Yii::$app->authManager->db !== $db) {
-            $this->stderr("News migration history and RBAC must share the configured MySQL connection.\n");
+            $this->stderr("Project migration history and RBAC must share the configured MySQL connection.\n");
             return ExitCode::CONFIG;
         }
+        if ($db->tablePrefix !== '') {
+            $this->stderr("Project migrations require an empty DB_TABLE_PREFIX.\n");
+            return ExitCode::CONFIG;
+        }
+
         $database = $db->createCommand('SELECT DATABASE()')->queryScalar();
         if (!is_string($database) || $database === '') {
             $this->stderr("Select a MySQL database in the application configuration.\n");

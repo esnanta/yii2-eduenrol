@@ -35,6 +35,6 @@ See [Starter Kit console commands](../docs/console.md) for standard routes.
 
 ## Usage Notes
 
-- **Installation and migration:** See [Installation and Deployment](README.md).
-- **Dummy data:** Available only in `dev` and `test` environments. Existing data and files are preserved.
+- **Installation and migration:** See [project database setup](../docs/project/console.md) for the fresh-install workflow.
+- **Dummy data:** Existing routes depend on the News sample schema and models. Project installation does not invoke them.
 - **Code generation:** Requires Composer development dependencies. Generate `master` before `transaction`. See the [generator guide](modules/generator/README.md) and [configuration](modules/generator/config/generator.php).
