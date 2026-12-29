@@ -9,7 +9,7 @@ Before starting any project task, read and follow:
 - [AGENTS.md](../AGENTS.md) — HOW TO WORK.
 - [Software Engineering Principles](se_principle.md) — HOW TO DESIGN.
 - [Testing Principles](testing_principles.md) — HOW TO TEST.
-- [TODO README](../todo/README.md) — WHAT TO IMPLEMENT.
+- [TODO README](../project/todo/README.md) — WHAT TO IMPLEMENT.
 
 These project-specific instructions complement the upstream starter-kit instructions. Do not duplicate or unnecessarily modify upstream instructions. If a required reference is missing, report it and prepare its creation as an approved project task rather than inventing its contents.
 
