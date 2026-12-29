@@ -1,0 +1,353 @@
+# Yii2 EduEnrol — Project Instructions
+
+**Role: PROJECT-SPECIFIC DEVELOPMENT RULES.**
+
+## 1. Required References
+
+Before starting any project task, read and follow:
+
+- [AGENTS.md](../AGENTS.md) — HOW TO WORK.
+- [Software Engineering Principles](se_principle.md) — HOW TO DESIGN.
+- [Testing Principles](testing_principles.md) — HOW TO TEST.
+- [TODO README](../todo/README.md) — WHAT TO IMPLEMENT.
+
+These project-specific instructions complement the upstream starter-kit instructions. Do not duplicate or unnecessarily modify upstream instructions. If a required reference is missing, report it and prepare its creation as an approved project task rather than inventing its contents.
+
+## 2. Project Foundation
+
+Yii2 EduEnrol is based on Yii2 Starter Kit.
+
+- Upstream: https://github.com/esnanta/yii2-starter-kit
+- Project: https://github.com/esnanta/yii2-eduenrol
+- Standardization reference: https://github.com/esnanta/yii2-news
+
+The maintainer establishes a clean Yii2 Starter Kit baseline in `dev` before project-specific implementation begins. Record the upstream revision and the legacy reference revision. Follow the technology stack of the selected starter-kit baseline, including PHP 8.4 where applicable.
+
+Preserve the upstream starter kit whenever possible. Prefer project-specific additions, native Yii2 and PHP features, and existing extension mechanisms over direct modifications to starter-kit files.
+
+Keep `/AGENTS.md` and the upstream software engineering and testing principles unchanged. Document unavoidable starter-kit modifications under `/docs/project/`.
+
+Yii2 News is a reference for engineering conventions, generator implementation, migration organization, and development workflow, not a source of EduEnrol business requirements. Adapt its implementation selectively.
+
+## 3. Primary Objective
+
+The primary objective is to reorganize the existing Yii2 EduEnrol application using Yii2 Starter Kit as its foundation. This is incremental structural refactoring with approved technical changes, not a redesign of the application.
+
+The existing Yii2 EduEnrol implementation in `main` is the authoritative reference for:
+
+- Domain database schema and data relationships.
+- Business rules, validation, scenarios, and status transitions.
+- Application workflows and existing features.
+- Authentication and authorization requirements from a business perspective.
+- Backend and frontend functionality and user-facing behavior.
+- Existing public URLs and API contracts, where applicable.
+- Existing Modernize Bootstrap 5 visual presentation and layouts.
+
+The completed implementation in `dev` must preserve functional equivalence with `main`, except for explicitly approved changes. Intermediate stages may be incomplete; record outstanding functionality and do not claim equivalence prematurely.
+
+Changes may include file organization, namespaces, inheritance, generated MVC structure, technical database naming, removal of obsolete dependencies, and integration with starter-kit mechanisms.
+
+Do not change business requirements, introduce unrelated features, or redesign existing workflows. Prefer the smallest changes necessary to achieve a maintainable and upgrade-friendly codebase.
+
+## 4. Branch Policy
+
+All implementation changes, including code, migrations, configuration, tests, and documentation, must be made exclusively on `dev`.
+
+- Use `main` as the read-only reference for existing Yii2 EduEnrol functionality.
+- Use `dev` as the starter-kit integration and development branch.
+- The maintainer commits the clean starter-kit baseline before incremental implementation begins.
+- Port functionality selectively from `main` to `dev`; do not blindly merge or copy legacy implementations.
+- Preserve unrelated working-tree changes.
+- Do not modify `main`.
+- Do not commit or push changes; these operations belong to the maintainer.
+
+Verify the working branch before modifying files. Avoid repetitive or unnecessary Git verification procedures. Integration into `main` requires explicit maintainer approval.
+
+## 5. Database Compatibility and Migrations
+
+The existing Yii2 EduEnrol database in `main` is the authoritative domain schema. Preserve domain semantics and functional compatibility rather than requiring physical schema identity where approved technical changes apply.
+
+All project-owned tables must use the `t_` prefix, following the Yii2 News convention. Preserve original starter-kit table names, including authentication, RBAC, migration, and storage tables. Do not introduce a global `tablePrefix` setting that changes starter-kit table names. Define project table names explicitly in migrations and generated models. Maintain a mapping of legacy and target table names where necessary.
+
+Preserve, except where explicitly approved:
+
+- Domain tables, columns, names, types, lengths, nullability, and defaults.
+- Primary keys, foreign keys, indexes, and constraints.
+- Existing records, valid historical values, and data relationships.
+- Status values and their meanings, and timestamp semantics.
+- Migration identities and history where retained migrations or legacy upgrades apply.
+
+The approved removal of Dektrium and adoption of starter-kit authentication and RBAC may require technical changes to user-related tables and references. Preserve the associated domain relationships and access requirements. Do not assume that a legacy user identifier can be reused without checking its mapping.
+
+Preserve the original starter-kit migrations. Organize project-specific migrations under:
+
+- `common/migrations/project/db/`
+- `common/migrations/project/rbac/`
+- `common/migrations/project/seed/`
+- `common/migrations/project/dummy/`
+
+Keep schema, RBAC, required seed data, and optional dummy data separate. Use native Yii2 migration APIs and PHP where practical. Preserve dependencies and execution order. Do not replay previously applied migrations or silently rewrite applied migration history.
+
+Analyze legacy migrations before deciding which can be retained and which require an approved replacement or compatibility migration. A fresh installation must produce the approved target schema without requiring a legacy database.
+
+The requirement and strategy for upgrading existing installations or transferring production data must be evaluated and approved separately. Do not assume legacy data can be discarded, overwrite production data, or perform destructive transformations. If legacy upgrades are required, use an approved, data-preserving migration strategy and verify convergence with the fresh-install target schema.
+
+If further schema or persistence changes appear necessary, identify the incompatibility, explain the alternatives and impact, and obtain explicit maintainer approval before implementation.
+
+## 6. Models and Generator
+
+Use the project generator provided by:
+
+`project/modules/generator/`
+
+Use the Yii2 News generator as the standardization reference. Prefer adapting existing capabilities over creating a separate generator architecture. Keep project-specific configuration separate from upstream implementation whenever practical.
+
+Use the approved EduEnrol database schema as the source of truth for model generation.
+
+- Generate schema-owned Base Models from the database.
+- Preserve application-specific validation, behaviors, relations, query scopes, constants, scenarios, and business logic in application-owned models.
+- Generate project MVC foundations, including Models, Search Models, Controllers, and Views, through the project generator.
+- Reuse the master-data CRUD, transaction CRUD, and search generation conventions from Yii2 News, adapting templates to the approved Bootstrap 5 integration where necessary.
+- For specialized workflows, generate the applicable foundation first, then implement business-specific behavior in application-owned files. If existing generator capabilities cannot support the required foundation, report the limitation and agree on an extension before bypassing generation.
+- Do not manually modify generated Base Models or overwrite application-owned files during routine regeneration.
+- Support dry-run and preserve existing files by default. Review generated changes before integration.
+
+Use the starter-kit persistence foundation for audit, UUID, optimistic locking, and soft deletion where compatible with the approved database and application behavior.
+
+If the existing database does not satisfy a generator requirement:
+
+1. Identify the exact incompatibility.
+2. Review generator configuration and persistence implementation.
+3. Evaluate compatibility with existing business behavior.
+4. Report the alternatives and implications.
+5. Obtain maintainer approval before changing the database or persistence contract.
+
+Do not automatically modify the database or weaken the generator persistence contract. Do not put EduEnrol-specific business rules into general-purpose generator templates.
+
+## 7. Native Yii2 Implementation
+
+Follow Yii2 MVC conventions, DRY, KISS, and YAGNI. Prefer native Yii2 and PHP features and existing starter-kit implementations.
+
+Dektrium User and Dektrium RBAC must not be carried into the new implementation, including `esnanta/dektrium-user`, `esnanta/dektrium-rbac`, and `dektrium` user or RBAC namespaces. Use starter-kit authentication, user management, and native Yii2 RBAC instead. Do not introduce legacy Dektrium wrappers or compatibility controllers.
+
+Preserve business-specific access requirements, role and permission semantics, and the relationship between user accounts and applicant records. Distinguish account registration from enrollment or applicant registration according to the existing application.
+
+Do not use legacy Mootensai persistence implementations, including:
+
+- `mootensai\behaviors\UUIDBehavior`
+- `mootensai\relation\RelationTrait`
+- `mootensai\components\OptimisticLockValidator`
+
+Replace legacy implementations with native Yii2 features and starter-kit persistence where compatible. Review validation, relationships, audit behavior, optimistic locking, soft deletion, and related-record persistence before replacing legacy code.
+
+Use the project generator instead of Mootensai Enhanced Gii or Kartik Gii. Do not blindly import legacy Composer or npm dependencies. Evaluate each dependency against actual business and technical requirements, and follow upstream approval rules before adding, removing, or upgrading packages.
+
+Do not introduce unnecessary dependencies, architectural layers, or abstractions. Do not rewrite working business logic merely to satisfy an architectural pattern.
+
+## 8. MVC Structure
+
+Preserve Yii2 MVC conventions. Keep canonical shared domain models under `common/models/` and schema-owned generated models under the generator-defined base-model namespace. Keep application-owned models separate from generated models.
+
+Place project-specific backend MVC implementations under:
+
+- `backend/controllers/`
+- `backend/models/`
+- `backend/models/search/`
+- `backend/views/`
+
+Place frontend MVC implementations under the corresponding `frontend/` directories. Keep the project generator under `project/modules/generator/`, not the domain MVC implementation.
+
+Preserve original starter-kit modules wherever possible. Disable incompatible or unnecessary access paths rather than deleting original modules solely because the project does not use them.
+
+When relocating or implementing MVC files:
+
+- Preserve controller actions, workflows, validation, scenarios, and business rules.
+- Preserve search filters, sorting, forms, and input handling.
+- Preserve existing functionality, access requirements, and persistence behavior.
+- Update namespaces, imports, routes, and references as required.
+- Review navigation, routing, RBAC, and direct access permissions.
+- Prevent incompatible or duplicate write paths to the same database tables.
+
+Use services or shared components only when justified by existing business responsibilities. Do not introduce a new workflow merely because MVC files have been relocated or generated.
+
+## 9. Theme and Frontend Compatibility
+
+Preserve the existing Modernize Bootstrap 5 theme used by Yii2 EduEnrol in both backend and frontend. Standardize theme organization separately from application MVC using the following target locations:
+
+- `backend/web/themes/modernize/`
+- `frontend/web/themes/modernize/`
+
+Use native Yii2 theme management, including `yii\base\Theme`, `pathMap`, `basePath`, `baseUrl`, layouts, and `yii\web\AssetBundle`.
+
+Keep application and CRUD views in their normal MVC directories. Keep theme-specific layouts, navigation, headers, footers, presentation assets, and necessary view overrides in the theme structure. Do not move all business views into the theme or place business logic in layouts or asset bundles. Controllers should not depend on a particular theme implementation unnecessarily.
+
+Establish Bootstrap 5 compatibility before extensive CRUD view generation. Review ActiveForm, GridView, pagination, navigation, modal, and third-party widget compatibility. Prevent incompatible or duplicate Bootstrap CSS and JavaScript from loading on the same page. Do not globally replace starter-kit assets without evaluating the impact and obtaining required approval.
+
+Preserve existing visual presentation, layouts, navigation, public functionality, enrollment forms, and application workflows. Remove obsolete Dektrium-specific view mappings and adapt authentication views to the starter kit without reintroducing Dektrium.
+
+Preserve existing public URLs and API contracts where applicable. Do not introduce new API features or redesign the interface without maintainer approval. Report unavoidable compatibility changes before implementation.
+
+## 10. Starter Kit Preservation
+
+Keep original starter-kit files and implementations as close to upstream as reasonably possible. Prefer, in order:
+
+1. Existing starter-kit implementations.
+2. Native Yii2 configuration and extension mechanisms.
+3. Project-specific additions.
+4. Minimal modifications to original starter-kit files.
+
+Do not replace an entire starter-kit file or module when a smaller integration change is sufficient. Preserve original files in their original locations wherever practical.
+
+The presence of an original starter-kit implementation does not require enabling it when its behavior is incompatible with EduEnrol. Review access paths and configuration to prevent incompatible upstream implementations from interfering with project functionality.
+
+Document unavoidable upstream modifications in `docs/project/starter-kit-overrides.md`, including the affected files, reasons, and relevant upgrade implications.
+
+The project must remain reasonably easy to update when a new starter-kit version becomes available.
+
+## 11. Console Integration
+
+Reuse existing starter-kit console commands wherever practical. Port legacy EduEnrol console functionality selectively.
+
+Integrate the project generator and project migrations using the established directories, dependencies, and execution order. Preserve required application setup and maintenance behavior. Keep optional dummy data separate from normal installation.
+
+Do not introduce unnecessary console commands or duplicate existing functionality. Ensure console integration does not introduce unapproved database changes.
+
+Document actual project-specific console commands under `docs/project/console.md`.
+
+## 12. Project Documentation
+
+Maintain concise project-specific documentation under `/docs/project/`. Prioritize:
+
+- Project console commands.
+- Local installation.
+- Hosting installation and deployment.
+- Starter-kit modifications.
+- Important project-specific configuration.
+- Essential maintenance and upgrade procedures.
+
+Do not duplicate existing starter-kit documentation. Do not create unnecessary documentation files or empty placeholders.
+
+Maintain the project README to reflect the current implementation while preserving relevant upstream guidance. Document implemented behavior only.
+
+Keep implementation plans, task checklists, progress, and detailed implementation findings under `/todo/`.
+
+## 13. Implementation Workflow
+
+Follow `/todo/README.md`. Prepare and approve implementation plans before non-trivial changes. Keep scope, checklists, acceptance criteria, dependencies, and progress in `/todo/`.
+
+Use `main` as the functional reference and the starter-kit baseline in `dev` as the implementation foundation. Begin with a general legacy inventory, then analyze business rules in detail for each approved implementation stage.
+
+The initial roadmap is:
+
+| Stage | Scope |
+| --- | --- |
+| 00 | Starter Kit Baseline (maintainer) |
+| 01 | Project Instructions and Legacy Inventory |
+| 02 | Database Analysis and Migration Plan |
+| 03 | Database Migration |
+| 04 | Project Generator Integration |
+| 05 | Model Generation |
+| 06 | Modernize Theme and Bootstrap 5 Integration |
+| 07 | User and RBAC Integration |
+| 08 | Master Data Implementation |
+| 09 | Applicant Management |
+| 10 | Applicant Related Data |
+| 11 | Enrollment Business Workflow |
+| 12 | Frontend Integration |
+| 13 | Supporting Features |
+| 14 | Functional Verification |
+| 15 | Installation and Release Verification |
+
+This roadmap is provisional. Refine stage boundaries and dependencies after inspecting the legacy application; obtain approval for material changes. Create detailed stage plans and corresponding execution prompts when needed, rather than generating unnecessary placeholders in advance.
+
+For each functional group:
+
+1. Analyze relevant legacy models, controllers, views, migrations, configuration, and workflows in `main`.
+2. Identify business rules, relationships, validation, status transitions, authorization, and observable behavior.
+3. Review compatibility with the approved target schema and starter-kit mechanisms.
+4. Generate the required MVC foundation in `dev`.
+5. Implement the existing business rules in application-owned code.
+6. Provide relevant verification commands and acceptance criteria for maintainer execution.
+7. Review the reported results before treating the stage as verified.
+
+Analyze master data, applicants, related applicant records, enrollment workflows, and supporting features according to the actual legacy implementation. Do not infer business rules merely from model names.
+
+Keep execution prompts concise and focused on the corresponding implementation plan. Do not repeat general project instructions in every prompt. Avoid unnecessary verification steps, redundant approval requests, and repetitive reports.
+
+Do not expand approved scope without maintainer approval. Report unrelated improvement opportunities rather than implementing them automatically.
+
+## 14. Execution and Verification Policy
+
+### Agent-Executed Operations
+
+The agent may use terminal commands and development tools for ordinary source-code development, including:
+
+- Reading and searching repository files.
+- Inspecting Git history and comparing branches.
+- Reviewing source-code differences.
+- Creating and editing implementation files.
+- Performing necessary read-only repository checks.
+
+Perform these operations directly when needed. Do not delegate routine source-code inspection or Git verification to the maintainer. Keep repository checks proportional to the task.
+
+### Maintainer-Executed Operations
+
+The maintainer is responsible for executing application commands and tests, and for committing, pushing, merging, and deploying changes.
+
+The agent must not execute:
+
+- Yii console commands.
+- Database migrations and SQL operations.
+- Model, CRUD, and search generator commands, including dry-run commands.
+- Application setup and maintenance commands.
+- PHP lint and testing commands.
+- Codeception and other automated tests.
+- Composer or npm installation and build commands.
+- Docker, Make, or taskctl commands that execute application operations.
+- Application servers, runtime services, or deployment commands.
+
+Instead, provide the exact commands or scripts required for the maintainer to execute manually. Use actual commands available in the current implementation.
+
+Keep commands concise and relevant. Explain prerequisites, expected results, and important safety considerations only when necessary. Clearly identify alternative commands that should not both be executed. Do not include routine Git checks or destructive database operations in routine verification scripts.
+
+### Verification Results
+
+When manual verification is required:
+
+1. Complete the approved source-code implementation to the extent possible before runtime operations are required.
+2. Provide the relevant commands or scripts to the maintainer.
+3. Wait for the maintainer to report the execution results before proceeding with dependent work.
+4. Analyze the reported results and correct implementation issues where necessary.
+5. Update the implementation plan based on actual verification evidence.
+
+Do not repeatedly request unrelated checks. Do not mark unexecuted, pending, or blocked tests as successful. Distinguish implementation completion from runtime verification completion.
+
+Verification must prioritize:
+
+- Conformance with the approved target database schema and preservation of domain data relationships.
+- Existing business behavior, enrollment rules, and application workflows.
+- Authentication and authorization compatibility.
+- Model, relationship, and persistence compatibility.
+- MVC functionality and generator consistency.
+- Modernize Bootstrap 5 presentation and asset compatibility.
+- Starter-kit preservation.
+- Fresh-install compatibility and legacy upgrade compatibility if approved and applicable.
+
+## Core Rule
+
+Preserve the business rules, data relationships, application workflows, and functional behavior of Yii2 EduEnrol. Standardize the database and MVC implementation, replace obsolete dependencies, preserve the Modernize Bootstrap 5 theme, and minimize modifications to the upstream Yii2 Starter Kit. Implement all changes incrementally.
+
+## Approved Technical Changes
+
+The following project-level decisions are approved:
+
+- Establish Yii2 Starter Kit as the clean baseline on `dev`, retaining `main` as the read-only functional reference.
+- Apply the `t_` prefix to project-owned tables while preserving starter-kit table names.
+- Remove Dektrium User and RBAC from the new implementation and adopt starter-kit authentication and native Yii2 RBAC.
+- Standardize MVC generation through `project/modules/generator/`, using Yii2 News as the engineering reference.
+- Preserve Modernize Bootstrap 5 and separate its theme management from application MVC using native Yii2 mechanisms.
+- Implement existing business rules incrementally from `main`.
+
+These decisions approve the direction of technical changes, not arbitrary schema transformations, dependency changes, or unrelated workflow redesign. Detailed implementation plans remain subject to the approval workflow.
+
+Persistence normalization, specific legacy user/data mappings, production-data migration requirements, and the precise Bootstrap 5 integration strategy must be evaluated at their respective stages. Additional database or persistence changes require explicit maintainer approval. Where a legacy upgrade path is required, approved technical changes must preserve valid data and business semantics and converge with the approved fresh-install target schema.
