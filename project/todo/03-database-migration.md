@@ -1,0 +1,107 @@
+# Stage 03: Database migration
+
+**Role:** WHAT TO IMPLEMENT.
+
+**Status:** Approved for implementation; runtime verification pending. Stage 02 source analysis is complete. This is the only active implementation task.
+
+## Objective and references
+
+Implement the fresh-install EduEnrol database schema using native Yii2 migrations, preserving the starter-kit foundation and the approved domain semantics.
+
+- [Project instructions](../../.agents/project.md) and [TODO workflow](README.md).
+- [Completed Stage 02 analysis](02-database-analysis.md) and [schema inventory](02-database-schema-inventory.md).
+- [Authoritative legacy DDL](../../sql/zttrhcuc_psb.sql) on dev; main is the read-only functional reference.
+- Yii2 News common/migrations/ is the engineering reference, not a source of EduEnrol business data.
+
+Use the Stage 02 inventory for exact columns, types, defaults, keys, collations, indexes and FK actions. Preserve those definitions except for the explicitly approved adaptations below. Report discrepancies or further schema changes for approval rather than guessing.
+
+## Approved scope and decisions
+
+| Decision | Approved direction |
+| --- | --- |
+| Installation | Fresh installation on a disposable MySQL 8.4 database first; no legacy production transfer. |
+| Domain tables | Create the 27 project-owned tables listed below with explicit t_ names and no global DB table prefix. |
+| Conditional tables | Retain all six conditional tables with their legacy persistence definitions; do not generate their MVC. |
+| Geographic references | Defer the four geographic tables until actual usage is confirmed. Do not change their natural keys. |
+| Persistence | Normalize the 20 mutable core tables listed below; preserve the counter and six conditional tables. |
+| Audit | UTC DATETIME for normalized audit timestamps; retain business date types and semantics. |
+| Counter | Preserve VARCHAR(8) primary key and legacy allocation/persistence definitions. |
+| Content and accounts | Reuse original starter-kit tables and migrations. No new duplicate Page, user or RBAC schema. |
+| Required seeds | Include reviewed non-personal reference values with preserved keys and meanings; do not invent office/event records or seed real accounts/applicants. |
+| Console | Reuse existing project/setup and project/migrate, using generic Project terminology for reusable infrastructure. |
+| Optional dummy data | Excluded from Stage 03. |
+| Future transfer | Historical data conversion, production transfer and detailed content/account/RBAC data migration are separate tasks. |
+
+### Table mapping
+
+For each entry, map tx_<name> to t_<name>. The designated export has 38 tables: 27 retained project tables and 11 mapped to starter-kit mechanisms.
+
+| Group | Retained names (without prefix) | Count |
+| --- | --- | ---: |
+| Master | office, employment, staff, course, document, educational_stage, income, occupation, religion, residence, semester, transportation | 12 |
+| Enrollment | event, counter | 2 |
+| Applicant | applicant, applicant_almamater, applicant_document, applicant_family, applicant_grade | 5 |
+| Assets | asset_category, asset | 2 |
+| Conditional | applicant_standing, dashblock, import_data, import_attribute, notification, site_link | 6 |
+| Total | | 27 |
+
+The first four groups excluding counter (20 tables) are the normalized mutable core tables. The other seven retain the legacy persistence definitions. Do not expand generator eligibility or modify the generator configuration in this stage.
+
+Reuse starter-kit mechanisms for tx_page, tx_user, tx_profile, tx_token, tx_social_account, tx_session, tx_auth_assignment, tx_auth_item, tx_auth_item_child, tx_auth_rule and tx_migration. Preserve original starter-kit table names and migration identities. The existing session/token/provider mechanisms need not be physical one-to-one copies. Do not import old migration ledgers or serialized RBAC rules. Do not create t_page or t_user. Retain the existing staff-user physical FK against the mapped starter-kit user table; do not add inferred applicant ownership or audit FKs without approval.
+
+### Persistence adaptations
+
+For the 20 normalized tables, use the existing project persistence contract as documented in Stage 02 and project/modules/generator/config/project-persistance.php:
+
+- Preserve compatible existing id types, PK definitions, domain fields and status values.
+- uuid: VARCHAR(36) NOT NULL; do not add a unique UUID index unless separately approved.
+- created_at: UTC DATETIME NOT NULL; updated_at and deleted_at: nullable UTC DATETIME.
+- created_by, updated_by, deleted_by: nullable, preserving compatible actor ID types.
+- verlock: integral NOT NULL DEFAULT 0; is_deleted: compatible integral/boolean NOT NULL DEFAULT 0.
+- Preserve business dates, existing FK actions, indexes and collations except for approved endpoint/name changes.
+- Do not silently reinterpret legacy sentinel values or deletion semantics; historical backfill is outside this fresh-install task. If exact types, default expressions, or constraints conflict with the approved contract, report the issue and request approval for further changes.
+- Preserve counter and conditional-table persistence as defined in the authoritative DDL, including missing fields and legacy key types. Do not weaken the generator validator to accommodate them.
+
+## Implementation sequence and checklist
+
+- [ ] Read required instructions and Stage 02 evidence; verify dev and preserve unrelated changes. Confirm the approved 27-table mapping against the authoritative DDL.
+- [ ] Preserve core DB and RBAC migrations and their ledgers. Organize new schema migrations under common/migrations/project/db/ using native Yii2 Migration APIs, explicit physical table names, unique migration identities and dependency-ordered timestamps.
+- [ ] Create parent/lookup and master tables first (office before employment/staff, category before asset); create event and counter with actual dependencies respected; create applicant before its related records; retain all six conditional tables, including import_data before import_attribute. Use a separate relation/index migration where useful; do not duplicate indexes or alter FK actions silently.
+- [ ] Apply the approved 20-table persistence normalization at creation time. Keep the counter and conditional definitions unchanged except table names and mapped FK endpoints. Document exact deltas against the source inventory.
+- [ ] Implement reversible down operations where safe, reversing FK/dependency order; explicitly document MySQL implicit DDL commits and rollback limitations. No destructive reset scripts or legacy SQL imports.
+- [ ] Prepare required reference seed migrations under common/migrations/project/seed/. Review course, document classification, educational_stage, employment, income, occupation, religion, residence, semester and transportation against supporting legacy data sources. Include only evidenced required values, stable keys and valid audit/UUID values for normalized tables; report unresolved sets rather than guessing. Seeds must not depend on project RBAC roles because the existing orchestration applies DB/seed before RBAC. Do not seed actual people, accounts, private files, applicants or fictional office/event defaults.
+- [ ] Preserve native starter-kit RBAC. Use common/migrations/project/rbac/ only for explicitly approved permissions; defer detailed enrollment permission translation to the appropriate task. Keep dummy/ optional and do not invoke dummy routes.
+- [ ] Review console/controllers/ProjectController.php and existing migration configuration. Reuse project/setup and project/migrate. Replace News-specific messages/comments with generic Project/project terminology (e.g. “Apply project migrations”, “Project migration history and RBAC must share the configured MySQL connection”), not EduEnrol-specific branding. Apply the same generic naming to other shared migration-related infrastructure touched by this task where straightforward and reusable. Keep domain-specific rules/data in project-owned migrations; do not introduce extra abstractions or perform a repository-wide rebranding. Preserve confirmation, database checks, migration paths, exit codes and core role validation. Report unrelated News-specific dummy/generator assumptions instead of implementing them.
+- [ ] Update relevant actual console documentation for implemented migration behavior; avoid claiming deferred commands/features work. Follow project documentation rules and avoid duplicate upstream guides.
+- [ ] Prepare focused schema/seed verification test scripts in the existing test structure. Cover the approved tables, column/key/default definitions, FK endpoints/actions, required seeds, original core tables/ledgers, and repeat migration behavior. Use isolated disposable test data, no production data or secrets. Do not execute scripts, tests, SQL, Yii commands, lint, builds or generators.
+- [ ] Review source changes and Git diff. Record implementation files, exact schema deltas, deferred issues and test preparation status in this plan or a linked supporting analysis under project/todo/.
+- [ ] Provide exact maintainer-only verification commands in one fenced code block. Wait for reported results; resolve issues within the approved scope and update progress without executing runtime commands.
+- [ ] Record maintainer verification evidence and stop. Do not create or start Stage 04 automatically.
+
+## Acceptance criteria
+
+- A fresh disposable MySQL 8.4 database can be built through existing project setup/migration commands without importing the legacy dump.
+- All 27 approved project tables exist with explicit t_ names; all original starter-kit names and migration identities are preserved. No duplicate legacy authentication, Page or RBAC tables are created; deferred geography remains outside scope.
+- Domain columns, defaults, types, PKs, indexes, FK actions, collation and status semantics match the approved mapping, with the 20-table persistence changes documented and seven compatibility-first definitions preserved.
+- Required reference seeds contain reviewed values only. Optional dummy and production data are excluded. Core and project migrations apply in dependency order and a repeat migration has no pending work.
+- Shared migration infrastructure uses generic Project terminology and remains reusable without introducing unnecessary architecture. Existing target confirmation and safety checks remain intact.
+- Verification scripts are prepared, maintainer results are recorded, and deviations are resolved or explicitly blocked. Source completion alone is not runtime verification.
+
+## Maintainer verification
+
+Use a new empty disposable development database, with dependencies already installed, environment configured, and DB_TABLE_PREFIX empty. Verify the target shown by each existing console confirmation before accepting. Keep testing on a separate disposable test database where required. After implementation, Codex must provide one executable command block using the actual available setup/migrate routes and targeted verification scripts it prepared. Existing routes include php console/yii project/setup and php console/yii project/migrate (the latter checks repeat migration behavior). Do not provide invented test routes or destructive operations. Document prerequisites, expected evidence and any mutually exclusive alternatives. The maintainer executes the commands; Codex reviews reported results only.
+
+## Out of scope
+
+Legacy production import/transfer, historical backfill and sentinel conversion, account/content data transfer, detailed project RBAC implementation, geographic tables, generator configuration and generation, MVC/business logic, theme integration, package changes, optional dummy implementation and unrelated News cleanup. Any further schema change requires maintainer approval.
+
+## Progress
+
+- [x] Stage 02 source analysis completed.
+- [x] Stage 03 fresh-install scope and generic Project console naming approved by maintainer.
+- [ ] Source implementation complete.
+- [ ] Verification scripts prepared and command block delivered.
+- [ ] Maintainer runtime verification complete.
+- [ ] Stage 03 closed after review.
+
+Runtime verification: not performed. Stage 04: not authorized.

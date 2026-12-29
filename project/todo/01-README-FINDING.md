@@ -36,8 +36,8 @@ The plan is authoritative for task scope and progress. Prompts reference it rath
 | --- | --- | --- | --- |
 | 00 | Starter Kit Baseline | Confirm upstream revision and baseline | Pending confirmation |
 | 01 | Project Instructions and Legacy Inventory | Approve initial inventory and roadmap | Completed (preparation approved) |
-| 02 | [Database Analysis and Migration Plan](02-database-analysis.md) | Approve schema mapping and persistence decisions | Approved for analysis; pending execution |
-| 03 | Database Migration | Fresh schema verified; upgrade only if approved | Pending |
+| 02 | [Database Analysis and Migration Plan](02-database-analysis.md) | Approve schema mapping and persistence decisions | Completed (fresh-install scope approved) |
+| 03 | [Database Migration](03-database-migration.md) | Fresh schema verified; upgrade only if approved | Approved for implementation; verification pending |
 | 04 | Project Generator Integration | EduEnrol settings and reviewed preview | Pending |
 | 05 | Model Generation | Reviewed base models, application models and queries | Pending |
 | 06 | Modernize Theme and Bootstrap 5 Integration | Backend/frontend assets and layouts compatible | Pending |
@@ -71,4 +71,4 @@ Stages 00–02 are gates for schema work. Resolve user references before migrati
 
 ## Next action
 
-Execute the approved [Stage 02 plan](02-database-analysis.md) using its [execution prompt](02-database-analysis.prompt.md). Stage 02 is analysis only; Stage 03 requires separate migration approval. Runtime commands and tests are maintainer-executed. No application operations were performed during initial preparation.
+Execute the approved [Stage 03 plan](03-database-migration.md) using its [execution prompt](03-database-migration.prompt.md). Stage 02 source analysis is complete. Stage 03 is limited to fresh-install migrations and their verification preparation; legacy data transfer remains separately gated. Use generic Project terminology in reusable infrastructure. The maintainer executes all runtime commands and tests. Stage 04 is not authorized.

@@ -1,6 +1,6 @@
 # Stage 02: Database analysis and migration plan
 
-**Status:** Source analysis complete. Target design and Stage 03 implementation await approval under the active task workflow.
+**Status:** Completed (source analysis). Maintainer approved the Stage 03 fresh-install scope; see the handoff below.
 
 ## Objective
 
@@ -46,7 +46,7 @@ Perform read-only repository inspection. If actual database metadata is needed, 
 - [x] Content Module reuse approved as project direction.
 - [x] `sql/zttrhcuc_psb.sql` designated by maintainer as authoritative legacy schema reference.
 - [x] Detailed database analysis.
-- [ ] Maintainer approval of target schema, persistence changes and migration/data-transfer strategy.
+- [x] Maintainer approval of the Stage 03 fresh-install scope and persistence direction. Legacy transfer and unresolved technical deviations require separate approval.
 - Runtime verification: not performed; not required for source-only analysis unless missing evidence warrants maintainer checks.
 
 ## Source review
@@ -112,3 +112,11 @@ Map profile `user_id`, locale, name fields and verified avatar references to `us
 5. If separately authorized, rehearse transfer into an independently built target. Back up database and files together, map users and parents before dependent rows, validate counts, relationships, historical statuses, times and file checksums, and compare the resulting schema to a fresh install. Record all exceptions and confirm deterministic reruns. MySQL DDL may commit implicitly. Plan a recoverable cutover and account for new target writes before rollback.
 
 **Approval gate.** Fresh install is the proposed first implementation scope. Confirm which conditional tables and seed sets to include, per-table persistence changes and historical sentinel policy, content and account/RBAC mappings, and whether production transfer is needed later. Exact upstream baseline provenance and deployed schema remain unknown. A transfer review would need sanitized DDL, migration identifiers, timezone and aggregate gap/collision counts from an isolated development copy. The designated schema supports the source analysis without a live database check. No runtime verification is required for this stage.
+
+## Maintainer decision and handoff
+
+The maintainer confirmed Stage 02 complete and authorized the Stage 03 fresh-install scope in [03-database-migration.md](03-database-migration.md). Retain the 27 project-owned tables from the authoritative 38-table export, reuse starter-kit mechanisms for the other 11 legacy tables, defer geographic tables, normalize only the designated mutable generated tables, preserve the counter and conditional-table persistence definitions, and seed only reviewed required reference values. Production data transfer, detailed historical conversions, and content/account/RBAC data migration remain separate approval matters.
+
+Reusable project infrastructure must use generic Project terminology, not News or EduEnrol branding, wherever it can be shared without introducing unnecessary abstraction. Stage 03 will adapt the existing project migration controller within its approved scope.
+
+Source analysis is complete. No migration or runtime verification has been executed. Stage 03 has its own implementation and verification gate.
