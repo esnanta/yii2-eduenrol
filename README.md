@@ -1,60 +1,22 @@
-<p align="center">
-    <a href="https://github.com/yiisoft" target="_blank">
-        <img src="https://avatars0.githubusercontent.com/u/993323" height="100px">
-    </a>
-    <h1 align="center">Yii 2 Advanced Project Template</h1>
-    <br>
-</p>
+# TODO — WHAT TO IMPLEMENT
 
-Yii 2 Advanced Project Template is a skeleton [Yii 2](http://www.yiiframework.com/) application best for
-developing complex Web applications with multiple tiers.
+**Role: WHAT TO IMPLEMENT.**
 
-The template includes three tiers: front end, back end, and console, each of which
-is a separate Yii application.
+This directory contains approved or proposed implementation plans, checklists, progress records, and corresponding execution prompts.
 
-The template is designed to work in a team development environment. It supports
-deploying the application in different environments.
+## Naming convention
 
-Documentation is at [docs/guide/README.md](docs/guide/README.md).
+- `<task-name>.md` — WHAT TO IMPLEMENT: requirements, scope, checklist, acceptance criteria, and progress.
+- `<task-name>.prompt.md` — WHAT TO DO NEXT: concise instructions referencing the corresponding plan.
 
-[![Latest Stable Version](https://img.shields.io/packagist/v/yiisoft/yii2-app-advanced.svg)](https://packagist.org/packages/yiisoft/yii2-app-advanced)
-[![Total Downloads](https://img.shields.io/packagist/dt/yiisoft/yii2-app-advanced.svg)](https://packagist.org/packages/yiisoft/yii2-app-advanced)
-[![build](https://github.com/yiisoft/yii2-app-advanced/workflows/build/badge.svg)](https://github.com/yiisoft/yii2-app-advanced/actions?query=workflow%3Abuild)
+Use lowercase kebab-case for new tasks. Preserve existing filenames and references. Prompt files are optional.
 
-DIRECTORY STRUCTURE
--------------------
+## Workflow
 
-```
-common
-    config/              contains shared configurations
-    mail/                contains view files for e-mails
-    models/              contains model classes used in both backend and frontend
-    tests/               contains tests for common classes    
-console
-    config/              contains console configurations
-    controllers/         contains console controllers (commands)
-    migrations/          contains database migrations
-    models/              contains console-specific model classes
-    runtime/             contains files generated during runtime
-backend
-    assets/              contains application assets such as JavaScript and CSS
-    config/              contains backend configurations
-    controllers/         contains Web controller classes
-    models/              contains backend-specific model classes
-    runtime/             contains files generated during runtime
-    tests/               contains tests for backend application    
-    views/               contains view files for the Web application
-    web/                 contains the entry script and Web resources
-frontend
-    assets/              contains application assets such as JavaScript and CSS
-    config/              contains frontend configurations
-    controllers/         contains Web controller classes
-    models/              contains frontend-specific model classes
-    runtime/             contains files generated during runtime
-    tests/               contains tests for frontend application
-    views/               contains view files for the Web application
-    web/                 contains the entry script and Web resources
-    widgets/             contains frontend widgets
-vendor/                  contains dependent 3rd-party packages
-environments/            contains environment-based overrides
-```
+1. Inspect the current implementation and prepare a proportional plan.
+2. Present any necessary plan changes or additions in a concise, easy-to-read summary; apply them only after approval.
+3. Follow the corresponding prompt, implement focused changes, and update the checklist.
+4. Record actual verification results and pending checks separately.
+5. Do not commit or push any resulting changes.
+
+The plan is authoritative for task scope and progress. Prompts must reference it rather than duplicate it. Follow [AGENTS.md](../AGENTS.md) (HOW TO WORK), [design principles](../.agents/se_principle.md) (HOW TO DESIGN), and applicable testing instructions. Keep usage documentation in the relevant README; never describe planned features as implemented.

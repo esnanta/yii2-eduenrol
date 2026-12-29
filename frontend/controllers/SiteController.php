@@ -2,15 +2,16 @@
 
 namespace frontend\controllers;
 
-use common\models\Event;
-use Yii;
-
-use yii\captcha\CaptchaAction;
-use yii\web\Controller;
-use yii\filters\VerbFilter;
-use yii\filters\AccessControl;
+use cheatsheet\Time;
+use common\sitemap\UrlsIterator;
 use frontend\models\ContactForm;
-use yii\web\ErrorAction;
+use Sitemaped\Element\Urlset\Urlset;
+use Sitemaped\Sitemap;
+use Yii;
+use yii\filters\PageCache;
+use yii\web\BadRequestHttpException;
+use yii\web\Controller;
+use yii\web\Response;
 
 /**
  * Site controller
@@ -18,119 +19,105 @@ use yii\web\ErrorAction;
 class SiteController extends Controller
 {
     /**
-     * {@inheritdoc}
+     * @return array
      */
     public function behaviors()
     {
         return [
-            'access' => [
-                'class' => AccessControl::class,
-                'only' => ['logout', 'signup'],
-                'rules' => [
-                    [
-                        'actions' => ['signup'],
-                        'allow' => true,
-                        'roles' => ['?'],
-                    ],
-                    [
-                        'actions' => ['logout'],
-                        'allow' => true,
-                        'roles' => ['@'],
-                    ],
-                ],
-            ],
-            'verbs' => [
-                'class' => VerbFilter::class,
-                'actions' => [
-                    'logout' => ['post'],
-                ],
-            ],
+            [
+                'class' => PageCache::class,
+                'only' => ['sitemap'],
+                'duration' => Time::SECONDS_IN_AN_HOUR,
+            ]
         ];
     }
 
     /**
-     * {@inheritdoc}
+     * @inheritdoc
      */
     public function actions()
     {
         return [
             'error' => [
-                'class' => ErrorAction::class,
+                'class' => 'yii\web\ErrorAction'
             ],
             'captcha' => [
-                'class' => CaptchaAction::class,
-                'fixedVerifyCode' => YII_ENV_TEST ? 'testme' : null,
+                'class' => 'yii\captcha\CaptchaAction',
+                'fixedVerifyCode' => YII_ENV_TEST ? 'testme' : null
             ],
+            'set-locale' => [
+                'class' => 'common\actions\SetLocaleAction',
+                'locales' => array_keys(Yii::$app->params['availableLocales'])
+            ]
         ];
     }
 
-    public function beforeAction($action)
-    {
-        $this->enableCsrfValidation = false;
-        return parent::beforeAction($action);
-    }
-    
     /**
-     * Displays homepage.
-     *
-     * @return mixed
+     * @return string
      */
     public function actionIndex()
     {
-        $event = Event::find()->where(['is_active' => Event::IS_ACTIVE_ENABLED])->one();
-        return $this->render('index', [
-            'event' => $event,
-        ]);
+        return $this->render('index');
     }
 
     /**
-     * Displays contact page.
-     *
-     * @return mixed
+     * @return string|Response
      */
     public function actionContact()
     {
         $model = new ContactForm();
-        if ($model->load(Yii::$app->request->post()) && $model->validate()) {
-            if ($model->sendEmail(Yii::$app->params['adminEmail'])) {
-                Yii::$app->session->setFlash(
-                    'success',
-                    'Thank you for contacting us. We will respond to you as soon as possible.'
-                );
-            } else {
-                Yii::$app->session->setFlash(
-                    'error',
-                    'There was an error sending your message.'
-                );
+        if ($model->load(Yii::$app->request->post())) {
+            if ($model->contact(Yii::$app->params['adminEmail'])) {
+                Yii::$app->getSession()->setFlash('alert', [
+                    'body' => Yii::t('frontend', 'Thank you for contacting us. We will respond to you as soon as possible.'),
+                    'options' => ['class' => 'alert-success']
+                ]);
+                return $this->refresh();
             }
 
-            return $this->refresh();
+            Yii::$app->getSession()->setFlash('alert', [
+                'body' => \Yii::t('frontend', 'There was an error sending email.'),
+                'options' => ['class' => 'alert-danger']
+            ]);
         }
 
         return $this->render('contact', [
-            'model' => $model,
+            'model' => $model
         ]);
     }
 
     /**
-     * Displays about page.
-     *
-     * @return mixed
+     * @param string $format
+     * @param bool $gzip
+     * @return string
+     * @throws BadRequestHttpException
      */
-    public function actionAbout()
+    public function actionSitemap($format = Sitemap::FORMAT_XML, $gzip = false)
     {
-        return $this->render('about');
-    }
+        $links = new UrlsIterator();
+        $sitemap = new Sitemap(new Urlset($links));
 
-    /**
-     * Logs out the current user.
-     *
-     * @return mixed
-     */
-    public function actionLogout()
-    {
-        Yii::$app->user->logout();
+        Yii::$app->response->format = Response::FORMAT_RAW;
 
-        return $this->goHome();
+        if ($gzip === true) {
+            Yii::$app->response->headers->add('Content-Encoding', 'gzip');
+        }
+
+        if ($format === Sitemap::FORMAT_XML) {
+            Yii::$app->response->headers->add('Content-Type', 'application/xml');
+            $content = $sitemap->toXmlString($gzip);
+        } else if ($format === Sitemap::FORMAT_TXT) {
+            Yii::$app->response->headers->add('Content-Type', 'text/plain');
+            $content = $sitemap->toTxtString($gzip);
+        } else {
+            throw new BadRequestHttpException('Unknown format');
+        }
+
+        $linksCount = $sitemap->getCount();
+        if ($linksCount > 50000) {
+            Yii::warning(\sprintf('Sitemap links count is %d', $linksCount));
+        }
+
+        return $content;
     }
 }
