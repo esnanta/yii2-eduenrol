@@ -1,0 +1,68 @@
+# TODO: WHAT TO IMPLEMENT
+
+**Role: WHAT TO IMPLEMENT.**
+
+This directory contains approved or proposed implementation plans, checklists, progress records, and corresponding execution prompts.
+
+## Naming convention
+
+- `<task-name>.md`: WHAT TO IMPLEMENT, including requirements, scope, checklist, acceptance criteria, and progress.
+- `<task-name>.prompt.md`: WHAT TO DO NEXT, concise instructions referencing the corresponding plan.
+
+Use lowercase kebab-case for new tasks. Preserve existing filenames and references. Prompt files are optional.
+
+## Workflow
+
+1. Inspect the current implementation and prepare a proportional plan.
+2. Present necessary plan changes or additions for maintainer approval before applying them.
+3. Follow the corresponding prompt, implement focused changes, and update the checklist.
+4. Record actual verification results and pending checks separately.
+5. Do not commit or push any resulting changes.
+
+The plan is authoritative for task scope and progress. Prompts reference it rather than duplicate it. Follow [project instructions](../../.agents/project.md), [AGENTS.md](../../AGENTS.md), [design principles](../../.agents/se_principle.md), and [testing principles](../../.agents/testing_principles.md). Keep usage documentation in the relevant README; never describe planned features as implemented. The maintainer opens the issue for non-trivial work before implementation.
+
+## Baseline and scope
+
+- Implementation: `dev`, observed remote commit `cdd786981779302d2df10faeac1fb93c495bbcec`.
+- Legacy functional reference: `main`, observed remote commit `82197b5124f016a733442ed0c3eb6a5ea6021c` (read-only).
+- Upstream: `esnanta/yii2-starter-kit`; exact upstream revision pending confirmation.
+- Standardization: `esnanta/yii2-news`, `main` (engineering conventions only).
+- Preserve functional equivalence, starter-kit files, and Modernize Bootstrap 5; implement approved technical changes incrementally.
+- Local working branch and clean baseline provenance remain unverified. This draft is not applied to the repository.
+
+## Roadmap
+
+| Stage | Scope | Exit gate | Status |
+| --- | --- | --- | --- |
+| 00 | Starter Kit Baseline | Confirm upstream revision and baseline | Pending confirmation |
+| 01 | Project Instructions and Legacy Inventory | Approve initial inventory and roadmap | Pending approval |
+| 02 | [Database Analysis and Migration Plan](02-database-analysis.md) | Approve schema mapping and persistence decisions | Proposed next |
+| 03 | Database Migration | Fresh schema verified; upgrade only if approved | Pending |
+| 04 | Project Generator Integration | EduEnrol settings and reviewed preview | Pending |
+| 05 | Model Generation | Reviewed base models, application models and queries | Pending |
+| 06 | Modernize Theme and Bootstrap 5 Integration | Backend/frontend assets and layouts compatible | Pending |
+| 07 | User and RBAC Integration | Account lifecycle, role and ownership checks verified | Pending |
+| 08 | Master Data Implementation | Generated CRUD and legacy validations verified | Pending |
+| 09 | Applicant Management | Backend applicant management verified | Pending |
+| 10 | Applicant Related Data | Family, almamater, grades and documents verified | Pending |
+| 11 | Enrollment Business Workflow | Registration windows, finalization and applicable transitions verified | Pending |
+| 12 | Frontend Integration | Applicant-facing forms, routes and journeys verified | Pending |
+| 13 | Supporting Features | Existing reports, printing, assets and content verified | Pending |
+| 14 | Functional Verification | Parity and security evidence against main | Pending |
+| 15 | Installation and Release Verification | Fresh install, deployment and approved upgrade checks | Pending |
+
+Stages 00–02 are gates for schema work. Resolve user references before migration, persistence contracts before generation, Bootstrap compatibility before extensive CRUD generation, and RBAC before exposing domain CRUD. Prepare further plans only when needed. No stage is verified without evidence.
+
+## Initial findings
+
+- Legacy uses PHP 8.1 platform, Yii ~2.0.48, Dektrium, Mootensai, mixed Bootstrap dependencies, SQL dumps and a global `tx_` prefix. Dev targets PHP 8.4, Yii ^2.0.55 and MySQL 8.4.
+- Legacy domain includes Office, Staff, Event, Semester, Course, Counter, EducationalStage, Religion, Residence, Transportation, Employment, Occupation, Income, geographic reference data, Applicant and its Family, Almamater, Grade and Document records, Page and Asset resources. Grouping is provisional, not a statement of business rules.
+- Legacy frontend handles applicant biodata, photo, summary, finalization and printing. Backend has permission-controlled applicant administration and a finalization toggle. Detailed rules must be traced in each stage.
+- Existing project generator supports dry-run, protected application-owned files, and master/transaction CRUD. Its configured groups still contain News resources. The persistence contract requires audit columns, UUID, verlock and is_deleted; legacy Applicant does not declare is_deleted and uses Mootensai. Do not automatically normalize schema.
+- Legacy Modernize paths are `backend/web/themes-modernize` and `frontend/web/themes-modernize`; target paths follow project instructions. Review asset duplication, Dektrium view mappings and actual widget needs.
+- Review collisions with starter-kit Page and user models, legacy file management and storage, and the unresolved ApplicantStanding relation. Preserve id-ID and Asia/Jakarta semantics. Do not copy hardcoded credentials; maintainer should review rotation if active.
+- News `project/todo/README.md` was found and matches the existing conventions. News root `todo/README.md` and `docs/project/` were not found on inspected main; project installation documentation is under `project/README.md`. Do not claim a full file-by-file comparison.
+
+## Next action
+
+Approve the roadmap and [Stage 02 plan](02-database-analysis.md). Use [execution prompt](02-database-analysis.prompt.md) only after approval. Stage 02 is analysis only; Stage 03 requires separate migration approval. Runtime commands and tests are maintainer-executed. No application operations were performed during initial preparation.
