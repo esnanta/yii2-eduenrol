@@ -2,7 +2,7 @@
 
 **Role: WHAT TO IMPLEMENT.**
 
-This directory contains approved or proposed implementation plans, checklists, progress records, and corresponding execution prompts.
+This is the sole project task management directory (`/project/todo/`). This directory contains approved or proposed implementation plans, checklists, progress records, and corresponding execution prompts.
 
 ## Naming convention
 
@@ -19,4 +19,4 @@ Use lowercase kebab-case for new tasks. Preserve existing filenames and referenc
 4. Record actual verification results and pending checks separately.
 5. Do not commit or push any resulting changes.
 
-The plan is authoritative for task scope and progress. Prompts must reference it rather than duplicate it. Follow [AGENTS.md](../AGENTS.md) (HOW TO WORK), [design principles](../.agents/se_principle.md) (HOW TO DESIGN), and applicable testing instructions. Keep usage documentation in the relevant README; never describe planned features as implemented.
+The plan is authoritative for task scope and progress. Prompts must reference it rather than duplicate it. Follow [AGENTS.md](../../AGENTS.md) (HOW TO WORK), [design principles](../../.agents/se_principle.md) (HOW TO DESIGN), and applicable testing instructions. Keep usage documentation in the relevant README; never describe planned features as implemented.

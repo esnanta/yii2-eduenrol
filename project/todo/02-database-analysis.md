@@ -23,6 +23,16 @@ Analyze source files and schema evidence only. Do not create or run migrations, 
 - [ ] Evaluate fresh installation versus legacy upgrade/data transfer, including content, accounts, applicant relationships, attachments, identifier collisions, rollback/backup and validation. Do not assume production data can be discarded. Identify required maintainer decisions and safe verification evidence.
 - [ ] Record findings, exact source paths, proposed target schema and migration sequence, outstanding decisions and acceptance evidence in this plan or a clearly referenced supporting analysis under this TODO directory.
 
+## Additional evidence carried forward from the original Stage 02 plan
+
+- Verify the local working branch when a checkout is available; preserve unrelated changes. Baseline provenance and upstream revision still require confirmation.
+- Include collations, actual DDL versus model-only relations (including ApplicantStanding), and any retained migration identities in the schema inventory. Example: legacy model explicitly names `tx_applicant`; proposed `t_applicant` must be checked against DDL.
+- Trace all account references, including `user_id`, `created_by`, `updated_by`, `deleted_by` and `approved_by`; evaluate password hashes, legacy account statuses, role assignments and token/session policy.
+- Compare soft-delete and restore behavior with the actual `BaseActiveRecord` and `BaseQuery` implementations. Review `console/controllers/ProjectController.php` for migration orchestration.
+- Classify personal data without reproducing records or credentials. Document mapping evidence, ownership, relationships, schema differences, persistence compatibility, decisions and status; note rollback limitations.
+- Preliminary evidence: legacy Applicant uses Mootensai and lacks a declared `is_deleted` attribute; starter-kit user/profile/token and RBAC migrations exist; generator configuration contains News resource groups. These are source observations, not verified target schema compatibility.
+- Keep all supporting analysis under `project/todo/`. Any necessary metadata verification must use a safe development database, be maintainer-executed and avoid exposing personal data or secrets. Stage 03 runtime verification belongs to a disposable database after approval.
+
 ## Acceptance criteria
 
 The inventory reconciles available schema sources or explicitly identifies missing evidence; mappings cover every discovered domain table and reused starter-kit table; Content Module reuse and legacy content mapping are documented; user references and persistence incompatibilities have explicit alternatives; migration order and seed separation are defined; fresh-install and any proposed legacy upgrade paths have distinct verification criteria. No unapproved schema or application changes occur.

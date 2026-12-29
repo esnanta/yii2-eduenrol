@@ -229,11 +229,11 @@ Do not duplicate existing starter-kit documentation. Do not create unnecessary d
 
 Maintain the project README to reflect the current implementation while preserving relevant upstream guidance. Document implemented behavior only.
 
-Keep implementation plans, task checklists, progress, and detailed implementation findings under `/todo/`.
+Keep implementation plans, task checklists, progress, and detailed implementation findings under `/project/todo/`.
 
 ## 13. Implementation Workflow
 
-Follow `/todo/README.md`. Prepare and approve implementation plans before non-trivial changes. Keep scope, checklists, acceptance criteria, dependencies, and progress in `/todo/`.
+Follow `/project/todo/README.md`. Prepare and approve implementation plans before non-trivial changes. Keep scope, checklists, acceptance criteria, dependencies, and progress in `/project/todo/`.
 
 Use `main` as the functional reference and the starter-kit baseline in `dev` as the implementation foundation. Begin with a general legacy inventory, then analyze business rules in detail for each approved implementation stage.
 
