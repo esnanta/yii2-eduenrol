@@ -4,7 +4,7 @@
 
 ## Objective
 
-Establish the target database design and migration strategy for EduEnrol on the starter-kit foundation. Use legacy `main` as the read-only domain reference and `dev` as the target. Follow [project instructions](../../.agents/project.md), their required references, and [TODO workflow](README.md).
+Establish the target database design and migration strategy for EduEnrol on the starter-kit foundation. Use [`sql/zttrhcuc_psb.sql`](../../sql/zttrhcuc_psb.sql) in `dev` as the maintainer-designated authoritative legacy schema reference, legacy `main` as the read-only functional reference, and `dev` as the implementation target. Follow [project instructions](../../.agents/project.md), their required references, and [TODO workflow](README.md).
 
 ## Scope
 
@@ -12,8 +12,8 @@ Analyze source files and schema evidence only. Do not create or run migrations, 
 
 ## Checklist
 
-- [ ] Record current legacy, dev and upstream baseline revisions; distinguish confirmed revisions from unknowns.
-- [ ] Reconcile legacy SQL dumps under `assets/sql/`, `assets/update.sql`, geographic data scripts, authorization scripts, models and configuration. Identify conflicting schema versions, migration history if present, and gaps requiring maintainer evidence.
+- [ ] Record current legacy, dev and upstream baseline revisions; distinguish confirmed revisions from unknowns. Review current `composer.json` and `composer.lock` as the dependency reference; note relevant changes without modifying packages.
+- [ ] Inspect the DDL in `sql/zttrhcuc_psb.sql` in `dev` as the authoritative legacy schema. Reconcile legacy SQL dumps under `assets/sql/`, `assets/update.sql`, geographic data scripts, authorization scripts, models and configuration as supporting evidence. Record discrepancies, migration history if present, and gaps requiring maintainer evidence. Do not import or execute the dump or substitute another schema source without maintainer approval.
 - [ ] Inventory domain tables, columns, types, defaults, nullability, PKs, FKs, indexes, constraints, seed data, status values and timestamp semantics. Cite source paths and distinguish source-defined constraints from inferred relationships.
 - [ ] Prepare explicit legacy-to-target table and column mappings, using `t_` for project-owned tables and preserving starter-kit table names. Do not introduce a global table prefix. Classify geographic references, content, storage, authentication and infrastructure separately.
 - [ ] Reuse starter-kit Content Module for overlapping legacy Page functionality. Compare legacy Page schema and usage with starter-kit Page/content migrations and models. Specify field, identifier, slug/URL, status, publication, audit and content mappings where applicable; identify unsupported fields, related assets, collisions and preservation requirements. Do not create a parallel Page implementation. Review Yii2 News `common/migrations/`, especially its project schema, relation, seed and persistence changes, as engineering examples only; do not copy News business schema or data.
@@ -35,15 +35,16 @@ Analyze source files and schema evidence only. Do not create or run migrations, 
 
 ## Acceptance criteria
 
-The inventory reconciles available schema sources or explicitly identifies missing evidence; mappings cover every discovered domain table and reused starter-kit table; Content Module reuse and legacy content mapping are documented; user references and persistence incompatibilities have explicit alternatives; migration order and seed separation are defined; fresh-install and any proposed legacy upgrade paths have distinct verification criteria. No unapproved schema or application changes occur.
+The inventory uses the designated SQL schema as its authoritative baseline, reconciles supporting sources or explicitly identifies missing evidence; mappings cover every discovered domain table and reused starter-kit table; Content Module reuse and legacy content mapping are documented; user references and persistence incompatibilities have explicit alternatives; migration order and seed separation are defined; fresh-install and any proposed legacy upgrade paths have distinct verification criteria. No unapproved schema or application changes occur.
 
 ## Verification and approval gate
 
-Perform read-only repository inspection. If actual database metadata is needed, provide minimal read-only verification instructions for maintainer execution, with prerequisites and expected evidence. Never mark pending checks as passed. Report unresolved decisions and stop for maintainer approval of target schema and migration strategy before Stage 03.
+Perform read-only repository inspection. If actual database metadata is needed, provide minimal read-only verification instructions for maintainer execution in one fenced code block, with prerequisites and expected evidence. Do not execute tests or runtime commands; no testing commands are required for source-only analysis. Never mark pending checks as passed. Report unresolved decisions and stop for maintainer approval of target schema and migration strategy before Stage 03.
 
 ## Progress
 
 - [x] Content Module reuse approved as project direction.
+- [x] `sql/zttrhcuc_psb.sql` designated by maintainer as authoritative legacy schema reference (DDL analysis pending).
 - [ ] Detailed database analysis.
 - [ ] Maintainer approval of target schema, persistence changes and migration/data-transfer strategy.
 - Runtime verification: not performed; not required for source-only analysis unless missing evidence warrants maintainer checks.

@@ -35,7 +35,7 @@ The primary objective is to reorganize the existing Yii2 EduEnrol application us
 
 The existing Yii2 EduEnrol implementation in `main` is the authoritative reference for:
 
-- Domain database schema and data relationships.
+- Domain data relationships and the business meaning of the schema, subject to the authoritative SQL reference in Section 5.
 - Business rules, validation, scenarios, and status transitions.
 - Application workflows and existing features.
 - Authentication and authorization requirements from a business perspective.
@@ -65,7 +65,7 @@ Verify the working branch before modifying files. Avoid repetitive or unnecessar
 
 ## 5. Database Compatibility and Migrations
 
-The existing Yii2 EduEnrol database in `main` is the authoritative domain schema. Preserve domain semantics and functional compatibility rather than requiring physical schema identity where approved technical changes apply.
+The maintainer-designated [`sql/zttrhcuc_psb.sql`](../sql/zttrhcuc_psb.sql) in `dev` is the authoritative reference for the legacy domain database schema. Use its DDL as the baseline for table and column mappings; use legacy `main` models, SQL dumps and scripts as supporting evidence for business semantics, relationships and historical differences. Report discrepancies rather than silently replacing the designated schema reference. Treat the dump as read-only source material; do not import or execute it. The target schema remains subject to approved technical changes and maintainer approval. Preserve domain semantics and functional compatibility rather than requiring physical schema identity where approved technical changes apply.
 
 All project-owned tables must use the `t_` prefix, following the Yii2 News convention. Preserve original starter-kit table names, including authentication, RBAC, migration, and storage tables. Do not introduce a global `tablePrefix` setting that changes starter-kit table names. Define project table names explicitly in migrations and generated models. Maintain a mapping of legacy and target table names where necessary.
 
@@ -235,6 +235,16 @@ Keep implementation plans, task checklists, progress, and detailed implementatio
 
 Follow `/project/todo/README.md`. Prepare and approve implementation plans before non-trivial changes. Keep scope, checklists, acceptance criteria, dependencies, and progress in `/project/todo/`.
 
+### Task-driven Development
+
+The sole task management directory is `/project/todo/`.
+
+- Only an explicitly approved implementation plan in this directory authorizes development work.
+- The roadmap is informational and does not authorize implementation of subsequent stages. README files, findings, and execution prompts are not independent implementation tasks.
+- Work only on the currently authorized task and its approved scope. If no approved task is available, stop and report the current project status. If the intended task is ambiguous, request maintainer direction.
+- Do not automatically create, start, or continue subsequent tasks. After completing the current task, update its checklist and progress, report outstanding decisions and verification requirements, and wait for further maintainer instructions.
+- Do not expand the approved scope or implement unrelated improvements without maintainer approval.
+
 Use `main` as the functional reference and the starter-kit baseline in `dev` as the implementation foundation. Begin with a general legacy inventory, then analyze business rules in detail for each approved implementation stage.
 
 The initial roadmap is:
@@ -285,7 +295,7 @@ The agent may use terminal commands and development tools for ordinary source-co
 - Reading and searching repository files.
 - Inspecting Git history and comparing branches.
 - Reviewing source-code differences.
-- Creating and editing implementation files.
+- Creating and editing implementation scripts, test scripts, fixtures and relevant test configuration within the approved task scope.
 - Performing necessary read-only repository checks.
 
 Perform these operations directly when needed. Do not delegate routine source-code inspection or Git verification to the maintainer. Keep repository checks proportional to the task.
@@ -294,7 +304,7 @@ Perform these operations directly when needed. Do not delegate routine source-co
 
 The maintainer is responsible for executing application commands and tests, and for committing, pushing, merging, and deploying changes.
 
-The agent must not execute:
+The agent must not execute the following operations, directly or indirectly:
 
 - Yii console commands.
 - Database migrations and SQL operations.
@@ -306,7 +316,7 @@ The agent must not execute:
 - Docker, Make, or taskctl commands that execute application operations.
 - Application servers, runtime services, or deployment commands.
 
-Instead, provide the exact commands or scripts required for the maintainer to execute manually. Use actual commands available in the current implementation.
+Instead, prepare and maintain the required scripts, and provide the exact verification commands for maintainer execution in a single fenced code block, in the intended execution order. Use actual commands available in the current implementation. Do not provide unnecessary runtime verification commands for documentation-only or source-analysis tasks.
 
 Keep commands concise and relevant. Explain prerequisites, expected results, and important safety considerations only when necessary. Clearly identify alternative commands that should not both be executed. Do not include routine Git checks or destructive database operations in routine verification scripts.
 
@@ -314,9 +324,9 @@ Keep commands concise and relevant. Explain prerequisites, expected results, and
 
 When manual verification is required:
 
-1. Complete the approved source-code implementation to the extent possible before runtime operations are required.
-2. Provide the relevant commands or scripts to the maintainer.
-3. Wait for the maintainer to report the execution results before proceeding with dependent work.
+1. Complete the approved source-code implementation and prepare the required test scripts to the extent possible. Perform a proportional read-only source-code and diff review.
+2. Provide the required maintainer-executed commands in a single fenced code block, with prerequisites and mutually exclusive alternatives clearly identified.
+3. Wait for the maintainer to report the execution results before proceeding with dependent work. Do not start the next task until required verification and explicit maintainer approval are complete.
 4. Analyze the reported results and correct implementation issues where necessary.
 5. Update the implementation plan based on actual verification evidence.
 
@@ -347,6 +357,7 @@ The following project-level decisions are approved:
 - Standardize MVC generation through `project/modules/generator/`, using Yii2 News as the engineering reference.
 - Preserve Modernize Bootstrap 5 and separate its theme management from application MVC using native Yii2 mechanisms.
 - Implement existing business rules incrementally from `main`.
+- Use `sql/zttrhcuc_psb.sql` in `dev` as the authoritative legacy schema reference, with the approved technical adaptations described in this document.
 - Reuse the starter-kit Content Module instead of porting the overlapping legacy `Page` implementation. Adapt legacy content data to the starter-kit schema, preserving required content, business semantics, and public routes. Use Yii2 News `common/migrations/` as an engineering reference for the database adaptation. Do not introduce a duplicate Page write path or rename starter-kit content tables merely to apply the project table prefix. Detailed data mappings and migration changes require maintainer approval.
 
 These decisions approve the direction of technical changes, not arbitrary schema transformations, dependency changes, or unrelated workflow redesign. Detailed implementation plans remain subject to the approval workflow.

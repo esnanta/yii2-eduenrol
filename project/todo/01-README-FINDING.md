@@ -28,15 +28,15 @@ The plan is authoritative for task scope and progress. Prompts reference it rath
 - Upstream: `esnanta/yii2-starter-kit`; exact upstream revision pending confirmation.
 - Standardization: `esnanta/yii2-news`, `main` (engineering conventions only).
 - Preserve functional equivalence, starter-kit files, and Modernize Bootstrap 5; implement approved technical changes incrementally.
-- Local working branch and clean baseline provenance remain unverified. This draft is not applied to the repository.
+- Local working branch and clean baseline provenance remain unverified. This findings document is recorded in the repository; the maintainer has approved the preparation and authorized Stage 02 analysis.
 
 ## Roadmap
 
 | Stage | Scope | Exit gate | Status |
 | --- | --- | --- | --- |
 | 00 | Starter Kit Baseline | Confirm upstream revision and baseline | Pending confirmation |
-| 01 | Project Instructions and Legacy Inventory | Approve initial inventory and roadmap | Pending approval |
-| 02 | [Database Analysis and Migration Plan](02-database-analysis.md) | Approve schema mapping and persistence decisions | Proposed next |
+| 01 | Project Instructions and Legacy Inventory | Approve initial inventory and roadmap | Completed (preparation approved) |
+| 02 | [Database Analysis and Migration Plan](02-database-analysis.md) | Approve schema mapping and persistence decisions | Approved for analysis; pending execution |
 | 03 | Database Migration | Fresh schema verified; upgrade only if approved | Pending |
 | 04 | Project Generator Integration | EduEnrol settings and reviewed preview | Pending |
 | 05 | Model Generation | Reviewed base models, application models and queries | Pending |
@@ -60,9 +60,15 @@ Stages 00–02 are gates for schema work. Resolve user references before migrati
 - Legacy frontend handles applicant biodata, photo, summary, finalization and printing. Backend has permission-controlled applicant administration and a finalization toggle. Detailed rules must be traced in each stage.
 - Existing project generator supports dry-run, protected application-owned files, and master/transaction CRUD. Its configured groups still contain News resources. The persistence contract requires audit columns, UUID, verlock and is_deleted; legacy Applicant does not declare is_deleted and uses Mootensai. Do not automatically normalize schema.
 - Legacy Modernize paths are `backend/web/themes-modernize` and `frontend/web/themes-modernize`; target paths follow project instructions. Review asset duplication, Dektrium view mappings and actual widget needs.
-- Review collisions with starter-kit Page and user models, legacy file management and storage, and the unresolved ApplicantStanding relation. Preserve id-ID and Asia/Jakarta semantics. Do not copy hardcoded credentials; maintainer should review rotation if active.
+- Reuse the starter-kit Content Module for overlapping legacy Page functionality; map legacy content to the existing schema using News migrations as engineering examples. Review user mapping, legacy file management and storage, and the unresolved ApplicantStanding relation. Preserve id-ID and Asia/Jakarta semantics. Do not copy hardcoded credentials; maintainer should review rotation if active.
 - News `project/todo/README.md` was found and matches the existing conventions. News root `todo/README.md` and `docs/project/` were not found on inspected main; project installation documentation is under `project/README.md`. Do not claim a full file-by-file comparison.
+
+## Subsequent approved decisions and repository observations
+
+- The maintainer designated `sql/zttrhcuc_psb.sql` in `dev` as the authoritative legacy schema reference. Other legacy dumps and models are supporting evidence; the target schema requires separate approval.
+- At observed `dev` revision `2179ad530786b68844b94a9df1b4d908802fd455`, Composer replaced SwiftMailer with `yiisoft/yii2-symfonymailer` `^4.0` and `npm-asset/font-awesome` with `npm-asset/fortawesome--fontawesome-free` `^5.15.4`. Runtime compatibility has not been verified.
+- The current workflow is governed by [TODO README](README.md) and [project instructions](../../.agents/project.md); the initial workflow above is historical. Only the approved active plan authorizes work.
 
 ## Next action
 
-Approve the roadmap and [Stage 02 plan](02-database-analysis.md). Use [execution prompt](02-database-analysis.prompt.md) only after approval. Stage 02 is analysis only; Stage 03 requires separate migration approval. Runtime commands and tests are maintainer-executed. No application operations were performed during initial preparation.
+Execute the approved [Stage 02 plan](02-database-analysis.md) using its [execution prompt](02-database-analysis.prompt.md). Stage 02 is analysis only; Stage 03 requires separate migration approval. Runtime commands and tests are maintainer-executed. No application operations were performed during initial preparation.

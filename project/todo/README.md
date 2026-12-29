@@ -13,10 +13,15 @@ Use lowercase kebab-case for new tasks. Preserve existing filenames and referenc
 
 ## Workflow
 
-1. Inspect the current implementation and prepare a proportional plan.
-2. Present any necessary plan changes or additions in a concise, easy-to-read summary; apply them only after approval.
-3. Follow the corresponding prompt, implement focused changes, and update the checklist.
-4. Record actual verification results and pending checks separately.
-5. Do not commit or push any resulting changes.
+1. Identify the currently approved implementation plan in this directory.
+2. Stop and report the project status if no approved task is available.
+3. Inspect the current implementation and follow the approved plan and its corresponding prompt, if available.
+4. Present necessary scope changes or additional tasks for maintainer approval before applying them.
+5. Implement focused source-code changes and maintain the required test scripts.
+6. Update the implementation checklist and record actual progress.
+7. When verification is required, provide the maintainer-executed commands in a single fenced code block. Do not execute them.
+8. Review reported verification results and record outstanding checks separately.
+9. Stop after completing the approved task. Wait for further maintainer instructions before starting another task.
+10. Do not commit or push any resulting changes.
 
-The plan is authoritative for task scope and progress. Prompts must reference it rather than duplicate it. Follow [AGENTS.md](../../AGENTS.md) (HOW TO WORK), [design principles](../../.agents/se_principle.md) (HOW TO DESIGN), and applicable testing instructions. Keep usage documentation in the relevant README; never describe planned features as implemented.
+The approved plan is authoritative for task scope and progress. Roadmaps, findings, README files and prompts are not independent tasks. Follow the [project instructions](../../.agents/project.md) for execution and verification policy. Prompts must reference it rather than duplicate it. Follow [AGENTS.md](../../AGENTS.md) (HOW TO WORK), [design principles](../../.agents/se_principle.md) (HOW TO DESIGN), and applicable testing instructions. Keep usage documentation in the relevant README; never describe planned features as implemented.
