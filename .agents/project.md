@@ -347,6 +347,7 @@ The following project-level decisions are approved:
 - Standardize MVC generation through `project/modules/generator/`, using Yii2 News as the engineering reference.
 - Preserve Modernize Bootstrap 5 and separate its theme management from application MVC using native Yii2 mechanisms.
 - Implement existing business rules incrementally from `main`.
+- Reuse the starter-kit Content Module instead of porting the overlapping legacy `Page` implementation. Adapt legacy content data to the starter-kit schema, preserving required content, business semantics, and public routes. Use Yii2 News `common/migrations/` as an engineering reference for the database adaptation. Do not introduce a duplicate Page write path or rename starter-kit content tables merely to apply the project table prefix. Detailed data mappings and migration changes require maintainer approval.
 
 These decisions approve the direction of technical changes, not arbitrary schema transformations, dependency changes, or unrelated workflow redesign. Detailed implementation plans remain subject to the approval workflow.
 
