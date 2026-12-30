@@ -57,7 +57,7 @@ requireProjectSchema($db->getDriverName() === 'mysql', 'Expected MySQL.');
 $ddl = file_get_contents($root . '/sql/zttrhcuc_psb.sql');
 requireProjectSchema($ddl !== false, 'Cannot read authoritative schema.');
 
-$core = [
+$legacyCore = [
     'office', 'employment', 'staff', 'course', 'document', 'educational_stage', 'income', 'occupation',
     'religion', 'residence', 'semester', 'transportation', 'event', 'applicant', 'applicant_almamater',
     'applicant_document', 'applicant_family', 'applicant_grade', 'asset_category', 'asset',
@@ -65,6 +65,10 @@ $core = [
 $compatibility = [
     'counter', 'applicant_standing', 'dashblock', 'import_data', 'import_attribute', 'notification', 'site_link',
 ];
+$renamedTables = ['event' => 'admission_period', 'asset_category' => 'digital_asset_category', 'asset' => 'digital_asset'];
+$legacyNames = array_flip($renamedTables);
+$core = array_map(static fn (string $name): string => $renamedTables[$name] ?? $name, $legacyCore);
+$admissionTables = ['applicant', 'applicant_almamater', 'applicant_document', 'applicant_family', 'applicant_grade'];
 $names = array_merge($core, $compatibility);
 $coreTables = [
     'user', 'user_profile', 'user_token', 'rbac_auth_rule', 'rbac_auth_item', 'rbac_auth_item_child',
@@ -88,7 +92,17 @@ $tableMetadata = (new Query())->select(['TABLE_NAME', 'TABLE_COLLATION', 'ENGINE
     ->indexBy('TABLE_NAME')->all($db);
 
 foreach ($names as $name) {
-    $legacy = 'tx_' . $name;
+    $legacy = 'tx_' . ($legacyNames[$name] ?? $name);
+    $columnMap = $name === 'digital_asset' ? ['asset_category_id' => 'digital_asset_category_id'] : [];
+    $indexMap = $name === 'digital_asset' ? ['FK_tx_archive_category' => 'idx_digital_asset_category'] : [];
+    if (in_array($name, $admissionTables, true)) {
+        $columnMap = ['event_id' => 'admission_period_id'];
+        $indexMap = ["FK_tx_{$name}_event" => "idx_{$name}_admission_period"];
+    }
+    $mapColumns = static fn (string $columns): array => array_map(
+        static fn (string $column): string => $columnMap[$column] ?? $column,
+        projectIndexColumns($columns)
+    );
     $target = $resolveTable($name);
     $pattern = '/^CREATE TABLE `' . $legacy . '` \(\R(.*?)^\).*?COLLATE=(\w+);/ms';
     requireProjectSchema(preg_match($pattern, $ddl, $table) === 1, "Missing source definition for $legacy.");
@@ -111,6 +125,10 @@ foreach ($names as $name) {
         }
     }
 
+    foreach ($columnMap as $before => $after) {
+        $expected[$after] = $expected[$before];
+        unset($expected[$before]);
+    }
     $actual = $schema->getTableSchema($target)->columns;
     requireProjectSchema(array_diff_key($expected, $actual) === [] && array_diff_key($actual, $expected) === [],
         "Column set mismatch for $target.");
@@ -134,11 +152,15 @@ foreach ($names as $name) {
     preg_match_all('/ADD (UNIQUE )?KEY `([^\x60]+)` \(([^)]+)\)/', $alter, $indexMatches, PREG_SET_ORDER);
     $indexes = ArrayHelper::index($schema->getTableIndexes($target), 'name');
     foreach ($indexMatches as [, $unique, $key, $columns]) {
+        $key = $indexMap[$key] ?? $key;
         requireProjectSchema(isset($indexes[$key])
             && $indexes[$key]->isUnique === ($unique !== '')
-            && $indexes[$key]->columnNames === projectIndexColumns($columns), "Index mismatch for $target.$key.");
+            && $indexes[$key]->columnNames === $mapColumns($columns), "Index mismatch for $target.$key.");
     }
-    requireProjectSchema(array_diff(array_keys($indexes), array_column($indexMatches, 2)) === [],
+    requireProjectSchema(array_diff(array_keys($indexes), array_map(
+        static fn (string $key): string => $indexMap[$key] ?? $key,
+        array_column($indexMatches, 2)
+    )) === [],
         "Unexpected secondary index on $target.");
 
     preg_match_all('/ADD CONSTRAINT `([^\x60]+)` FOREIGN KEY \(([^)]+)\) REFERENCES `tx_(\w+)` \(([^)]+)\)([^,\r\n]*)/',
@@ -150,8 +172,8 @@ foreach ($names as $name) {
         preg_match('/ON DELETE (CASCADE|SET NULL|RESTRICT|NO ACTION)/', $actions, $onDelete);
         preg_match('/ON UPDATE (CASCADE|SET NULL|RESTRICT|NO ACTION)/', $actions, $onUpdate);
         requireProjectSchema($fk !== null
-            && $fk->columnNames === projectIndexColumns($columns)
-            && $fk->foreignTableName === $resolveTable($parent)
+            && $fk->columnNames === $mapColumns($columns)
+            && $fk->foreignTableName === $resolveTable($renamedTables[$parent] ?? $parent)
             && $fk->foreignColumnNames === projectIndexColumns($parentColumns)
             && projectReferentialAction($fk->onDelete) === projectReferentialAction($onDelete[1] ?? null)
             && projectReferentialAction($fk->onUpdate) === projectReferentialAction($onUpdate[1] ?? null),

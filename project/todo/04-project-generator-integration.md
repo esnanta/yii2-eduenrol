@@ -56,24 +56,24 @@ Preserve current dry-run semantics, interactive confirmation, path safety, gener
 
 ## Implementation checklist
 
-- [ ] Read required references, confirm dev, and preserve existing working-tree changes.
-- [ ] Inspect current Stage 03 schema migrations and all affected FK/column/index references; preserve the historical migration files.
-- [ ] Implement the additive, prefix-aware naming migration with preflight, safe reversal and preserved rows/constraints.
-- [ ] Adapt the existing schema verifier and prepare migration tests for fresh installation, upgrade from Stage 03, preserved data and relationships, reversal and repeat migration behavior on isolated test databases.
-- [ ] Register generator console integration and aliases; confirm existing Gii development dependency.
-- [ ] Install and review the six shared persistence foundation files; preserve strict contract and starter-kit compatibility.
-- [ ] Configure the exact 13 master and 7 transaction logical tables; remove obsolete News configuration and preserve core exclusions and User relation mapping.
-- [ ] Ensure prefix-aware discovery, selection, class naming, rendered tableName declarations and FK relations for both empty and nonempty prefixes.
-- [ ] Preserve dry-run, path safety, explicit force behavior and application-owned file protection.
-- [ ] Prepare focused generator tests covering allowlist, groups, persistence validation, foundation behavior, prefix compatibility, relation resolution, model rendering and file protection using isolated fixtures.
-- [ ] Update existing generator README and project/README.md generator integration section only, and docs/project/console.md only as necessary for implemented rename migration behavior; no unrelated News documentation cleanup.
-- [ ] Run syntax-only lint on affected PHP files and report actual results in the response.
-- [ ] Review source and documentation diffs; verify that only existing checkbox markers changed in the active plan and protected instructions remain untouched.
-- [ ] Provide necessary isolated test database preparation commands separately, if required; wait for actual prerequisites.
-- [ ] Provide all relevant ready-to-run tests in one fenced code block, including migration and generator tests; review maintainer results and resolve in-scope defects.
-- [ ] After prerequisite tests pass, provide the required application migration command separately; review maintainer migration results.
-- [ ] Provide relevant generator preview commands together in a separate block after their schema prerequisites pass; review maintainer results without permanent generation.
-- [ ] Confirm acceptance criteria and stop; do not start Stage 05.
+- [x] Read required references, confirm dev, and preserve existing working-tree changes.
+- [x] Inspect current Stage 03 schema migrations and all affected FK/column/index references; preserve the historical migration files.
+- [x] Implement the additive, prefix-aware naming migration with preflight, safe reversal and preserved rows/constraints.
+- [x] Adapt the existing schema verifier and prepare migration tests for fresh installation, upgrade from Stage 03, preserved data and relationships, reversal and repeat migration behavior on isolated test databases.
+- [x] Register generator console integration and aliases; confirm existing Gii development dependency.
+- [x] Install and review the six shared persistence foundation files; preserve strict contract and starter-kit compatibility.
+- [x] Configure the exact 13 master and 7 transaction logical tables; remove obsolete News configuration and preserve core exclusions and User relation mapping.
+- [x] Ensure prefix-aware discovery, selection, class naming, rendered tableName declarations and FK relations for both empty and nonempty prefixes.
+- [x] Preserve dry-run, path safety, explicit force behavior and application-owned file protection.
+- [x] Prepare focused generator tests covering allowlist, groups, persistence validation, foundation behavior, prefix compatibility, relation resolution, model rendering and file protection using isolated fixtures.
+- [x] Update existing generator README and project/README.md generator integration section only, and docs/project/console.md only as necessary for implemented rename migration behavior; no unrelated News documentation cleanup.
+- [x] Run syntax-only lint on affected PHP files and report actual results in the response.
+- [x] Review source and documentation diffs; verify that only existing checkbox markers changed in the active plan and protected instructions remain untouched.
+- [x] Provide necessary isolated test database preparation commands separately, if required; wait for actual prerequisites.
+- [x] Provide all relevant ready-to-run tests in one fenced code block, including migration and generator tests; review maintainer results and resolve in-scope defects.
+- [x] After prerequisite tests pass, provide the required application migration command separately; review maintainer migration results.
+- [x] Provide relevant generator preview commands together in a separate block after their schema prerequisites pass; review maintainer results without permanent generation.
+- [x] Confirm acceptance criteria and stop; do not start Stage 05.
 
 ## Acceptance criteria
 
@@ -99,11 +99,11 @@ Other database or column renames, production data transfer, permanent model/sear
 
 ## Completion
 
-- [ ] Source implementation complete.
-- [ ] Syntax lint complete.
-- [ ] Maintainer tests passed for approved migration and generator integration.
-- [ ] Maintainer application migration complete.
-- [ ] Maintainer generator previews passed.
-- [ ] Stage 04 complete after review.
+- [x] Source implementation complete.
+- [x] Syntax lint complete.
+- [x] Maintainer tests passed for approved migration and generator integration.
+- [x] Maintainer application migration complete.
+- [x] Maintainer generator previews passed.
+- [x] Stage 04 complete after review.
 
 Only existing checkbox markers may be changed by Codex. No added context, logs, recommendations or changes to approved instructions. Report all results in the response to the maintainer.

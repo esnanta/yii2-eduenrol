@@ -8,4 +8,6 @@ Install the application dependencies and run `php console/yii project/setup` fro
 
 Required seeds cover course, document classification, education stage, income, occupation, religion, residence, semester and transportation. Employment depends on office configuration. Add operational offices, events and their associated data through the appropriate application workflow when available.
 
+The schema naming migration renames the admission period and digital asset tables and their foreign-key columns in place. For an existing development schema, back up the database and stop application writes before running `project/migrate`. MySQL commits DDL statements individually. The migration checks the expected schema before applying changes and attempts to undo completed statements if it encounters an error. If recovery fails, restore the pre-migration backup before rerunning.
+
 See the [Stage 03 verification instructions](../../project/todo/03-database-migration.md#maintainer-verification) for the fresh-install checks.
