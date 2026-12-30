@@ -107,10 +107,6 @@ class ProjectController extends Controller
             $this->stderr("Project migration history and RBAC must share the configured MySQL connection.\n");
             return ExitCode::CONFIG;
         }
-        if ($db->tablePrefix !== '') {
-            $this->stderr("Project migrations require an empty DB_TABLE_PREFIX.\n");
-            return ExitCode::CONFIG;
-        }
 
         $database = $db->createCommand('SELECT DATABASE()')->queryScalar();
         if (!is_string($database) || $database === '') {

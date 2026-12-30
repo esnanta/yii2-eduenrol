@@ -6,7 +6,7 @@ class m261229_120000_create_eduenrol_reference_tables extends Migration
 {
     public function up(): void
     {
-        $this->createTable('t_office', [
+        $this->createTable('{{%office}}', [
             'id' => 'int(11) NOT NULL AUTO_INCREMENT',
             'unique_id' => 'varchar(15) DEFAULT NULL',
             'token' => 'varchar(5) DEFAULT NULL',
@@ -35,7 +35,7 @@ class m261229_120000_create_eduenrol_reference_tables extends Migration
             'PRIMARY KEY (`id`)',
         ], 'ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci');
 
-        $this->createTable('t_event', [
+        $this->createTable('{{%event}}', [
             'id' => 'int(11) NOT NULL AUTO_INCREMENT',
             'title' => 'varchar(200) DEFAULT NULL',
             'date_start' => 'datetime DEFAULT NULL',
@@ -60,7 +60,7 @@ class m261229_120000_create_eduenrol_reference_tables extends Migration
             'PRIMARY KEY (`id`)',
         ], 'ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci');
 
-        $this->createTable('t_course', [
+        $this->createTable('{{%course}}', [
             'id' => 'int(11) NOT NULL AUTO_INCREMENT',
             'title' => 'varchar(100) DEFAULT NULL',
             'sequence' => 'int(11) DEFAULT NULL',
@@ -77,7 +77,7 @@ class m261229_120000_create_eduenrol_reference_tables extends Migration
             'PRIMARY KEY (`id`)',
         ], 'ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci');
 
-        $this->createTable('t_document', [
+        $this->createTable('{{%document}}', [
             'id' => 'int(11) NOT NULL AUTO_INCREMENT',
             'title' => 'varchar(100) DEFAULT NULL',
             'quantity' => 'int(11) DEFAULT NULL',
@@ -95,7 +95,7 @@ class m261229_120000_create_eduenrol_reference_tables extends Migration
             'PRIMARY KEY (`id`)',
         ], 'ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci');
 
-        $this->createTable('t_educational_stage', [
+        $this->createTable('{{%educational_stage}}', [
             'id' => 'int(11) NOT NULL AUTO_INCREMENT',
             'title' => 'varchar(100) DEFAULT NULL',
             'sequence' => 'int(11) DEFAULT NULL',
@@ -112,7 +112,7 @@ class m261229_120000_create_eduenrol_reference_tables extends Migration
             'PRIMARY KEY (`id`)',
         ], 'ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci');
 
-        $this->createTable('t_income', [
+        $this->createTable('{{%income}}', [
             'id' => 'int(11) NOT NULL AUTO_INCREMENT',
             'title' => 'varchar(100) DEFAULT NULL',
             'sequence' => 'int(11) DEFAULT NULL',
@@ -129,7 +129,7 @@ class m261229_120000_create_eduenrol_reference_tables extends Migration
             'PRIMARY KEY (`id`)',
         ], 'ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci');
 
-        $this->createTable('t_occupation', [
+        $this->createTable('{{%occupation}}', [
             'id' => 'int(11) NOT NULL AUTO_INCREMENT',
             'title' => 'varchar(100) DEFAULT NULL',
             'sequence' => 'int(11) DEFAULT NULL',
@@ -146,7 +146,7 @@ class m261229_120000_create_eduenrol_reference_tables extends Migration
             'PRIMARY KEY (`id`)',
         ], 'ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci');
 
-        $this->createTable('t_religion', [
+        $this->createTable('{{%religion}}', [
             'id' => 'int(11) NOT NULL AUTO_INCREMENT',
             'title' => 'varchar(100) DEFAULT NULL',
             'description' => 'tinytext DEFAULT NULL',
@@ -162,7 +162,7 @@ class m261229_120000_create_eduenrol_reference_tables extends Migration
             'PRIMARY KEY (`id`)',
         ], 'ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci');
 
-        $this->createTable('t_residence', [
+        $this->createTable('{{%residence}}', [
             'id' => 'int(11) NOT NULL AUTO_INCREMENT',
             'title' => 'varchar(100) DEFAULT NULL',
             'description' => 'tinytext DEFAULT NULL',
@@ -178,7 +178,7 @@ class m261229_120000_create_eduenrol_reference_tables extends Migration
             'PRIMARY KEY (`id`)',
         ], 'ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci');
 
-        $this->createTable('t_semester', [
+        $this->createTable('{{%semester}}', [
             'id' => 'int(11) NOT NULL AUTO_INCREMENT',
             'title' => 'varchar(100) DEFAULT NULL',
             'sequence' => 'int(11) DEFAULT NULL',
@@ -195,7 +195,7 @@ class m261229_120000_create_eduenrol_reference_tables extends Migration
             'PRIMARY KEY (`id`)',
         ], 'ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci');
 
-        $this->createTable('t_transportation', [
+        $this->createTable('{{%transportation}}', [
             'id' => 'int(11) NOT NULL AUTO_INCREMENT',
             'title' => 'varchar(100) DEFAULT NULL',
             'description' => 'tinytext DEFAULT NULL',
@@ -211,7 +211,7 @@ class m261229_120000_create_eduenrol_reference_tables extends Migration
             'PRIMARY KEY (`id`)',
         ], 'ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci');
 
-        $this->createTable('t_asset_category', [
+        $this->createTable('{{%asset_category}}', [
             'id' => 'int(11) NOT NULL AUTO_INCREMENT',
             'title' => 'varchar(200) DEFAULT NULL',
             'sequence' => 'int(11) DEFAULT NULL',
@@ -231,17 +231,17 @@ class m261229_120000_create_eduenrol_reference_tables extends Migration
 
     public function down(): void
     {
-        $this->dropTable('t_asset_category');
-        $this->dropTable('t_transportation');
-        $this->dropTable('t_semester');
-        $this->dropTable('t_residence');
-        $this->dropTable('t_religion');
-        $this->dropTable('t_occupation');
-        $this->dropTable('t_income');
-        $this->dropTable('t_educational_stage');
-        $this->dropTable('t_document');
-        $this->dropTable('t_course');
-        $this->dropTable('t_event');
-        $this->dropTable('t_office');
+        $this->dropTable('{{%asset_category}}');
+        $this->dropTable('{{%transportation}}');
+        $this->dropTable('{{%semester}}');
+        $this->dropTable('{{%residence}}');
+        $this->dropTable('{{%religion}}');
+        $this->dropTable('{{%occupation}}');
+        $this->dropTable('{{%income}}');
+        $this->dropTable('{{%educational_stage}}');
+        $this->dropTable('{{%document}}');
+        $this->dropTable('{{%course}}');
+        $this->dropTable('{{%event}}');
+        $this->dropTable('{{%office}}');
     }
 }

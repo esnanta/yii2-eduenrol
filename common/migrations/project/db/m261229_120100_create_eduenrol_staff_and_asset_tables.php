@@ -6,7 +6,7 @@ class m261229_120100_create_eduenrol_staff_and_asset_tables extends Migration
 {
     public function up(): void
     {
-        $this->createTable('t_employment', [
+        $this->createTable('{{%employment}}', [
             'id' => 'int(11) NOT NULL AUTO_INCREMENT',
             'office_id' => 'int(11) DEFAULT NULL',
             'title' => 'varchar(100) DEFAULT NULL',
@@ -24,10 +24,10 @@ class m261229_120100_create_eduenrol_staff_and_asset_tables extends Migration
             'PRIMARY KEY (`id`)',
             'UNIQUE KEY `job_title_name_UNIQUE` (`title`)',
             'KEY `FK_tx_employment_office` (`office_id`)',
-            'CONSTRAINT `FK_tx_employment_office` FOREIGN KEY (`office_id`) REFERENCES `t_office` (`id`)',
+            'CONSTRAINT `FK_tx_employment_office` FOREIGN KEY (`office_id`) REFERENCES {{%office}} (`id`)',
         ], 'ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci');
 
-        $this->createTable('t_staff', [
+        $this->createTable('{{%staff}}', [
             'id' => 'int(11) NOT NULL AUTO_INCREMENT',
             'office_id' => 'int(11) DEFAULT NULL',
             'user_id' => 'int(11) DEFAULT NULL',
@@ -56,12 +56,12 @@ class m261229_120100_create_eduenrol_staff_and_asset_tables extends Migration
             'KEY `FK_tx_staff_role` (`employment_id`)',
             'KEY `Fk_staff_office` (`office_id`)',
             'KEY `Fk_staff_user` (`user_id`)',
-            'CONSTRAINT `FK_tx_staff_employment` FOREIGN KEY (`employment_id`) REFERENCES `t_employment` (`id`)',
-            'CONSTRAINT `Fk_staff_office` FOREIGN KEY (`office_id`) REFERENCES `t_office` (`id`)',
+            'CONSTRAINT `FK_tx_staff_employment` FOREIGN KEY (`employment_id`) REFERENCES {{%employment}} (`id`)',
+            'CONSTRAINT `Fk_staff_office` FOREIGN KEY (`office_id`) REFERENCES {{%office}} (`id`)',
             'CONSTRAINT `Fk_staff_user` FOREIGN KEY (`user_id`) REFERENCES {{%user}} (`id`)',
         ], 'ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci');
 
-        $this->createTable('t_asset', [
+        $this->createTable('{{%asset}}', [
             'id' => 'int(11) NOT NULL AUTO_INCREMENT',
             'is_visible' => 'int(11) DEFAULT NULL',
             'asset_type' => 'int(11) DEFAULT NULL',
@@ -87,10 +87,10 @@ class m261229_120100_create_eduenrol_staff_and_asset_tables extends Migration
             'uuid' => 'varchar(36) NOT NULL',
             'PRIMARY KEY (`id`)',
             'KEY `FK_tx_archive_category` (`asset_category_id`)',
-            'CONSTRAINT `FK_tx_archive_category` FOREIGN KEY (`asset_category_id`) REFERENCES `t_asset_category` (`id`)',
+            'CONSTRAINT `FK_tx_archive_category` FOREIGN KEY (`asset_category_id`) REFERENCES {{%asset_category}} (`id`)',
         ], 'ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci');
 
-        $this->createTable('t_counter', [
+        $this->createTable('{{%counter}}', [
             'id' => 'varchar(8) NOT NULL',
             'counter' => 'int(11) DEFAULT NULL',
             'created_at' => 'int(11) DEFAULT NULL',
@@ -108,9 +108,9 @@ class m261229_120100_create_eduenrol_staff_and_asset_tables extends Migration
 
     public function down(): void
     {
-        $this->dropTable('t_counter');
-        $this->dropTable('t_asset');
-        $this->dropTable('t_staff');
-        $this->dropTable('t_employment');
+        $this->dropTable('{{%counter}}');
+        $this->dropTable('{{%asset}}');
+        $this->dropTable('{{%staff}}');
+        $this->dropTable('{{%employment}}');
     }
 }

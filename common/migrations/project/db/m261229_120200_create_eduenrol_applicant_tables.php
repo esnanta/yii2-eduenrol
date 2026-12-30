@@ -6,7 +6,7 @@ class m261229_120200_create_eduenrol_applicant_tables extends Migration
 {
     public function up(): void
     {
-        $this->createTable('t_applicant', [
+        $this->createTable('{{%applicant}}', [
             'id' => 'int(11) NOT NULL AUTO_INCREMENT',
             'office_id' => 'int(11) DEFAULT NULL',
             'event_id' => 'int(11) DEFAULT NULL',
@@ -67,12 +67,12 @@ class m261229_120200_create_eduenrol_applicant_tables extends Migration
             'KEY `FK_tx_applicant_child_status` (`child_status`)',
             'KEY `FK_tx_applicant_event` (`event_id`)',
             'KEY `FK_tx_applicant_office` (`office_id`)',
-            'CONSTRAINT `FK_tx_applicant_event` FOREIGN KEY (`event_id`) REFERENCES `t_event` (`id`)',
-            'CONSTRAINT `FK_tx_applicant_office` FOREIGN KEY (`office_id`) REFERENCES `t_office` (`id`)',
-            'CONSTRAINT `FK_tx_applicant_religion` FOREIGN KEY (`religion_id`) REFERENCES `t_religion` (`id`)',
+            'CONSTRAINT `FK_tx_applicant_event` FOREIGN KEY (`event_id`) REFERENCES {{%event}} (`id`)',
+            'CONSTRAINT `FK_tx_applicant_office` FOREIGN KEY (`office_id`) REFERENCES {{%office}} (`id`)',
+            'CONSTRAINT `FK_tx_applicant_religion` FOREIGN KEY (`religion_id`) REFERENCES {{%religion}} (`id`)',
         ], 'ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci');
 
-        $this->createTable('t_applicant_almamater', [
+        $this->createTable('{{%applicant_almamater}}', [
             'id' => 'int(11) NOT NULL AUTO_INCREMENT',
             'office_id' => 'int(11) DEFAULT NULL',
             'applicant_id' => 'int(11) DEFAULT NULL',
@@ -116,15 +116,15 @@ class m261229_120200_create_eduenrol_applicant_tables extends Migration
             'KEY `FK_tx_applicant_almamater_residence` (`residence_id`)',
             'KEY `FK_tx_applicant_almamater_event` (`event_id`)',
             'KEY `Fk_applicant_almamater_office` (`office_id`)',
-            'CONSTRAINT `FK_tx_applicant_almamater` FOREIGN KEY (`applicant_id`) REFERENCES `t_applicant` (`id`)',
-            'CONSTRAINT `FK_tx_applicant_almamater_educational_stage` FOREIGN KEY (`educational_stage_id`) REFERENCES `t_educational_stage` (`id`)',
-            'CONSTRAINT `FK_tx_applicant_almamater_event` FOREIGN KEY (`event_id`) REFERENCES `t_event` (`id`)',
-            'CONSTRAINT `FK_tx_applicant_almamater_residence` FOREIGN KEY (`residence_id`) REFERENCES `t_residence` (`id`)',
-            'CONSTRAINT `FK_tx_applicant_almamater_transportation` FOREIGN KEY (`transportation_id`) REFERENCES `t_transportation` (`id`)',
-            'CONSTRAINT `Fk_applicant_almamater_office` FOREIGN KEY (`office_id`) REFERENCES `t_office` (`id`)',
+            'CONSTRAINT `FK_tx_applicant_almamater` FOREIGN KEY (`applicant_id`) REFERENCES {{%applicant}} (`id`)',
+            'CONSTRAINT `FK_tx_applicant_almamater_educational_stage` FOREIGN KEY (`educational_stage_id`) REFERENCES {{%educational_stage}} (`id`)',
+            'CONSTRAINT `FK_tx_applicant_almamater_event` FOREIGN KEY (`event_id`) REFERENCES {{%event}} (`id`)',
+            'CONSTRAINT `FK_tx_applicant_almamater_residence` FOREIGN KEY (`residence_id`) REFERENCES {{%residence}} (`id`)',
+            'CONSTRAINT `FK_tx_applicant_almamater_transportation` FOREIGN KEY (`transportation_id`) REFERENCES {{%transportation}} (`id`)',
+            'CONSTRAINT `Fk_applicant_almamater_office` FOREIGN KEY (`office_id`) REFERENCES {{%office}} (`id`)',
         ], 'ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci');
 
-        $this->createTable('t_applicant_document', [
+        $this->createTable('{{%applicant_document}}', [
             'id' => 'int(11) NOT NULL AUTO_INCREMENT',
             'office_id' => 'int(11) DEFAULT NULL',
             'applicant_id' => 'int(11) DEFAULT NULL',
@@ -150,13 +150,13 @@ class m261229_120200_create_eduenrol_applicant_tables extends Migration
             'KEY `FK_tx_applicant_document_event` (`event_id`)',
             'KEY `FK_tx_applicant_document_status` (`document_status`)',
             'KEY `Fk_applicant_document_office` (`office_id`)',
-            'CONSTRAINT `FK_tx_applicant_document_applicant` FOREIGN KEY (`applicant_id`) REFERENCES `t_applicant` (`id`)',
-            'CONSTRAINT `FK_tx_applicant_document_document` FOREIGN KEY (`document_id`) REFERENCES `t_document` (`id`)',
-            'CONSTRAINT `FK_tx_applicant_document_event` FOREIGN KEY (`event_id`) REFERENCES `t_event` (`id`)',
-            'CONSTRAINT `Fk_applicant_document_office` FOREIGN KEY (`office_id`) REFERENCES `t_office` (`id`)',
+            'CONSTRAINT `FK_tx_applicant_document_applicant` FOREIGN KEY (`applicant_id`) REFERENCES {{%applicant}} (`id`)',
+            'CONSTRAINT `FK_tx_applicant_document_document` FOREIGN KEY (`document_id`) REFERENCES {{%document}} (`id`)',
+            'CONSTRAINT `FK_tx_applicant_document_event` FOREIGN KEY (`event_id`) REFERENCES {{%event}} (`id`)',
+            'CONSTRAINT `Fk_applicant_document_office` FOREIGN KEY (`office_id`) REFERENCES {{%office}} (`id`)',
         ], 'ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci');
 
-        $this->createTable('t_applicant_family', [
+        $this->createTable('{{%applicant_family}}', [
             'id' => 'int(11) NOT NULL AUTO_INCREMENT',
             'office_id' => 'int(11) DEFAULT NULL',
             'applicant_id' => 'int(11) DEFAULT NULL',
@@ -197,16 +197,16 @@ class m261229_120200_create_eduenrol_applicant_tables extends Migration
             'KEY `FK_tx_applicant_family_educational_stage` (`educational_stage_id`)',
             'KEY `FK_tx_applicant_family_event` (`event_id`)',
             'KEY `Fk_applicant_family_office` (`office_id`)',
-            'CONSTRAINT `FK_tx_applicant_family` FOREIGN KEY (`applicant_id`) REFERENCES `t_applicant` (`id`)',
-            'CONSTRAINT `FK_tx_applicant_family_educational_stage` FOREIGN KEY (`educational_stage_id`) REFERENCES `t_educational_stage` (`id`)',
-            'CONSTRAINT `FK_tx_applicant_family_event` FOREIGN KEY (`event_id`) REFERENCES `t_event` (`id`)',
-            'CONSTRAINT `FK_tx_applicant_family_income` FOREIGN KEY (`income_id`) REFERENCES `t_income` (`id`)',
-            'CONSTRAINT `FK_tx_applicant_family_occupation` FOREIGN KEY (`occupation_id`) REFERENCES `t_occupation` (`id`)',
-            'CONSTRAINT `FK_tx_applicant_family_religion` FOREIGN KEY (`religion_id`) REFERENCES `t_religion` (`id`)',
-            'CONSTRAINT `Fk_applicant_family_office` FOREIGN KEY (`office_id`) REFERENCES `t_office` (`id`)',
+            'CONSTRAINT `FK_tx_applicant_family` FOREIGN KEY (`applicant_id`) REFERENCES {{%applicant}} (`id`)',
+            'CONSTRAINT `FK_tx_applicant_family_educational_stage` FOREIGN KEY (`educational_stage_id`) REFERENCES {{%educational_stage}} (`id`)',
+            'CONSTRAINT `FK_tx_applicant_family_event` FOREIGN KEY (`event_id`) REFERENCES {{%event}} (`id`)',
+            'CONSTRAINT `FK_tx_applicant_family_income` FOREIGN KEY (`income_id`) REFERENCES {{%income}} (`id`)',
+            'CONSTRAINT `FK_tx_applicant_family_occupation` FOREIGN KEY (`occupation_id`) REFERENCES {{%occupation}} (`id`)',
+            'CONSTRAINT `FK_tx_applicant_family_religion` FOREIGN KEY (`religion_id`) REFERENCES {{%religion}} (`id`)',
+            'CONSTRAINT `Fk_applicant_family_office` FOREIGN KEY (`office_id`) REFERENCES {{%office}} (`id`)',
         ], 'ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci');
 
-        $this->createTable('t_applicant_grade', [
+        $this->createTable('{{%applicant_grade}}', [
             'id' => 'int(11) NOT NULL AUTO_INCREMENT',
             'office_id' => 'int(11) DEFAULT NULL',
             'applicant_id' => 'int(11) DEFAULT NULL',
@@ -231,14 +231,14 @@ class m261229_120200_create_eduenrol_applicant_tables extends Migration
             'KEY `FK_tx_applicant_grade_applicnat` (`applicant_id`)',
             'KEY `FK_tx_applicant_grade_event` (`event_id`)',
             'KEY `Fk_applicant_grade_office` (`office_id`)',
-            'CONSTRAINT `FK_tx_applicant_grade_applicnat` FOREIGN KEY (`applicant_id`) REFERENCES `t_applicant` (`id`)',
-            'CONSTRAINT `FK_tx_applicant_grade_course` FOREIGN KEY (`course_id`) REFERENCES `t_course` (`id`)',
-            'CONSTRAINT `FK_tx_applicant_grade_event` FOREIGN KEY (`event_id`) REFERENCES `t_event` (`id`)',
-            'CONSTRAINT `FK_tx_applicant_grade_semester` FOREIGN KEY (`semester_id`) REFERENCES `t_semester` (`id`)',
-            'CONSTRAINT `Fk_applicant_grade_office` FOREIGN KEY (`office_id`) REFERENCES `t_office` (`id`)',
+            'CONSTRAINT `FK_tx_applicant_grade_applicnat` FOREIGN KEY (`applicant_id`) REFERENCES {{%applicant}} (`id`)',
+            'CONSTRAINT `FK_tx_applicant_grade_course` FOREIGN KEY (`course_id`) REFERENCES {{%course}} (`id`)',
+            'CONSTRAINT `FK_tx_applicant_grade_event` FOREIGN KEY (`event_id`) REFERENCES {{%event}} (`id`)',
+            'CONSTRAINT `FK_tx_applicant_grade_semester` FOREIGN KEY (`semester_id`) REFERENCES {{%semester}} (`id`)',
+            'CONSTRAINT `Fk_applicant_grade_office` FOREIGN KEY (`office_id`) REFERENCES {{%office}} (`id`)',
         ], 'ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci');
 
-        $this->createTable('t_applicant_standing', [
+        $this->createTable('{{%applicant_standing}}', [
             'id' => 'int(11) NOT NULL AUTO_INCREMENT',
             'applicant_id' => 'int(11) DEFAULT NULL',
             'title' => 'varchar(100) DEFAULT NULL',
@@ -256,17 +256,17 @@ class m261229_120200_create_eduenrol_applicant_tables extends Migration
             'KEY `FK_tx_applicant_standing_applicant` (`applicant_id`)',
             'KEY `FK_tx_applicant_standing_final` (`final_status`)',
             'KEY `FK_tx_applicant_standing_approval` (`approval_status`)',
-            'CONSTRAINT `FK_tx_applicant_standing_applicant` FOREIGN KEY (`applicant_id`) REFERENCES `t_applicant` (`id`)',
+            'CONSTRAINT `FK_tx_applicant_standing_applicant` FOREIGN KEY (`applicant_id`) REFERENCES {{%applicant}} (`id`)',
         ], 'ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci');
     }
 
     public function down(): void
     {
-        $this->dropTable('t_applicant_standing');
-        $this->dropTable('t_applicant_grade');
-        $this->dropTable('t_applicant_family');
-        $this->dropTable('t_applicant_document');
-        $this->dropTable('t_applicant_almamater');
-        $this->dropTable('t_applicant');
+        $this->dropTable('{{%applicant_standing}}');
+        $this->dropTable('{{%applicant_grade}}');
+        $this->dropTable('{{%applicant_family}}');
+        $this->dropTable('{{%applicant_document}}');
+        $this->dropTable('{{%applicant_almamater}}');
+        $this->dropTable('{{%applicant}}');
     }
 }
