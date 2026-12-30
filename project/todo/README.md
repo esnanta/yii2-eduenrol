@@ -28,8 +28,8 @@ Use lowercase kebab-case for new tasks. Preserve existing filenames and referenc
 4. Report necessary scope changes or additional tasks as recommendations in the response; do not apply them or edit the plan.
 5. Implement focused source-code changes and maintain the required test scripts. Run focused syntax-only lint on affected scripts and resolve syntax errors; do not execute tests or restricted runtime commands.
 6. Update only existing checkbox markers in the active task document. Report findings, progress, actual lint results, verification results and outstanding issues in the response. Do not add context or create task notes.
-7. When maintainer verification is required, provide only commands for the current verification gate, grouped by purpose. Put related tests in one fenced code block; keep setup, migration and other operations separate. Do not execute tests or other restricted runtime commands.
-8. Review reported verification results, resolve in-scope failures and report outstanding checks in the response. Wait for prerequisite tests to pass before providing application migration commands; prepare any required disposable test database separately. Do not provide dependent commands before their gate passes.
+7. Group all relevant ready-to-run test commands in one fenced code block, regardless of suite or script. Group related setup, migration, generator and other commands separately by category. Do not split related tests or request individual confirmation unless a genuine dependency requires it. Do not execute tests or restricted runtime commands.
+8. Review reported verification results, resolve in-scope failures and report outstanding checks in the response. Wait for prerequisite tests to pass before providing application migration commands; prepare any required disposable test database separately. Do not provide dependent commands before their prerequisites pass; do not delay independent related tests.
 9. Stop after completing the approved task. Wait for further maintainer instructions before starting another task.
 10. Do not commit or push any resulting changes.
 

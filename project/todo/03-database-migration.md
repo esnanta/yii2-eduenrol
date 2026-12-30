@@ -2,7 +2,7 @@
 
 **Role:** WHAT TO IMPLEMENT.
 
-**Status:** Active; completion is tracked exclusively by the checklist below. Initial global-prefix changes are present in dev; current verification is pending. Stage 02 source analysis is complete. This is the only active implementation task.
+**Status:** Closed by maintainer direction to proceed to Stage 04. This is a historical record of the Stage 03 baseline. The maintainer-pushed completion checklist records runtime verification and closure; the separate empty-prefix verification item remains unchecked and is not claimed as passed. Stage 04 includes any necessary remaining prefix compatibility verification.
 
 ## Objective and references
 
@@ -142,4 +142,4 @@ Legacy production import/transfer, historical backfill and sentinel conversion, 
 - [x] Maintainer runtime verification complete.
 - [x] Stage 03 closed after review.
 
-Stage 04 is not authorized. Runtime verification completion is determined by the checklist, not by rewriting this text.
+Stage 04 is authorized in [04-project-generator-integration.md](04-project-generator-integration.md). Stage 03 names and historical results are preserved here as the pre-rename baseline; the new migration and target names belong to Stage 04. Do not reopen this completed task or mark the remaining unchecked prefix verification as passed without evidence.

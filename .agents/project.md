@@ -346,22 +346,23 @@ Instead, prepare and maintain the required scripts, and provide exact commands f
 
 Keep commands concise and relevant. Explain prerequisites, expected results, and important safety considerations only when necessary. Clearly identify alternative commands that should not both be executed. Do not include routine Git checks or destructive database operations in routine verification scripts.
 
-### Command Grouping and Verification Gates
+### Command Grouping and Verification
 
-Group maintainer-executed commands by purpose and the current execution stage. Put related test commands in a single fenced code block. Keep installation/setup, migration, code generation, maintenance and deployment commands separate from tests and from unrelated operations.
+Group maintainer-executed commands by purpose: one command category, one fenced code block for the relevant commands that are ready to run together.
 
-- Provide only the commands needed at the current gate. Do not provide dependent commands until the maintainer reports that prerequisite checks passed; resolve failures before proceeding.
-- Before any application-database migration, require relevant tests to pass. If tests require database migrations, prepare a separate empty disposable test database, with explicit target configuration and safety checks, and provide its preparation commands separately as prerequisites. Never migrate the application database merely to prepare tests.
-- After successful tests, provide the approved application migration commands only if required by the task; wait for their results before post-migration verification. Do not repeat setup or migrations unnecessarily.
-- Keep related tests together in one code block, not one block per test. Do not combine different operational categories using shell chaining merely to satisfy the single-block rule.
-- Syntax-only lint remains agent-executed; all application tests and runtime operations remain maintainer-executed.
+- Put all relevant tests together in a single fenced code block. Do not split them by suite, script or individual test, or require confirmation between them, unless a genuine execution dependency requires it.
+- Group related migration commands together in a separate block. Apply the same rule to setup, installation, generator, maintenance and deployment commands. Do not mix categories or provide unnecessary commands.
+- Provide all relevant independent commands for the current verification step. Wait for results only when a subsequent operation depends on them; resolve failures before dependent operations.
+- Do not provide application migration commands before required tests pass. Where tests need migrated schema, prepare a separate disposable test database and provide the necessary preparation commands separately. Never migrate the application database merely to prepare tests.
+- Do not repeat setup or migration commands unnecessarily. Clearly identify alternatives and any real dependencies.
+- Syntax-only lint remains agent-executed; tests and other restricted runtime operations remain maintainer-executed.
 
 ### Verification Results
 
 When manual verification is required:
 
 1. Complete the approved source-code implementation and prepare the required test scripts to the extent possible. Run focused syntax-only lint on affected scripts, resolve syntax errors, and perform a proportional read-only source-code and diff review. Report actual lint results in the response to the maintainer.
-2. Provide only the maintainer commands for the current gate, grouped by purpose. Keep related tests in a single fenced code block; identify prerequisites and mutually exclusive alternatives clearly.
+2. Provide all relevant ready-to-run tests in one fenced code block. Group other necessary commands separately by category; identify genuine prerequisites and mutually exclusive alternatives.
 3. Wait for the maintainer to report the execution results before providing dependent commands or proceeding with dependent work. Do not start the next task until required verification and explicit maintainer approval are complete.
 4. Analyze the reported results and correct implementation issues where necessary.
 5. Update only existing checkbox markers based on actual verification evidence; report results in the response.
@@ -388,7 +389,8 @@ Preserve the business rules, data relationships, application workflows, and func
 The following project-level decisions are approved:
 
 - Establish Yii2 Starter Kit as the clean baseline on `dev`, retaining `main` as the read-only functional reference.
-- Use native Yii2 global `DB_TABLE_PREFIX` for both project-owned and starter-kit tables, preserving logical table names and migration identities.
+- Use native Yii2 global `DB_TABLE_PREFIX` for both project-owned and starter-kit tables, preserving logical table names and migration identities except for explicitly approved renames.
+- Standardize legacy logical names `event` to `admission_period`, `asset` to `digital_asset`, and `asset_category` to `digital_asset_category` through the approved Stage 04 additive migration. Align their foreign-key columns (`event_id`, `asset_category_id`) with the new names. Preserve existing data, relationships, migration history and business semantics; do not rewrite applied Stage 03 migrations.
 - Remove Dektrium User and RBAC from the new implementation and adopt starter-kit authentication and native Yii2 RBAC.
 - Standardize MVC generation through `project/modules/generator/`, using Yii2 News as the engineering reference.
 - Preserve Modernize Bootstrap 5 and separate its theme management from application MVC using native Yii2 mechanisms.
