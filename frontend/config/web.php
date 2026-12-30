@@ -12,6 +12,20 @@ $config = [
         ],
     ],
     'components' => [
+        'view' => [
+            'theme' => [
+                'class' => yii\base\Theme::class,
+                'basePath' => '@frontend/web/themes/modernize',
+                'baseUrl' => '@web/themes/modernize',
+                'pathMap' => [
+                    '@frontend/views' => '@frontend/web/themes/modernize/views',
+                    '@frontend/modules/user/views/sign-in' => '@frontend/web/themes/modernize/views/user/sign-in',
+                ],
+            ],
+        ],
+        'assetManager' => [
+            'bundles' => common\assets\ModernizeAsset::bootstrapBundles(),
+        ],
         'authClientCollection' => [
             'class' => yii\authclient\Collection::class,
             'clients' => [

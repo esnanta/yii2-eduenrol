@@ -4,6 +4,19 @@ $config = [
     'controllerNamespace' => 'backend\controllers',
     'defaultRoute' => 'timeline-event/index',
     'components' => [
+        'view' => [
+            'theme' => [
+                'class' => yii\base\Theme::class,
+                'basePath' => '@backend/web/themes/modernize',
+                'baseUrl' => '@web/themes/modernize',
+                'pathMap' => [
+                    '@backend/views' => '@backend/web/themes/modernize/views',
+                ],
+            ],
+        ],
+        'assetManager' => [
+            'bundles' => common\assets\ModernizeAsset::bootstrapBundles(),
+        ],
         'errorHandler' => [
             'errorAction' => 'site/error',
         ],
