@@ -17,9 +17,9 @@ Use lowercase kebab-case for new tasks. Preserve existing filenames and referenc
 2. Stop and report the project status if no approved task is available.
 3. Inspect the current implementation and follow the approved plan and its corresponding prompt, if available.
 4. Present necessary scope changes or additional tasks for maintainer approval before applying them.
-5. Implement focused source-code changes and maintain the required test scripts.
-6. Update the implementation checklist and record actual progress.
-7. When verification is required, provide the maintainer-executed commands in a single fenced code block. Do not execute them.
+5. Implement focused source-code changes and maintain the required test scripts. Run focused syntax-only lint on affected scripts and resolve syntax errors; do not execute tests or restricted runtime commands.
+6. Update the corresponding task document with the checklist, findings, decisions, progress, actual lint results, verification results and outstanding issues. Do not create separate task notes under `/docs/` or elsewhere. Update permanent application documentation under `/docs/` only when explicitly approved in the task scope.
+7. When maintainer verification is required, provide its commands in a single fenced code block. Do not execute tests or other restricted runtime commands.
 8. Review reported verification results and record outstanding checks separately.
 9. Stop after completing the approved task. Wait for further maintainer instructions before starting another task.
 10. Do not commit or push any resulting changes.

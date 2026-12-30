@@ -229,7 +229,11 @@ Do not duplicate existing starter-kit documentation. Do not create unnecessary d
 
 Maintain the project README to reflect the current implementation while preserving relevant upstream guidance. Document implemented behavior only.
 
-Keep implementation plans, task checklists, progress, and detailed implementation findings under `/project/todo/`.
+### Task Documentation
+
+Keep implementation plans, task checklists, findings, technical decisions, progress, verification results and outstanding issues in the corresponding task document under `/project/todo/`. Update that document directly instead of creating separate task-note files.
+
+Do not create task-related notes, analysis reports, progress reports or temporary implementation documentation under `/docs/` or elsewhere. Create or update permanent application documentation under `/docs/` only when explicitly included in the approved task scope; document implemented behavior only.
 
 ## 13. Implementation Workflow
 
@@ -297,6 +301,9 @@ The agent may use terminal commands and development tools for ordinary source-co
 - Reviewing source-code differences.
 - Creating and editing implementation scripts, test scripts, fixtures and relevant test configuration within the approved task scope.
 - Performing necessary read-only repository checks.
+- Running focused syntax-only lint on created or modified source files and test scripts, such as `php -l` for PHP files. Do not use lint commands that indirectly execute tests, initialize the application, perform migrations or trigger other restricted runtime operations.
+
+Resolve detected syntax errors before reporting implementation completion. Record actual lint results separately from runtime verification results; a successful lint does not establish functional correctness. If lint cannot be executed, report the blocker without claiming success.
 
 Perform these operations directly when needed. Do not delegate routine source-code inspection or Git verification to the maintainer. Keep repository checks proportional to the task.
 
@@ -310,8 +317,7 @@ The agent must not execute the following operations, directly or indirectly:
 - Database migrations and SQL operations.
 - Model, CRUD, and search generator commands, including dry-run commands.
 - Application setup and maintenance commands.
-- PHP lint and testing commands.
-- Codeception and other automated tests.
+- Manual application tests, Codeception and all other automated tests. Syntax-only lint as permitted above is not test execution.
 - Composer or npm installation and build commands.
 - Docker, Make, or taskctl commands that execute application operations.
 - Application servers, runtime services, or deployment commands.
@@ -324,7 +330,7 @@ Keep commands concise and relevant. Explain prerequisites, expected results, and
 
 When manual verification is required:
 
-1. Complete the approved source-code implementation and prepare the required test scripts to the extent possible. Perform a proportional read-only source-code and diff review.
+1. Complete the approved source-code implementation and prepare the required test scripts to the extent possible. Run focused syntax-only lint on affected scripts, resolve syntax errors, and perform a proportional read-only source-code and diff review. Record actual lint results in the corresponding task document.
 2. Provide the required maintainer-executed commands in a single fenced code block, with prerequisites and mutually exclusive alternatives clearly identified.
 3. Wait for the maintainer to report the execution results before proceeding with dependent work. Do not start the next task until required verification and explicit maintainer approval are complete.
 4. Analyze the reported results and correct implementation issues where necessary.

@@ -72,9 +72,9 @@ For the 20 normalized tables, use the existing project persistence contract as d
 - [ ] Prepare required reference seed migrations under common/migrations/project/seed/. Review course, document classification, educational_stage, employment, income, occupation, religion, residence, semester and transportation against supporting legacy data sources. Include only evidenced required values, stable keys and valid audit/UUID values for normalized tables; report unresolved sets rather than guessing. Seeds must not depend on project RBAC roles because the existing orchestration applies DB/seed before RBAC. Do not seed actual people, accounts, private files, applicants or fictional office/event defaults.
 - [ ] Preserve native starter-kit RBAC. Use common/migrations/project/rbac/ only for explicitly approved permissions; defer detailed enrollment permission translation to the appropriate task. Keep dummy/ optional and do not invoke dummy routes.
 - [ ] Review console/controllers/ProjectController.php and existing migration configuration. Reuse project/setup and project/migrate. Replace News-specific messages/comments with generic Project/project terminology (e.g. “Apply project migrations”, “Project migration history and RBAC must share the configured MySQL connection”), not EduEnrol-specific branding. Apply the same generic naming to other shared migration-related infrastructure touched by this task where straightforward and reusable. Keep domain-specific rules/data in project-owned migrations; do not introduce extra abstractions or perform a repository-wide rebranding. Preserve confirmation, database checks, migration paths, exit codes and core role validation. Report unrelated News-specific dummy/generator assumptions instead of implementing them.
-- [ ] Update relevant actual console documentation for implemented migration behavior; avoid claiming deferred commands/features work. Follow project documentation rules and avoid duplicate upstream guides.
-- [ ] Prepare focused schema/seed verification test scripts in the existing test structure. Cover the approved tables, column/key/default definitions, FK endpoints/actions, required seeds, original core tables/ledgers, and repeat migration behavior. Use isolated disposable test data, no production data or secrets. Do not execute scripts, tests, SQL, Yii commands, lint, builds or generators.
-- [ ] Review source changes and Git diff. Record implementation files, exact schema deltas, deferred issues and test preparation status in this plan or a linked supporting analysis under project/todo/.
+- [ ] Update relevant permanent console documentation for implemented migration behavior only within this approved scope; avoid claiming deferred commands/features work or duplicating upstream guides. Keep all task notes in this implementation plan, not under `/docs/` or in separate task-note files.
+- [ ] Prepare focused schema/seed verification test scripts in the existing test structure. Cover the approved tables, column/key/default definitions, FK endpoints/actions, required seeds, original core tables/ledgers, and repeat migration behavior. Use isolated disposable test data, no production data or secrets. Do not execute verification scripts, tests, SQL, Yii commands, builds or generators. Syntax-only lint of created or modified scripts is permitted.
+- [ ] Run focused syntax-only lint on created or modified migration, console and test scripts (e.g. php -l); fix syntax errors and record actual results or blockers. Review source changes and Git diff. Record implementation files, exact schema deltas, deferred issues, lint results and test preparation status in this plan only.
 - [ ] Provide exact maintainer-only verification commands in one fenced code block. Wait for reported results; resolve issues within the approved scope and update progress without executing runtime commands.
 - [ ] Record maintainer verification evidence and stop. Do not create or start Stage 04 automatically.
 
@@ -85,7 +85,7 @@ For the 20 normalized tables, use the existing project persistence contract as d
 - Domain columns, defaults, types, PKs, indexes, FK actions, collation and status semantics match the approved mapping, with the 20-table persistence changes documented and seven compatibility-first definitions preserved.
 - Required reference seeds contain reviewed values only. Optional dummy and production data are excluded. Core and project migrations apply in dependency order and a repeat migration has no pending work.
 - Shared migration infrastructure uses generic Project terminology and remains reusable without introducing unnecessary architecture. Existing target confirmation and safety checks remain intact.
-- Verification scripts are prepared, maintainer results are recorded, and deviations are resolved or explicitly blocked. Source completion alone is not runtime verification.
+- Verification scripts are prepared, affected scripts are syntax-linted with actual results or blockers recorded, maintainer results are recorded, and deviations are resolved or explicitly blocked. Source completion and successful lint alone are not runtime verification.
 
 ## Maintainer verification
 
@@ -100,8 +100,9 @@ Legacy production import/transfer, historical backfill and sentinel conversion, 
 - [x] Stage 02 source analysis completed.
 - [x] Stage 03 fresh-install scope and generic Project console naming approved by maintainer.
 - [ ] Source implementation complete.
+- [ ] Focused syntax lint complete; actual results recorded.
 - [ ] Verification scripts prepared and command block delivered.
 - [ ] Maintainer runtime verification complete.
 - [ ] Stage 03 closed after review.
 
-Runtime verification: not performed. Stage 04: not authorized.
+Syntax lint: not performed yet. Runtime verification: not performed. Stage 04: not authorized.

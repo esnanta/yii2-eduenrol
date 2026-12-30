@@ -6,6 +6,6 @@ Review completed Stage 02 analysis and schema inventory. Implement the approved 
 
 Reuse the existing project migration console infrastructure; replace News-specific migration messages with generic Project terminology, not EduEnrol branding. Limit changes to the approved task.
 
-Prepare relevant verification scripts, review source changes, and update the checklist. Do not execute runtime commands, SQL, migrations, generators, lint or tests. Provide all required maintainer-executed verification commands in a single fenced code block and wait for results.
+Prepare relevant verification scripts, run focused syntax-only lint on affected scripts, resolve syntax errors, and review source changes. Record findings, progress, lint results and outstanding issues in the corresponding Stage 03 plan only; do not create task notes under /docs/ or elsewhere. Do not execute runtime commands, SQL, migrations, generators or tests. Provide all required maintainer-executed verification commands in a single fenced code block and wait for results.
 
 Do not perform legacy production data transfer, generate models or MVC, change unrelated functionality, commit or push. Stop at the Stage 03 verification gate; do not create or start Stage 04 automatically.
