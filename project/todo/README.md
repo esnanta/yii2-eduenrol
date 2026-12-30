@@ -2,7 +2,7 @@
 
 **Role: WHAT TO IMPLEMENT.**
 
-This is the sole project task management directory (`/project/todo/`). This directory contains approved or proposed implementation plans, checklists, progress records, and corresponding execution prompts.
+This is the sole project task management directory (`/project/todo/`). The maintainer owns implementation plans, checklists, context and execution prompts. Codex is an execution-only agent.
 
 ## Naming convention
 
@@ -11,16 +11,25 @@ This is the sole project task management directory (`/project/todo/`). This dire
 
 Use lowercase kebab-case for new tasks. Preserve existing filenames and references. Prompt files are optional.
 
+## Codex document permissions
+
+- Treat this README, project rules, prompts, completed tasks, historical findings and the active plan's instructions as read-only.
+- The only permitted edit inside the active task document is changing an existing checkbox marker between `[ ]` and `[x]` based on actual evidence. Preserve all other text and formatting. Do not add, remove, reorder or rewrite checklist items.
+- Do not add context, implementation notes, reports, lint/test logs, findings, decisions, recommendations or status prose to any task document. Report these concisely in the response to the maintainer instead. Do not create separate task-note files.
+- Recommendations do not authorize scope changes. Wait for a revised approved plan when requirements must change.
+- Permanent application usage documentation is editable only when explicitly required by the approved task, for implemented behavior; never use it for task notes or policy changes.
+- Before handoff, verify that task-document edits contain only checkbox changes and no protected document was modified by Codex. Preserve existing maintainer edits.
+
 ## Workflow
 
 1. Identify the currently approved implementation plan in this directory.
 2. Stop and report the project status if no approved task is available.
 3. Inspect the current implementation and follow the approved plan and its corresponding prompt, if available.
-4. Present necessary scope changes or additional tasks for maintainer approval before applying them.
+4. Report necessary scope changes or additional tasks as recommendations in the response; do not apply them or edit the plan.
 5. Implement focused source-code changes and maintain the required test scripts. Run focused syntax-only lint on affected scripts and resolve syntax errors; do not execute tests or restricted runtime commands.
-6. Update the corresponding task document with the checklist, findings, decisions, progress, actual lint results, verification results and outstanding issues. Do not create separate task notes under `/docs/` or elsewhere. Update permanent application documentation under `/docs/` only when explicitly approved in the task scope.
+6. Update only existing checkbox markers in the active task document. Report findings, progress, actual lint results, verification results and outstanding issues in the response. Do not add context or create task notes.
 7. When maintainer verification is required, provide only commands for the current verification gate, grouped by purpose. Put related tests in one fenced code block; keep setup, migration and other operations separate. Do not execute tests or other restricted runtime commands.
-8. Review reported verification results, resolve failures and record outstanding checks. Wait for prerequisite tests to pass before providing application migration commands; prepare any required disposable test database separately. Do not provide dependent commands before their gate passes.
+8. Review reported verification results, resolve in-scope failures and report outstanding checks in the response. Wait for prerequisite tests to pass before providing application migration commands; prepare any required disposable test database separately. Do not provide dependent commands before their gate passes.
 9. Stop after completing the approved task. Wait for further maintainer instructions before starting another task.
 10. Do not commit or push any resulting changes.
 

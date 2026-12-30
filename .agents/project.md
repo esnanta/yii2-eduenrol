@@ -11,7 +11,18 @@ Before starting any project task, read and follow:
 - [Testing Principles](testing_principles.md) — HOW TO TEST.
 - [TODO README](../project/todo/README.md) — WHAT TO IMPLEMENT.
 
-These project-specific instructions complement the upstream starter-kit instructions. Do not duplicate or unnecessarily modify upstream instructions. If a required reference is missing, report it and prepare its creation as an approved project task rather than inventing its contents.
+These project-specific instructions complement the upstream starter-kit instructions. Do not duplicate or unnecessarily modify upstream instructions. If a required reference is missing, report it to the maintainer rather than inventing its contents or creating a task.
+
+### Instruction Ownership and Execution-Only Agent
+
+The maintainer owns project rules, technical decisions, task scope and authorization. Planning and broader technical discussion are separate from Codex execution. Codex implements the approved task; it does not author or revise governance or plans.
+
+- Treat AGENTS.md, .agents/ instructions, project/todo/README.md, execution prompts, completed tasks, historical findings and all approved task requirements as read-only. Do not create, delete, rename, rewrite or restore these documents from an older revision.
+- In the active task document, the only permitted edits are existing checkbox markers: `[ ]` to `[x]`, or `[x]` to `[ ]` when evidence invalidates completion. Preserve every other character, checklist item, section, instruction, scope, decision and acceptance criterion. Do not add context, findings, logs, summaries, recommendations, new checklist items or status prose.
+- Report implementation results, actual lint results, maintainer-reported test results, blockers, discrepancies and recommendations concisely in the response to the maintainer only. Never append them to task documents or create separate note files. Recommendations are not authorization; do not implement scope changes until the maintainer provides a revised approved plan.
+- Permanent usage documentation may be updated only when expressly required by the approved task and only to describe implemented behavior. Never use it to change policy or record task notes.
+- Read the current task and required references; inspect only relevant source. Do not repeat completed analysis, reopen approved decisions or create extra reports. If instructions conflict or a prerequisite is missing, stop the affected work and report the conflict.
+- Before handoff, inspect the documentation diff against the task-start working tree, preserving pre-existing maintainer changes. For the active task, verify that only checkbox markers changed. Correct any unauthorized edits made by Codex before reporting completion. Do not commit or push.
 
 ## 2. Project Foundation
 
@@ -240,13 +251,13 @@ Maintain the project README to reflect the current implementation while preservi
 
 ### Task Documentation
 
-Keep implementation plans, task checklists, findings, technical decisions, progress, verification results and outstanding issues in the corresponding task document under `/project/todo/`. Update that document directly instead of creating separate task-note files.
+The maintainer maintains implementation plans and their context under `/project/todo/`. Codex may update only existing checkbox markers in the active task document. All findings, results, outstanding issues and recommendations must be reported in the response to the maintainer, not written into repository documentation.
 
 Do not create task-related notes, analysis reports, progress reports or temporary implementation documentation under `/docs/` or elsewhere. Create or update permanent application documentation under `/docs/` only when explicitly included in the approved task scope; document implemented behavior only.
 
 ## 13. Implementation Workflow
 
-Follow `/project/todo/README.md`. Prepare and approve implementation plans before non-trivial changes. Keep scope, checklists, acceptance criteria, dependencies, and progress in `/project/todo/`.
+Follow `/project/todo/README.md`. The maintainer supplies an approved implementation plan before non-trivial changes. Codex follows its scope, checklists, acceptance criteria and dependencies without editing them.
 
 ### Task-driven Development
 
@@ -255,7 +266,7 @@ The sole task management directory is `/project/todo/`.
 - Only an explicitly approved implementation plan in this directory authorizes development work.
 - The roadmap is informational and does not authorize implementation of subsequent stages. README files, findings, and execution prompts are not independent implementation tasks.
 - Work only on the currently authorized task and its approved scope. If no approved task is available, stop and report the current project status. If the intended task is ambiguous, request maintainer direction.
-- Do not automatically create, start, or continue subsequent tasks. After completing the current task, update its checklist and progress, report outstanding decisions and verification requirements, and wait for further maintainer instructions.
+- Do not automatically create, start, or continue subsequent tasks. After completing the current task, update existing checkbox markers based on evidence, report outstanding decisions and verification requirements in the response, and wait for further maintainer instructions.
 - Do not expand the approved scope or implement unrelated improvements without maintainer approval.
 
 Use `main` as the functional reference and the starter-kit baseline in `dev` as the implementation foundation. Begin with a general legacy inventory, then analyze business rules in detail for each approved implementation stage.
@@ -281,7 +292,7 @@ The initial roadmap is:
 | 14 | Functional Verification |
 | 15 | Installation and Release Verification |
 
-This roadmap is provisional. Refine stage boundaries and dependencies after inspecting the legacy application; obtain approval for material changes. Create detailed stage plans and corresponding execution prompts when needed, rather than generating unnecessary placeholders in advance.
+This roadmap is provisional and maintained by the maintainer. Codex may recommend refinements to stage boundaries or dependencies in its response, but must not create or edit stage plans or execution prompts.
 
 For each functional group:
 
@@ -290,7 +301,7 @@ For each functional group:
 3. Review compatibility with the approved target schema and starter-kit mechanisms.
 4. Generate the required MVC foundation in `dev`.
 5. Implement the existing business rules in application-owned code.
-6. Provide relevant verification commands and acceptance criteria for maintainer execution.
+6. Provide relevant verification commands for the existing approved acceptance criteria.
 7. Review the reported results before treating the stage as verified.
 
 Analyze master data, applicants, related applicant records, enrollment workflows, and supporting features according to the actual legacy implementation. Do not infer business rules merely from model names.
@@ -312,7 +323,7 @@ The agent may use terminal commands and development tools for ordinary source-co
 - Performing necessary read-only repository checks.
 - Running focused syntax-only lint on created or modified source files and test scripts, such as `php -l` for PHP files. Do not use lint commands that indirectly execute tests, initialize the application, perform migrations or trigger other restricted runtime operations.
 
-Resolve detected syntax errors before reporting implementation completion. Record actual lint results separately from runtime verification results; a successful lint does not establish functional correctness. If lint cannot be executed, report the blocker without claiming success.
+Resolve detected syntax errors before reporting implementation completion. Report actual lint results separately from runtime verification results in the response; a successful lint does not establish functional correctness. If lint cannot be executed, report the blocker without claiming success.
 
 Perform these operations directly when needed. Do not delegate routine source-code inspection or Git verification to the maintainer. Keep repository checks proportional to the task.
 
@@ -349,11 +360,11 @@ Group maintainer-executed commands by purpose and the current execution stage. P
 
 When manual verification is required:
 
-1. Complete the approved source-code implementation and prepare the required test scripts to the extent possible. Run focused syntax-only lint on affected scripts, resolve syntax errors, and perform a proportional read-only source-code and diff review. Record actual lint results in the corresponding task document.
+1. Complete the approved source-code implementation and prepare the required test scripts to the extent possible. Run focused syntax-only lint on affected scripts, resolve syntax errors, and perform a proportional read-only source-code and diff review. Report actual lint results in the response to the maintainer.
 2. Provide only the maintainer commands for the current gate, grouped by purpose. Keep related tests in a single fenced code block; identify prerequisites and mutually exclusive alternatives clearly.
 3. Wait for the maintainer to report the execution results before providing dependent commands or proceeding with dependent work. Do not start the next task until required verification and explicit maintainer approval are complete.
 4. Analyze the reported results and correct implementation issues where necessary.
-5. Update the implementation plan based on actual verification evidence.
+5. Update only existing checkbox markers based on actual verification evidence; report results in the response.
 
 Do not repeatedly request unrelated checks. Do not mark unexecuted, pending, or blocked tests as successful. Distinguish implementation completion from runtime verification completion.
 
