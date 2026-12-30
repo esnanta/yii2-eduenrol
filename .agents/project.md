@@ -201,7 +201,9 @@ Preserve the existing Modernize Bootstrap 5 theme used by Yii2 EduEnrol in both 
 
 Use native Yii2 theme management, including `yii\base\Theme`, `pathMap`, `basePath`, `baseUrl`, layouts, and `yii\web\AssetBundle`.
 
-Keep application and CRUD views in their normal MVC directories. Keep theme-specific layouts, navigation, headers, footers, presentation assets, and necessary view overrides in the theme structure. Do not move all business views into the theme or place business logic in layouts or asset bundles. Controllers should not depend on a particular theme implementation unnecessarily.
+Keep application and CRUD views in their normal MVC directories. Keep theme-specific layouts, navigation, headers, footers, presentation assets, and necessary view overrides in the theme structure. Do not move all business views into the theme or place business logic in layouts or asset bundles.
+
+Preserve upstream Starter Kit controllers when integrating or changing themes. Use native Yii2 theme configuration, layout mapping, view overrides, widgets, and asset bundles to implement presentation changes. Any modification to upstream controller logic must be justified by a functional requirement and explicitly approved by the maintainer.
 
 Establish Bootstrap 5 compatibility before extensive CRUD view generation. Review ActiveForm, GridView, pagination, navigation, modal, and third-party widget compatibility. Prevent incompatible or duplicate Bootstrap CSS and JavaScript from loading on the same page. Do not globally replace starter-kit assets without evaluating the impact and obtaining required approval.
 
