@@ -24,7 +24,7 @@ Prerequisite: [preceding stage](07-user-and-rbac-integration.md) completed with 
 
 ## Acceptance criteria
 
-- Approved master resources work with Modernize and RBAC; reference-only resources are not exposed unnecessarily.
+- Approved master resources work with the original Starter Kit backend layouts, Bootstrap 4 and RBAC; reference-only resources are not exposed unnecessarily. Modernize Bootstrap 5 remains frontend-only.
 - Legacy rules and relationships are preserved; relevant tests and maintainer UI checks pass.
 - No unauthorized changes; existing approved contracts and historical records preserved.
 
