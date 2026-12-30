@@ -73,7 +73,7 @@ For the 20 normalized tables, use the existing project persistence contract as d
 - [x] Preserve native starter-kit RBAC. Use common/migrations/project/rbac/ only for explicitly approved permissions; defer detailed enrollment permission translation to the appropriate task. Keep dummy/ optional and do not invoke dummy routes.
 - [x] Review console/controllers/ProjectController.php and existing migration configuration. Reuse project/setup and project/migrate. Replace News-specific messages/comments with generic Project/project terminology (e.g. “Apply project migrations”, “Project migration history and RBAC must share the configured MySQL connection”), not EduEnrol-specific branding. Apply the same generic naming to other shared migration-related infrastructure touched by this task where straightforward and reusable. Keep domain-specific rules/data in project-owned migrations; do not introduce extra abstractions or perform a repository-wide rebranding. Preserve confirmation, database checks, migration paths, exit codes and core role validation. Report unrelated News-specific dummy/generator assumptions instead of implementing them.
 - [x] Update relevant actual console documentation for implemented migration behavior; avoid claiming deferred commands/features work. Follow project documentation rules and avoid duplicate upstream guides.
-- [x] Prepare focused schema/seed verification test scripts in the existing test structure. Cover the approved tables, column/key/default definitions, FK endpoints/actions, required seeds, original core tables/ledgers, and repeat migration behavior. Use isolated disposable test data, no production data or secrets. Do not execute scripts, tests, SQL, Yii commands, lint, builds or generators.
+- [x] Prepare focused schema/seed verification test scripts in the existing test structure. Cover the approved tables, column/key/default definitions, FK endpoints/actions, required seeds, original core tables/ledgers, and repeat migration behavior. Use isolated disposable test data, no production data or secrets. The maintainer executes runtime verification. The evaluation below includes syntax-only PHP lint as explicitly requested.
 - [x] Review source changes and Git diff. Record implementation files, exact schema deltas, deferred issues and test preparation status in this plan or a linked supporting analysis under project/todo/.
 - [x] Provide exact maintainer-only verification commands in one fenced code block. Wait for reported results; resolve issues within the approved scope and update progress without executing runtime commands.
 - [ ] Record maintainer verification evidence and stop. Do not create or start Stage 04 automatically.
@@ -107,6 +107,16 @@ Setup should apply all core migrations, four project schema migrations and one r
 - `console/controllers/ProjectController.php` retains the confirmation and migration paths with generic project terminology and rejects a nonempty table prefix. It preserves the core role checks and separate ledgers. See [project database setup](../../docs/project/console.md). Existing News dummy and generator assumptions remain deferred.
 - `tests/console/verify-project-schema.php` is ready for maintainer execution. Source review checked DDL coverage, dependency order, seed scope and whitespace. Runtime results are pending.
 
+
+## Evaluation and corrections
+
+- Compared all four schema migrations to `sql/zttrhcuc_psb.sql`. The 27 table definitions, 32 foreign keys, original indexes, actions and table options match the approved mapping and 20-table persistence deltas. Each foreign key has a supporting index and points to a table available at creation time. Schema down methods reverse dependency order. The 68 seed rows remain limited to the nine approved catalog sets. Core migrations, legacy transfer, generator configuration and dummy data are outside the diff.
+- The screenshot identified an IDE inspection on Yii's magic `driverName` property, which Yii documents with both read and write annotations. The controller and verifier now call `Connection::getDriverName()` directly. The controller retains generic Project terminology, the connection type guard, target confirmation, prefix guard and separate migration ledgers. PHP syntax lint passes. The IDE inspection has not been rerun.
+- Corrected the verifier to expect the starter-kit `rbac_auth_*` names rather than the unprefixed Yii defaults. It now also checks InnoDB, rejects unexpected secondary indexes, verifies complete contents of both fresh-install ledgers and keeps verifier failures from writing to the configured database log target.
+- PHP 8.4.28 syntax lint passed on all seven Stage 03 PHP files: the four schema migrations, the reference seed migration, `console/controllers/ProjectController.php` and `tests/console/verify-project-schema.php`. No application tests, verifier, migrations, SQL or generators were executed during this review.
+- The maintainer reported that setup stopped at the prefix guard. Local `.env` sets a nonempty `DB_TABLE_PREFIX`, which the shared connection passes to Yii. A nonempty value renames starter-kit tables and both migration ledgers through Yii table placeholders, while project tables have explicit `t_` names. Rerun against the intended empty disposable database with `DB_TABLE_PREFIX=`. Supporting a nonempty prefix on that connection requires approval of a revised naming and migration strategy.
+- The fresh installation, repeat run and schema/seed verifier still require maintainer execution. Employment remains unseeded because the only evidenced row requires an operational office. No further implementation blocker was found in the source review.
+
 ## Out of scope
 
 Legacy production import/transfer, historical backfill and sentinel conversion, account/content data transfer, detailed project RBAC implementation, geographic tables, generator configuration and generation, MVC/business logic, theme integration, package changes, optional dummy implementation and unrelated News cleanup. Any further schema change requires maintainer approval.
@@ -117,6 +127,7 @@ Legacy production import/transfer, historical backfill and sentinel conversion, 
 - [x] Stage 03 fresh-install scope and generic Project console naming approved by maintainer.
 - [x] Source implementation complete.
 - [x] Verification scripts prepared and command block delivered.
+- [x] Stage 03 evaluation and corrections complete. Syntax lint passed on all seven PHP files.
 - [ ] Maintainer runtime verification complete.
 - [ ] Stage 03 closed after review.
 

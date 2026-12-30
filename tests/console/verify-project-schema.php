@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use yii\console\Application;
+use yii\db\Expression;
 use yii\db\Query;
 use yii\helpers\ArrayHelper;
 
@@ -13,12 +14,14 @@ require $root . '/vendor/yiisoft/yii2/Yii.php';
 require $root . '/common/config/bootstrap.php';
 require $root . '/console/config/bootstrap.php';
 
-$app = new Application(ArrayHelper::merge(
+$config = ArrayHelper::merge(
     require $root . '/common/config/base.php',
     require $root . '/common/config/console.php',
     require $root . '/console/config/console.php'
-));
-$db = $app->db;
+);
+// Keep verifier failures from writing to the application's database log target.
+$config['components']['log']['targets'] = [];
+$db = (new Application($config))->getDb();
 
 function requireProjectSchema(bool $condition, string $description): void
 {
@@ -43,7 +46,7 @@ function projectReferentialAction(?string $action): string
     return $action === null || $action === '' || $action === 'NO ACTION' ? 'RESTRICT' : $action;
 }
 
-requireProjectSchema($db->driverName === 'mysql' && $db->tablePrefix === '', 'Expected MySQL and no table prefix.');
+requireProjectSchema($db->getDriverName() === 'mysql' && $db->tablePrefix === '', 'Expected MySQL and no table prefix.');
 $ddl = file_get_contents($root . '/sql/zttrhcuc_psb.sql');
 requireProjectSchema($ddl !== false, 'Cannot read authoritative schema.');
 
@@ -66,16 +69,18 @@ requireProjectSchema($projectTables === $expectedTables, 'Unexpected project tab
 requireProjectSchema(!array_filter($tableNames, static fn (string $name): bool => str_starts_with($name, 'tx_')),
     'Unexpected legacy table.');
 
-$collations = (new Query())->select(['TABLE_COLLATION', 'TABLE_NAME'])
-    ->from('information_schema.TABLES')->where(['TABLE_SCHEMA' => new \yii\db\Expression('DATABASE()')])
-    ->indexBy('TABLE_NAME')->column($db);
+$tableMetadata = (new Query())->select(['TABLE_NAME', 'TABLE_COLLATION', 'ENGINE'])
+    ->from('information_schema.TABLES')
+    ->where(['TABLE_SCHEMA' => new Expression('DATABASE()')])
+    ->indexBy('TABLE_NAME')->all($db);
 
 foreach ($names as $name) {
     $legacy = 'tx_' . $name;
     $target = 't_' . $name;
     $pattern = '/^CREATE TABLE `' . $legacy . '` \(\R(.*?)^\).*?COLLATE=(\w+);/ms';
     requireProjectSchema(preg_match($pattern, $ddl, $table) === 1, "Missing source definition for $legacy.");
-    requireProjectSchema(($collations[$target] ?? null) === $table[2], "Wrong collation on $target.");
+    requireProjectSchema(($tableMetadata[$target]['TABLE_COLLATION'] ?? null) === $table[2], "Wrong collation on $target.");
+    requireProjectSchema(($tableMetadata[$target]['ENGINE'] ?? null) === 'InnoDB', "Wrong engine on $target.");
 
     preg_match_all('/^\s+`(\w+)` ([^\r\n]+?)(?:,)?$/m', $table[1], $columnMatches, PREG_SET_ORDER);
     $expected = array_column($columnMatches, 2, 1);
@@ -120,10 +125,8 @@ foreach ($names as $name) {
             && $indexes[$key]->isUnique === ($unique !== '')
             && $indexes[$key]->columnNames === projectIndexColumns($columns), "Index mismatch for $target.$key.");
     }
-    foreach ($indexes as $index) {
-        requireProjectSchema($index->isPrimary || !$index->isUnique
-            || in_array($index->name, array_column($indexMatches, 2), true), "Unexpected unique index on $target.");
-    }
+    requireProjectSchema(array_diff(array_keys($indexes), array_column($indexMatches, 2)) === [],
+        "Unexpected secondary index on $target.");
 
     preg_match_all('/ADD CONSTRAINT `([^\x60]+)` FOREIGN KEY \(([^)]+)\) REFERENCES `tx_(\w+)` \(([^)]+)\)([^,\r\n]*)/',
         $alter, $keyMatches, PREG_SET_ORDER);
@@ -145,7 +148,8 @@ foreach ($names as $name) {
 }
 
 $coreTables = [
-    'user', 'user_profile', 'user_token', 'auth_rule', 'auth_item', 'auth_item_child', 'auth_assignment',
+    'user', 'user_profile', 'user_token', 'rbac_auth_rule', 'rbac_auth_item', 'rbac_auth_item_child',
+    'rbac_auth_assignment',
     'page', 'article_category', 'article', 'article_attachment', 'widget_menu', 'widget_text',
     'widget_carousel', 'widget_carousel_item', 'file_storage_item', 'key_storage_item', 'timeline_event',
     'i18n_source_message', 'i18n_message', 'system_log', 'system_db_migration', 'system_rbac_migration',
@@ -153,14 +157,18 @@ $coreTables = [
 requireProjectSchema(array_diff($coreTables, $tableNames) === [], 'Missing starter-kit tables.');
 foreach ([
     'system_db_migration' => ['db', 'project/db', 'project/seed'],
-    'system_rbac_migration' => ['rbac'],
+    'system_rbac_migration' => ['rbac', 'project/rbac'],
 ] as $ledger => $paths) {
     $versions = (new Query())->select('version')->from($ledger)->column($db);
+    $expectedVersions = ['m000000_000000_base'];
     foreach ($paths as $path) {
         foreach (glob("$root/common/migrations/$path/m*.php") as $file) {
-            requireProjectSchema(in_array(basename($file, '.php'), $versions, true), "Missing migration in $ledger.");
+            $expectedVersions[] = basename($file, '.php');
         }
     }
+    sort($versions);
+    sort($expectedVersions);
+    requireProjectSchema($versions === $expectedVersions, "Migration history mismatch in $ledger.");
 }
 
 $seeds = [

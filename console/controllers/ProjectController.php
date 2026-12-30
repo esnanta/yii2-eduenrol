@@ -9,15 +9,20 @@ use yii\base\InvalidConfigException;
 use yii\base\InvalidRouteException;
 use yii\console\Controller;
 use yii\console\ExitCode;
+use yii\db\Exception as DbException;
 use yii\helpers\FileHelper;
 use yii\rbac\DbManager;
 
 class ProjectController extends Controller
 {
-    /** Prepare the application and apply required migrations on a fresh database.
+    /**
+     * Prepare the application and apply required migrations on a fresh database.
+     *
+     * @throws DbException
      * @throws InvalidConfigException
      * @throws InvalidRouteException
      * @throws Exception
+     * @throws \yii\console\Exception
      */
     public function actionSetup(): int
     {
@@ -73,7 +78,14 @@ class ProjectController extends Controller
         return $this->applyMigrations();
     }
 
-    /** Apply required project migrations to the configured database. */
+    /**
+     * Apply required project migrations to the configured database.
+     *
+     * @throws DbException
+     * @throws InvalidConfigException
+     * @throws InvalidRouteException
+     * @throws \yii\console\Exception
+     */
     public function actionMigrate(): int
     {
         $result = $this->confirmTarget('Apply project migrations');
@@ -81,15 +93,15 @@ class ProjectController extends Controller
     }
 
     /**
-     * @throws \yii\db\Exception
+     * @throws DbException
      */
     private function confirmTarget(string $operation): int
     {
-        $db = Yii::$app->db;
-        $authManager = Yii::$app->authManager;
+        $db = Yii::$app->getDb();
+        $authManager = Yii::$app->getAuthManager();
         if (
-            $db->driverName !== 'mysql'
-            || !($authManager instanceof DbManager)
+            $db->getDriverName() !== 'mysql'
+            || !$authManager instanceof DbManager
             || $authManager->db !== $db
         ) {
             $this->stderr("Project migration history and RBAC must share the configured MySQL connection.\n");
