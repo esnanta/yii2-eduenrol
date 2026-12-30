@@ -17,6 +17,8 @@ These project-specific instructions complement the upstream starter-kit instruct
 
 The maintainer owns project rules, technical decisions, task scope and authorization. Planning and broader technical discussion are separate from Codex execution. Codex implements the approved task; it does not author or revise governance or plans.
 
+Treat `/project/` as protected reusable infrastructure. Except for existing checkbox markers in the active task under `/project/todo/`, any change within `/project/` requires explicit maintainer authorization identifying the affected file and scope. An approved task does not implicitly authorize changes to protected files. Follow [the toolkit installation and deployment guide](../project/README.md) and [console commands](../project/console.md); use the managed console hooks rather than duplicating integration.
+
 - Treat AGENTS.md, .agents/ instructions, project/todo/README.md, execution prompts, completed tasks, historical findings and all approved task requirements as read-only. Do not create, delete, rename, rewrite or restore these documents from an older revision.
 - In the active task document, the only permitted edits are existing checkbox markers: `[ ]` to `[x]`, or `[x]` to `[ ]` when evidence invalidates completion. Preserve every other character, checklist item, section, instruction, scope, decision and acceptance criterion. Do not add context, findings, logs, summaries, recommendations, new checklist items or status prose.
 - Report implementation results, actual lint results, maintainer-reported test results, blockers, discrepancies and recommendations concisely in the response to the maintainer only. Never append them to task documents or create separate note files. Recommendations are not authorization; do not implement scope changes until the maintainer provides a revised approved plan.
@@ -232,20 +234,17 @@ Integrate the project generator and project migrations using the established dir
 
 Do not introduce unnecessary console commands or duplicate existing functionality. Ensure console integration does not introduce unapproved database changes.
 
-Document actual project-specific console commands under `docs/project/console.md`.
+Use `project/console.md` as the authoritative toolkit console reference. Document application-specific behavior separately only when necessary and expressly approved.
 
 ## 12. Project Documentation
 
 Maintain concise project-specific documentation under `/docs/project/`. Prioritize:
 
-- Project console commands.
-- Local installation.
-- Hosting installation and deployment.
 - Starter-kit modifications.
 - Important project-specific configuration.
 - Essential maintenance and upgrade procedures.
 
-Do not duplicate existing starter-kit documentation. Do not create unnecessary documentation files or empty placeholders.
+Use `project/README.md` for installation, deployment and updates, and `project/console.md` for toolkit console commands. Do not duplicate existing starter-kit or toolkit documentation. Do not create unnecessary documentation files or empty placeholders.
 
 Maintain the project README to reflect the current implementation while preserving relevant upstream guidance. Document implemented behavior only.
 
@@ -280,6 +279,7 @@ The initial roadmap is:
 | 02 | Database Analysis and Migration Plan |
 | 03 | Database Migration |
 | 04 | Project Generator Integration |
+| 04.1 | Project Standardization Alignment |
 | 05 | Model Generation |
 | 06 | Modernize Theme and Bootstrap 5 Integration |
 | 07 | User and RBAC Integration |
