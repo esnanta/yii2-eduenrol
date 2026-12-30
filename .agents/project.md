@@ -331,17 +331,27 @@ The agent must not execute the following operations, directly or indirectly:
 - Docker, Make, or taskctl commands that execute application operations.
 - Application servers, runtime services, or deployment commands.
 
-Instead, prepare and maintain the required scripts, and provide the exact verification commands for maintainer execution in a single fenced code block, in the intended execution order. Use actual commands available in the current implementation. Do not provide unnecessary runtime verification commands for documentation-only or source-analysis tasks.
+Instead, prepare and maintain the required scripts, and provide exact commands for maintainer execution according to the command grouping and verification gates below. Use actual commands available in the current implementation. Do not provide unnecessary runtime verification commands for documentation-only or source-analysis tasks.
 
 Keep commands concise and relevant. Explain prerequisites, expected results, and important safety considerations only when necessary. Clearly identify alternative commands that should not both be executed. Do not include routine Git checks or destructive database operations in routine verification scripts.
+
+### Command Grouping and Verification Gates
+
+Group maintainer-executed commands by purpose and the current execution stage. Put related test commands in a single fenced code block. Keep installation/setup, migration, code generation, maintenance and deployment commands separate from tests and from unrelated operations.
+
+- Provide only the commands needed at the current gate. Do not provide dependent commands until the maintainer reports that prerequisite checks passed; resolve failures before proceeding.
+- Before any application-database migration, require relevant tests to pass. If tests require database migrations, prepare a separate empty disposable test database, with explicit target configuration and safety checks, and provide its preparation commands separately as prerequisites. Never migrate the application database merely to prepare tests.
+- After successful tests, provide the approved application migration commands only if required by the task; wait for their results before post-migration verification. Do not repeat setup or migrations unnecessarily.
+- Keep related tests together in one code block, not one block per test. Do not combine different operational categories using shell chaining merely to satisfy the single-block rule.
+- Syntax-only lint remains agent-executed; all application tests and runtime operations remain maintainer-executed.
 
 ### Verification Results
 
 When manual verification is required:
 
 1. Complete the approved source-code implementation and prepare the required test scripts to the extent possible. Run focused syntax-only lint on affected scripts, resolve syntax errors, and perform a proportional read-only source-code and diff review. Record actual lint results in the corresponding task document.
-2. Provide the required maintainer-executed commands in a single fenced code block, with prerequisites and mutually exclusive alternatives clearly identified.
-3. Wait for the maintainer to report the execution results before proceeding with dependent work. Do not start the next task until required verification and explicit maintainer approval are complete.
+2. Provide only the maintainer commands for the current gate, grouped by purpose. Keep related tests in a single fenced code block; identify prerequisites and mutually exclusive alternatives clearly.
+3. Wait for the maintainer to report the execution results before providing dependent commands or proceeding with dependent work. Do not start the next task until required verification and explicit maintainer approval are complete.
 4. Analyze the reported results and correct implementation issues where necessary.
 5. Update the implementation plan based on actual verification evidence.
 

@@ -19,8 +19,8 @@ Use lowercase kebab-case for new tasks. Preserve existing filenames and referenc
 4. Present necessary scope changes or additional tasks for maintainer approval before applying them.
 5. Implement focused source-code changes and maintain the required test scripts. Run focused syntax-only lint on affected scripts and resolve syntax errors; do not execute tests or restricted runtime commands.
 6. Update the corresponding task document with the checklist, findings, decisions, progress, actual lint results, verification results and outstanding issues. Do not create separate task notes under `/docs/` or elsewhere. Update permanent application documentation under `/docs/` only when explicitly approved in the task scope.
-7. When maintainer verification is required, provide its commands in a single fenced code block. Do not execute tests or other restricted runtime commands.
-8. Review reported verification results and record outstanding checks separately.
+7. When maintainer verification is required, provide only commands for the current verification gate, grouped by purpose. Put related tests in one fenced code block; keep setup, migration and other operations separate. Do not execute tests or other restricted runtime commands.
+8. Review reported verification results, resolve failures and record outstanding checks. Wait for prerequisite tests to pass before providing application migration commands; prepare any required disposable test database separately. Do not provide dependent commands before their gate passes.
 9. Stop after completing the approved task. Wait for further maintainer instructions before starting another task.
 10. Do not commit or push any resulting changes.
 
