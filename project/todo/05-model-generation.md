@@ -12,16 +12,16 @@ Prerequisite: [preceding stage](04.1-project-standardization-alignment.md) compl
 
 ## Checklist
 
-- [ ] Confirm authorization, prerequisite evidence, required references, dev branch and preservation of maintainer changes.
-- [ ] Confirm Stage 04.1 closure, current test standardization and actual maintainer verification evidence; resolve missing test references or report blockers. Do not assume the historical pending authorization text is current execution approval.
-- [ ] Inspect existing model targets and schema; preserve application-owned files and starter-kit User. Confirm exact 13 master and 7 transaction tables from Stage 04.1 and current configuration.
-- [ ] Provide maintainer generator/base, model-list and master/transaction model-group dry-run previews using documented flags; review proposed files and dependencies before writes.
-- [ ] After approved previews, provide maintainer model-group master then transaction generation commands separately from tests; no force. Review generated base models, extended models and queries in common/models/project and actual namespaces.
-- [ ] Check prefix-aware tableName, inheritance, rules, types, FK relations (including admission_period, digital_asset_category and User), inverse relations where supported, and excluded tables. Keep schema-owned base files generated and domain logic in application-owned models.
-- [ ] Prepare focused tests in existing suites for model contract and representative relationships, safe attributes and persistence; preserve prior migration/generator coverage.
-- [ ] Run focused syntax-only lint, review source/diff, and report actual results and blockers.
-- [ ] Provide all ready-to-run relevant tests in one fenced code block; separate configuration, setup, migration, generator and build commands by purpose and wait only for genuine dependencies. Review maintainer results.
-- [ ] Confirm acceptance criteria and stop; do not start the next stage.
+- [x] Confirm authorization, prerequisite evidence, required references, dev branch and preservation of maintainer changes.
+- [x] Confirm Stage 04.1 closure, current test standardization and actual maintainer verification evidence; resolve missing test references or report blockers. Do not assume the historical pending authorization text is current execution approval.
+- [x] Inspect existing model targets and schema; preserve application-owned files and starter-kit User. Confirm exact 13 master and 7 transaction tables from Stage 04.1 and current configuration.
+- [x] Provide maintainer generator/base, model-list and master/transaction model-group dry-run previews using documented flags; review proposed files and dependencies before writes.
+- [x] After approved previews, provide maintainer model-group master then transaction generation commands separately from tests; no force. Review generated base models, extended models and queries in common/models/project and actual namespaces.
+- [x] Check prefix-aware tableName, inheritance, rules, types, FK relations (including admission_period, digital_asset_category and User), inverse relations where supported, and excluded tables. Keep schema-owned base files generated and domain logic in application-owned models.
+- [x] Prepare focused tests in existing suites for model contract and representative relationships, safe attributes and persistence; preserve prior migration/generator coverage.
+- [x] Run focused syntax-only lint, review source/diff, and report actual results and blockers.
+- [x] Provide all ready-to-run relevant tests in one fenced code block; separate configuration, setup, migration, generator and build commands by purpose and wait only for genuine dependencies. Review maintainer results.
+- [x] Confirm acceptance criteria and stop; do not start the next stage.
 
 ## Acceptance criteria
 
