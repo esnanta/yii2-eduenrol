@@ -23,8 +23,8 @@ final class StarterKitLayoutCest
         $I->amOnRoute('/timeline-event/index');
         $I->seeResponseCodeIs(200);
         $I->seeElement('.main-sidebar .nav-sidebar');
-        $I->seeLink('Timeline');
-        $I->seeLink('Static pages');
+        $I->seeElement('.main-sidebar a[href*="/timeline-event/index"]');
+        $I->seeElement('.main-sidebar a[href*="/content/page/index"]');
         $I->dontSeeElement('.main-sidebar a[href*="rbac-auth-assignment"]');
         $this->seeStarterKitAssets($I);
 
