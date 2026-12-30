@@ -2,7 +2,7 @@
 
 Work exclusively on dev. Read and follow [project instructions](../../.agents/project.md) and all required references. Follow [03-database-migration.md](03-database-migration.md) as the authoritative approved scope and checklist.
 
-Review completed Stage 02 analysis and schema inventory. Implement the approved fresh-install migrations from sql/zttrhcuc_psb.sql, using Yii2 News migration conventions selectively. Preserve starter-kit migrations, domain semantics, approved relationships and persistence definitions. Reuse starter-kit authentication, RBAC and Content Module tables. Separate reviewed required seeds from optional dummy data.
+Review completed Stage 02 analysis and schema inventory, including the revised global DB_TABLE_PREFIX decision. Complete the corrective prefix checklist in the approved plan. Use Yii2 {{%name}} references and configured connection resolution for metadata; remove the empty-prefix rejection without weakening other safety guards. Check migrations, seeds, RBAC/ledgers and schema verification for prefix consistency. Implement the approved fresh-install migrations from sql/zttrhcuc_psb.sql, using Yii2 News migration conventions selectively. Preserve starter-kit migrations, domain semantics, approved relationships and persistence definitions. Reuse starter-kit authentication, RBAC and Content Module tables. Separate reviewed required seeds from optional dummy data.
 
 Reuse the existing project migration console infrastructure; replace News-specific migration messages with generic Project terminology, not EduEnrol branding. Limit changes to the approved task.
 

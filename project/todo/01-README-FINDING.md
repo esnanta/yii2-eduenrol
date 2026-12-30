@@ -69,6 +69,8 @@ Stages 00–02 are gates for schema work. Resolve user references before migrati
 - At observed `dev` revision `2179ad530786b68844b94a9df1b4d908802fd455`, Composer replaced SwiftMailer with `yiisoft/yii2-symfonymailer` `^4.0` and `npm-asset/font-awesome` with `npm-asset/fortawesome--fontawesome-free` `^5.15.4`. Runtime compatibility has not been verified.
 - The current workflow is governed by [TODO README](README.md) and [project instructions](../../.agents/project.md); the initial workflow above is historical. Only the approved active plan authorizes work.
 
+- The maintainer revised the database naming decision: use native Yii2 global `DB_TABLE_PREFIX` for all tables, not an explicit project-only prefix. This supersedes earlier physical naming examples. Stage 03 must correct the reported non-empty-prefix rejection and verify prefix-aware migration and schema checks. No automatic renaming of an existing database is authorized.
+
 ## Next action
 
 Execute the approved [Stage 03 plan](03-database-migration.md) using its [execution prompt](03-database-migration.prompt.md). Stage 02 source analysis is complete. Stage 03 is limited to fresh-install migrations and their verification preparation; legacy data transfer remains separately gated. Use generic Project terminology in reusable infrastructure. The maintainer executes all runtime commands and tests. Stage 04 is not authorized.

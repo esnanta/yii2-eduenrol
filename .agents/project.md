@@ -67,7 +67,16 @@ Verify the working branch before modifying files. Avoid repetitive or unnecessar
 
 The maintainer-designated [`sql/zttrhcuc_psb.sql`](../sql/zttrhcuc_psb.sql) in `dev` is the authoritative reference for the legacy domain database schema. Use its DDL as the baseline for table and column mappings; use legacy `main` models, SQL dumps and scripts as supporting evidence for business semantics, relationships and historical differences. Report discrepancies rather than silently replacing the designated schema reference. Treat the dump as read-only source material; do not import or execute it. The target schema remains subject to approved technical changes and maintainer approval. Preserve domain semantics and functional compatibility rather than requiring physical schema identity where approved technical changes apply.
 
-All project-owned tables must use the `t_` prefix, following the Yii2 News convention. Preserve original starter-kit table names, including authentication, RBAC, migration, and storage tables. Do not introduce a global `tablePrefix` setting that changes starter-kit table names. Define project table names explicitly in migrations and generated models. Maintain a mapping of legacy and target table names where necessary.
+### Database Table Prefix
+
+Use `DB_TABLE_PREFIX` as the global table prefix through the native Yii2 database connection configuration. All project and starter-kit tables must follow the configured prefix; preserve their logical table names, including authentication, RBAC, content, migration and storage tables. This supersedes the earlier explicit project-only `t_` convention.
+
+- Use Yii2 `{{%table_name}}` notation in migrations, models, FK endpoints, seed operations, RBAC and migration-ledger configuration wherever prefix expansion is supported. Do not hardcode physical prefixes such as `t_` or `tx_` in reusable database code.
+- Resolve physical table names through the configured Yii2 connection/schema when inspecting metadata, raw SQL, generator discovery or verification scripts. Ensure explicit constraint/index names and metadata comparisons are compatible with the configured naming strategy.
+- Support both empty and non-empty prefixes. For example, with `DB_TABLE_PREFIX=t_`, logical `{{%user}}` and `{{%applicant}}` resolve to `t_user` and `t_applicant`; with an empty prefix they resolve to `user` and `applicant`.
+- Do not reject a valid non-empty prefix. Preserve migration class identities and keep DB and RBAC migration histories consistent with their configured table names.
+- Review starter-kit prefix support before modifying upstream files. Any necessary compatibility correction must be minimal, documented and approved; do not create duplicate core tables or change business semantics.
+- Changing the prefix does not rename or transfer existing physical tables. Fresh-install verification must use an isolated empty database; any existing-schema rename or transfer requires a separate approved task.
 
 Preserve, except where explicitly approved:
 
@@ -358,13 +367,13 @@ Preserve the business rules, data relationships, application workflows, and func
 The following project-level decisions are approved:
 
 - Establish Yii2 Starter Kit as the clean baseline on `dev`, retaining `main` as the read-only functional reference.
-- Apply the `t_` prefix to project-owned tables while preserving starter-kit table names.
+- Use native Yii2 global `DB_TABLE_PREFIX` for both project-owned and starter-kit tables, preserving logical table names and migration identities.
 - Remove Dektrium User and RBAC from the new implementation and adopt starter-kit authentication and native Yii2 RBAC.
 - Standardize MVC generation through `project/modules/generator/`, using Yii2 News as the engineering reference.
 - Preserve Modernize Bootstrap 5 and separate its theme management from application MVC using native Yii2 mechanisms.
 - Implement existing business rules incrementally from `main`.
 - Use `sql/zttrhcuc_psb.sql` in `dev` as the authoritative legacy schema reference, with the approved technical adaptations described in this document.
-- Reuse the starter-kit Content Module instead of porting the overlapping legacy `Page` implementation. Adapt legacy content data to the starter-kit schema, preserving required content, business semantics, and public routes. Use Yii2 News `common/migrations/` as an engineering reference for the database adaptation. Do not introduce a duplicate Page write path or rename starter-kit content tables merely to apply the project table prefix. Detailed data mappings and migration changes require maintainer approval.
+- Reuse the starter-kit Content Module instead of porting the overlapping legacy `Page` implementation. Adapt legacy content data to the starter-kit schema, preserving required content, business semantics, and public routes. Use Yii2 News `common/migrations/` as an engineering reference for the database adaptation. Do not introduce a duplicate Page write path; use the existing starter-kit content logical tables with the configured global prefix. Detailed data mappings and migration changes require maintainer approval.
 
 These decisions approve the direction of technical changes, not arbitrary schema transformations, dependency changes, or unrelated workflow redesign. Detailed implementation plans remain subject to the approval workflow.
 
