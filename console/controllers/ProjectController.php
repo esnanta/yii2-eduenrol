@@ -10,6 +10,7 @@ use yii\base\InvalidRouteException;
 use yii\console\Controller;
 use yii\console\ExitCode;
 use yii\helpers\FileHelper;
+use yii\rbac\DbManager;
 
 class ProjectController extends Controller
 {
@@ -79,10 +80,18 @@ class ProjectController extends Controller
         return $result === ExitCode::OK ? $this->applyMigrations() : $result;
     }
 
+    /**
+     * @throws \yii\db\Exception
+     */
     private function confirmTarget(string $operation): int
     {
         $db = Yii::$app->db;
-        if ($db->driverName !== 'mysql' || Yii::$app->authManager->db !== $db) {
+        $authManager = Yii::$app->authManager;
+        if (
+            $db->driverName !== 'mysql'
+            || !($authManager instanceof DbManager)
+            || $authManager->db !== $db
+        ) {
             $this->stderr("Project migration history and RBAC must share the configured MySQL connection.\n");
             return ExitCode::CONFIG;
         }
