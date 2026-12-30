@@ -77,7 +77,6 @@ BACKEND_HOST_INFO=http://app.localhost
 BACKEND_BASE_URL=/backend
 STORAGE_HOST_INFO=http://app.localhost
 STORAGE_BASE_URL=/storage
-LINK_ASSETS=0
 ```
 
 ### Install and Build Application
