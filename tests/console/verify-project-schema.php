@@ -46,7 +46,7 @@ function projectReferentialAction(?string $action): string
     return $action === null || $action === '' || $action === 'NO ACTION' ? 'RESTRICT' : $action;
 }
 
-requireProjectSchema($db->getDriverName() === 'mysql' && $db->tablePrefix === '', 'Expected MySQL and no table prefix.');
+requireProjectSchema($db->getDriverName() === 'mysql', 'Expected MySQL.');
 $ddl = file_get_contents($root . '/sql/zttrhcuc_psb.sql');
 requireProjectSchema($ddl !== false, 'Cannot read authoritative schema.');
 
@@ -59,15 +59,21 @@ $compatibility = [
     'counter', 'applicant_standing', 'dashblock', 'import_data', 'import_attribute', 'notification', 'site_link',
 ];
 $names = array_merge($core, $compatibility);
-$schema = $db->schema;
+$coreTables = [
+    'user', 'user_profile', 'user_token', 'rbac_auth_rule', 'rbac_auth_item', 'rbac_auth_item_child',
+    'rbac_auth_assignment',
+    'page', 'article_category', 'article', 'article_attachment', 'widget_menu', 'widget_text',
+    'widget_carousel', 'widget_carousel_item', 'file_storage_item', 'key_storage_item', 'timeline_event',
+    'i18n_source_message', 'i18n_message', 'system_log', 'system_db_migration', 'system_rbac_migration',
+];
+$schema = $db->getSchema();
+$resolveTable = static fn (string $name): string => $schema->getRawTableName('{{%' . $name . '}}');
+$expectedTables = array_map($resolveTable, array_merge($names, $coreTables));
 $tableNames = $schema->getTableNames();
-$projectTables = array_values(array_filter($tableNames, static fn (string $name): bool => str_starts_with($name, 't_')));
-$expectedTables = array_map(static fn (string $name): string => 't_' . $name, $names);
-sort($expectedTables);
-sort($projectTables);
-requireProjectSchema($projectTables === $expectedTables, 'Unexpected project table set.');
-requireProjectSchema(!array_filter($tableNames, static fn (string $name): bool => str_starts_with($name, 'tx_')),
-    'Unexpected legacy table.');
+$missingTables = array_diff($expectedTables, $tableNames);
+$unexpectedTables = array_diff($tableNames, $expectedTables);
+requireProjectSchema($missingTables === [], 'Missing tables: ' . implode(', ', $missingTables));
+requireProjectSchema($unexpectedTables === [], 'Unexpected tables: ' . implode(', ', $unexpectedTables));
 
 $tableMetadata = (new Query())->select(['TABLE_NAME', 'TABLE_COLLATION', 'ENGINE'])
     ->from('information_schema.TABLES')
@@ -76,7 +82,7 @@ $tableMetadata = (new Query())->select(['TABLE_NAME', 'TABLE_COLLATION', 'ENGINE
 
 foreach ($names as $name) {
     $legacy = 'tx_' . $name;
-    $target = 't_' . $name;
+    $target = $resolveTable($name);
     $pattern = '/^CREATE TABLE `' . $legacy . '` \(\R(.*?)^\).*?COLLATE=(\w+);/ms';
     requireProjectSchema(preg_match($pattern, $ddl, $table) === 1, "Missing source definition for $legacy.");
     requireProjectSchema(($tableMetadata[$target]['TABLE_COLLATION'] ?? null) === $table[2], "Wrong collation on $target.");
@@ -138,7 +144,7 @@ foreach ($names as $name) {
         preg_match('/ON UPDATE (CASCADE|SET NULL|RESTRICT|NO ACTION)/', $actions, $onUpdate);
         requireProjectSchema($fk !== null
             && $fk->columnNames === projectIndexColumns($columns)
-            && $fk->foreignTableName === ($parent === 'user' ? 'user' : 't_' . $parent)
+            && $fk->foreignTableName === $resolveTable($parent)
             && $fk->foreignColumnNames === projectIndexColumns($parentColumns)
             && projectReferentialAction($fk->onDelete) === projectReferentialAction($onDelete[1] ?? null)
             && projectReferentialAction($fk->onUpdate) === projectReferentialAction($onUpdate[1] ?? null),
@@ -147,19 +153,11 @@ foreach ($names as $name) {
     }
 }
 
-$coreTables = [
-    'user', 'user_profile', 'user_token', 'rbac_auth_rule', 'rbac_auth_item', 'rbac_auth_item_child',
-    'rbac_auth_assignment',
-    'page', 'article_category', 'article', 'article_attachment', 'widget_menu', 'widget_text',
-    'widget_carousel', 'widget_carousel_item', 'file_storage_item', 'key_storage_item', 'timeline_event',
-    'i18n_source_message', 'i18n_message', 'system_log', 'system_db_migration', 'system_rbac_migration',
-];
-requireProjectSchema(array_diff($coreTables, $tableNames) === [], 'Missing starter-kit tables.');
 foreach ([
     'system_db_migration' => ['db', 'project/db', 'project/seed'],
     'system_rbac_migration' => ['rbac', 'project/rbac'],
 ] as $ledger => $paths) {
-    $versions = (new Query())->select('version')->from($ledger)->column($db);
+    $versions = (new Query())->select('version')->from('{{%' . $ledger . '}}')->column($db);
     $expectedVersions = ['m000000_000000_base'];
     foreach ($paths as $path) {
         foreach (glob("$root/common/migrations/$path/m*.php") as $file) {
@@ -168,7 +166,7 @@ foreach ([
     }
     sort($versions);
     sort($expectedVersions);
-    requireProjectSchema($versions === $expectedVersions, "Migration history mismatch in $ledger.");
+    requireProjectSchema($versions === $expectedVersions, 'Migration history mismatch in ' . $resolveTable($ledger) . '.');
 }
 
 $seeds = [
@@ -178,20 +176,21 @@ $seeds = [
     'semester' => [3, 'Semester III'], 'transportation' => [9, 'Jalan Kaki'],
 ];
 foreach ($names as $name) {
-    $query = (new Query())->from('t_' . $name);
+    $target = $resolveTable($name);
+    $query = (new Query())->from('{{%' . $name . '}}');
     if (!isset($seeds[$name])) {
-        requireProjectSchema(!$query->exists($db), "Unexpected seed data in t_$name.");
+        requireProjectSchema(!$query->exists($db), "Unexpected seed data in $target.");
         continue;
     }
     [$count, $firstTitle] = $seeds[$name];
     $rows = $query->select(['id', 'title', 'created_at', 'created_by', 'uuid', 'verlock', 'is_deleted'])
         ->orderBy('id')->all($db);
     requireProjectSchema(array_map('intval', array_column($rows, 'id')) === range(1, $count) && $rows[0]['title'] === $firstTitle,
-        "Reference data mismatch for t_$name.");
+        "Reference data mismatch for $target.");
     foreach ($rows as $row) {
         requireProjectSchema($row['created_at'] !== null && $row['created_by'] === null
             && preg_match('/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i', $row['uuid']) === 1
-            && (int) $row['verlock'] === 0 && (int) $row['is_deleted'] === 0, "Invalid seed audit in t_$name.");
+            && (int) $row['verlock'] === 0 && (int) $row['is_deleted'] === 0, "Invalid seed audit in $target.");
     }
 }
 fwrite(STDOUT, "Verified 27 project tables, starter-kit tables and ledgers, and 68 reference rows.\n");

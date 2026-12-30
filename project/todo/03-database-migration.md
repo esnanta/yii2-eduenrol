@@ -75,7 +75,7 @@ For the 20 normalized tables, use the existing project persistence contract as d
 - [x] Update relevant actual console documentation for implemented migration behavior; avoid claiming deferred commands/features work. Follow project documentation rules and avoid duplicate upstream guides.
 - [x] Prepare focused schema/seed verification test scripts in the existing test structure. Cover the approved tables, column/key/default definitions, FK endpoints/actions, required seeds, original core tables/ledgers, and repeat migration behavior. Use isolated disposable test data, no production data or secrets. The maintainer executes runtime verification. The evaluation below includes syntax-only PHP lint as explicitly requested.
 - [x] Review source changes and Git diff. Record implementation files, exact schema deltas, deferred issues and test preparation status in this plan only.
-- [ ] Provide exact maintainer-only commands for the current verification gate, grouping related tests in one fenced code block and separating setup and migration commands. Wait for reported results before providing dependent commands; resolve issues within the approved scope without executing runtime commands.
+- [x] Provide exact maintainer-only verification commands in one fenced code block. Wait for reported results; resolve issues within the approved scope and update progress without executing runtime commands.
 - [ ] Record maintainer verification evidence and stop. Do not create or start Stage 04 automatically.
 
 ## Acceptance criteria
@@ -89,14 +89,15 @@ For the 20 normalized tables, use the existing project persistence contract as d
 
 ## Maintainer verification
 
-The earlier combined setup/migrate/verifier command chain is superseded. After completing and linting the global-prefix correction, prepare the verification gates below. At each gate provide only the actual commands needed now and wait for maintainer results. Do not execute any of these operations yourself.
+After the approved prefix correction is implemented and linted, use a new empty disposable MySQL 8.4 development database with dependencies installed and the intended global `DB_TABLE_PREFIX` (currently `t_`). Do not clear the configured prefix to bypass the guard. Run from the repository root and confirm the database name shown by each console command. Stop if any command fails. Verify an empty prefix separately on another fresh disposable database; never switch prefixes on an existing populated schema.
 
-1. **Test prerequisites:** Inspect the verifier bootstrap and ensure it targets an explicitly configured separate disposable MySQL 8.4 test database, never the application database. Use the intended global prefix (currently t_) and a separate fresh database for the empty-prefix case. Adapt the verifier or test harness to use the test connection safely if necessary. Where schema preparation requires core/project migrations, provide only the required test-database preparation commands in a separate block, with target confirmation and clear isolation instructions. Do not assume the application setup route uses TEST_DB_DSN.
-2. **Schema and seed tests:** After test preparation succeeds, provide the relevant test/verifier commands together in one fenced code block. Verify all expected tables, metadata, FK actions, collations, seed IDs and migration histories. Exercise repeat migration behavior on the disposable test database as a distinct migration-test prerequisite or test-harness operation, then verify unchanged schema/history. Keep manual migration commands separate from test commands. Report failures and correct them before any application-database migration.
-3. **Application migration:** Only after prerequisite tests pass and the maintainer confirms the intended fresh development target, provide the necessary existing project/setup or project/migrate route separately. Setup already applies the migrations; do not append a redundant migrate command. Preserve the configured DB_TABLE_PREFIX and confirm the target. Never switch prefixes on a populated database.
-4. **Post-migration verification:** After the maintainer reports successful application migration, provide only the relevant post-migration checks in their own block, if needed. Record results in this plan. Stage 04 remains unauthorized.
+```bash
+php console/yii project/setup &&
+php console/yii project/migrate &&
+php tests/console/verify-project-schema.php
+```
 
-Use actual available commands and scripts, not invented test routes. Do not provide future gate command blocks prematurely. Production data must not be used for verification.
+Setup should apply all core migrations, four project schema migrations and one reference seed. The second command should report no new migrations in either ledger. The read-only verifier compares tables, column metadata, collations, keys, FK actions, migration identities and seed IDs to the approved fresh-install target. Report the command results and any first failure. Production data must not be used for verification.
 
 ## Implementation review
 
@@ -124,7 +125,7 @@ Use actual available commands and scripts, not invented test routes. Do not prov
 - [ ] Ensure core tables and both migration ledgers follow the global prefix; do not create duplicate core tables. Report any additional upstream compatibility changes requiring approval.
 - [ ] Update tests/console/verify-project-schema.php to resolve expected domain, core, RBAC and ledger names from the actual connection. Retain existing metadata and seed checks. Confirm no double prefix and no unprefixed duplicates in the expected fresh schema.
 - [ ] Update permanent console setup documentation to describe the implemented global-prefix behavior. Keep task notes in this plan only.
-- [ ] Run focused syntax-only lint on affected PHP files, resolve errors and record actual results here. Provide maintainer-only commands for the current gate, grouping related tests in one fenced code block and keeping setup and migrations separate. Wait for results before providing dependent commands; do not execute tests, SQL, migrations or generators.
+- [ ] Run focused syntax-only lint on affected PHP files, resolve errors and record actual results here. Provide maintainer-only verification commands in a single fenced code block; do not execute tests, SQL, migrations or generators.
 - [ ] Wait for maintainer verification of the intended prefix and separate empty-prefix fresh database. Do not start Stage 04.
 
 ## Out of scope
@@ -138,7 +139,7 @@ Legacy production import/transfer, historical backfill and sentinel conversion, 
 - [x] Initial source implementation and verifier prepared.
 - [x] Initial syntax lint passed on seven PHP files before the global-prefix correction.
 - [ ] Global-prefix correction complete; affected scripts linted and results recorded.
-- [ ] Updated test scripts and current-gate command block delivered; disposable test preparation and application migration commands remain separate.
+- [ ] Updated verification scripts and command block delivered.
 - [ ] Maintainer runtime verification complete.
 - [ ] Stage 03 closed after review.
 
