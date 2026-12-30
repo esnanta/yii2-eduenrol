@@ -6,7 +6,7 @@
 
 - Read the root instructions, the relevant application code, existing tests, suite configuration, and fixture definitions.
 - Consult [testing principles](../.agents/testing_principles.md) when choosing coverage, isolation, or test doubles, and [software engineering principles](../.agents/se_principle.md) when making design decisions.
-- Use [README.md](README.md) for setup, commands, and troubleshooting. Do not duplicate operational instructions here.
+- Use the applicable test documentation for setup, commands, and troubleshooting (normally [README.md](README.md)). Report missing references rather than inventing commands. Do not duplicate operational instructions here.
 - Preserve starter-kit scripts, bootstrap, and existing suite structure. Prefer narrowly scoped configuration or existing extension points. Explain and test any unavoidable inherited-code change.
 
 ## Test placement and scope
@@ -25,29 +25,29 @@
 - For shared lifecycle changes, cover the affected create, update, delete, and restore paths as applicable, including audit and UUID behavior.
 - For cross-record transactions, cover partial failure, rollback, and stale state; exercise concurrent operations when locking guarantees are claimed.
 - For migration, generator, console, and API changes, cover project-owned contracts and safety checks rather than retesting framework internals.
-- Prioritize demographic membership history, transfer, head succession, marriage/death status synchronization, reference integrity, soft delete/restore, and authorization when the change affects them. Do not add unrelated cases or claim planned coverage already exists.
+- Prioritize affected business invariants, state transitions, data integrity, lifecycle behavior, and authorization according to their risk. Derive coverage from actual application requirements and approved contracts. Do not add unrelated cases or claim planned coverage already exists.
 
 ## Isolation and safety
 
 - Verify the effective test connection uses a dedicated test database configured through `TEST_DB_*` and is separate from development and production before fixtures, migrations, or writes.
-- Use the test console entry point for test migrations. Preserve the four migration streams and dependency order. Never use `project-migrate/fresh` or `project-rbac-migrate/fresh`.
-- Use synthetic data, minimal deterministic fixtures, and test-owned identities. Never copy real resident data or credentials into tests.
+- Use the documented test console entry point for test migrations. Preserve the configured migration streams, history, and dependency order. Do not use destructive reset or fresh-migration commands as routine test preparation.
+- Use synthetic data, minimal deterministic fixtures, and test-owned identities. Never copy real personal data, production records, secrets, or credentials into tests.
 - Isolate persistence tests using the existing suite transaction mechanism or an explicit transaction with rollback in `finally`, as appropriate. Check nested transaction behavior and implicit commits; restore modified application state.
 - Use valid persisted actor identities for foreign-key-backed audit writes. Keep guest/system audit actor IDs nullable where the application contract permits them.
-- Preserve the common unit application's configured identity class and session-free user component. Do not disable audit, authorization, validation, or other application behavior to bypass configuration errors.
+- Preserve the configured test application identity class and session behavior, including session-free components where applicable. Do not disable audit, authorization, validation, or other application behavior to bypass configuration errors.
 - Do not depend on test order, shared mutable data, external internet access, or unnecessary third-party services.
 
 ## Verification and reporting
 
 1. Reproduce the failure or establish the relevant baseline where practical.
-2. Run syntax checks for modified PHP files and the smallest relevant test.
+2. Perform syntax checks for modified PHP files and verify the smallest relevant test, subject to the repository's execution policy.
 3. Diagnose environment/bootstrap errors separately from application exceptions and assertion failures.
 4. Fix the cause without weakening existing tests or silently changing expected behavior.
-5. Run related suites when shared behavior or test infrastructure changes.
+5. Verify related suites when shared behavior or test infrastructure changes, subject to the repository's execution policy.
 6. Review the diff and report the commands, outcomes, and any unverified cases.
 
-Do not mark a test as passed when execution stopped before assertions. Do not mark implementation verification complete when required runtime checks remain blocked. Follow the root repository rules for commits and remote changes.
+Do not mark a test as passed when execution stopped before assertions. Do not mark implementation verification complete when required runtime checks remain blocked. Follow applicable repository and project-specific rules for test execution, reporting, commits, and remote changes. If runtime execution is reserved for the maintainer, provide the relevant commands and report verification as pending until actual results are available.
 
 ## Documentation
 
-Update [README.md](README.md) when setup, configuration, suite layout, or execution changes. Keep conceptual rationale in [testing principles](../.agents/testing_principles.md) and implementation progress in the relevant project roadmap.
+Update the applicable test usage documentation when setup, configuration, suite layout, or execution changes, within the approved scope. Keep conceptual rationale in [testing principles](../.agents/testing_principles.md). Follow the repository's task ownership and reporting policy for implementation progress.
