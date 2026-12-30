@@ -9,6 +9,7 @@ use yii\helpers\ArrayHelper;
 
 $root = dirname(__DIR__, 2);
 require $root . '/vendor/autoload.php';
+defined('YII_ENV') or define('YII_ENV', 'test');
 require $root . '/common/env.php';
 require $root . '/vendor/yiisoft/yii2/Yii.php';
 require $root . '/common/config/bootstrap.php';
@@ -17,8 +18,14 @@ require $root . '/console/config/bootstrap.php';
 $config = ArrayHelper::merge(
     require $root . '/common/config/base.php',
     require $root . '/common/config/console.php',
-    require $root . '/console/config/console.php'
+    require $root . '/console/config/console.php',
+    require $root . '/tests/config/base.php'
 );
+$testDsn = $config['components']['db']['dsn'];
+if (!is_string($testDsn) || trim($testDsn) === '' || trim($testDsn) === trim((string) env('DB_DSN'))) {
+    fwrite(STDERR, "Configure TEST_DB_DSN for a separate disposable database.\n");
+    exit(1);
+}
 // Keep verifier failures from writing to the application's database log target.
 $config['components']['log']['targets'] = [];
 $db = (new Application($config))->getDb();

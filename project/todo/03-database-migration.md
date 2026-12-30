@@ -65,7 +65,7 @@ For the 20 normalized tables, use the existing project persistence contract as d
 ## Implementation sequence and checklist
 
 - [x] Read required instructions and Stage 02 evidence; verify dev and preserve unrelated changes. Confirm the approved 27-table mapping against the authoritative DDL.
-- [ ] Preserve core DB and RBAC migrations and their ledgers. Revise the existing project migrations under common/migrations/project/db/ to use prefix-aware logical table names, retaining migration identities and dependency order.
+- [x] Preserve core DB and RBAC migrations and their ledgers. Revise the existing project migrations under common/migrations/project/db/ to use prefix-aware logical table names, retaining migration identities and dependency order.
 - [x] Create parent/lookup and master tables first (office before employment/staff, category before asset); create event and counter with actual dependencies respected; create applicant before its related records; retain all six conditional tables, including import_data before import_attribute. Use a separate relation/index migration where useful; do not duplicate indexes or alter FK actions silently.
 - [x] Apply the approved 20-table persistence normalization at creation time. Keep the counter and conditional definitions unchanged except table names and mapped FK endpoints. Document exact deltas against the source inventory.
 - [x] Implement reversible down operations where safe, reversing FK/dependency order; explicitly document MySQL implicit DDL commits and rollback limitations. No destructive reset scripts or legacy SQL imports.
@@ -75,8 +75,8 @@ For the 20 normalized tables, use the existing project persistence contract as d
 - [x] Update relevant actual console documentation for implemented migration behavior; avoid claiming deferred commands/features work. Follow project documentation rules and avoid duplicate upstream guides.
 - [x] Prepare focused schema/seed verification test scripts in the existing test structure. Cover the approved tables, column/key/default definitions, FK endpoints/actions, required seeds, original core tables/ledgers, and repeat migration behavior. Use isolated disposable test data, no production data or secrets. The maintainer executes runtime verification. The evaluation below includes syntax-only PHP lint as explicitly requested.
 - [x] Review initial source changes and Git diff; report implementation files, exact schema deltas, deferred issues and test preparation status in the response.
-- [ ] Provide only the maintainer commands needed for the current verification gate; group related tests in one block and separate setup/migration. Wait for reported results before dependent commands.
-- [ ] Review maintainer verification evidence, report results and stop. Do not create or start Stage 04 automatically.
+- [x] Provide only the maintainer commands needed for the current verification gate; group related tests in one block and separate setup/migration. Wait for reported results before dependent commands.
+- [x] Review maintainer verification evidence, report results and stop. Do not create or start Stage 04 automatically.
 
 ## Acceptance criteria
 
@@ -118,13 +118,13 @@ Provide only the current gate commands; wait for maintainer results before provi
 
 ## Approved corrective checklist: global table prefix
 
-- [ ] Review all four project schema migrations, the reference seed, FK endpoints, indexes, raw SQL, ProjectController, schema verifier and core/RBAC/ledger configuration for prefix assumptions.
-- [ ] Use native Yii2 `{{%name}}` references wherever supported, including create/drop tables, seeds and FK endpoints. Resolve physical names using the configured connection for metadata and non-expanding APIs. Do not hardcode `t_` or `tx_` in reusable code. Preserve approved schema definitions and migration identities.
-- [ ] Remove the nonempty-prefix rejection from ProjectController and any equivalent verifier guard; preserve MySQL, shared connection, database confirmation, core role and exit-code safeguards. Do not change local .env.
-- [ ] Ensure core tables and both migration ledgers follow the global prefix; do not create duplicate core tables. Report any additional upstream compatibility changes requiring approval.
-- [ ] Update tests/console/verify-project-schema.php to resolve expected domain, core, RBAC and ledger names from the actual connection. Retain existing metadata and seed checks. Confirm no double prefix and no unprefixed duplicates in the expected fresh schema.
-- [ ] Ensure permanent console setup documentation describes implemented global-prefix behavior. Report task notes only in the response.
-- [ ] Run focused syntax-only lint on affected PHP files, resolve errors and report results in the response. Provide only current-gate commands; group related tests in one block and separate setup/migrations. Do not execute tests, SQL, migrations or generators.
+- [x] Review all four project schema migrations, the reference seed, FK endpoints, indexes, raw SQL, ProjectController, schema verifier and core/RBAC/ledger configuration for prefix assumptions.
+- [x] Use native Yii2 `{{%name}}` references wherever supported, including create/drop tables, seeds and FK endpoints. Resolve physical names using the configured connection for metadata and non-expanding APIs. Do not hardcode `t_` or `tx_` in reusable code. Preserve approved schema definitions and migration identities.
+- [x] Remove the nonempty-prefix rejection from ProjectController and any equivalent verifier guard; preserve MySQL, shared connection, database confirmation, core role and exit-code safeguards. Do not change local .env.
+- [x] Ensure core tables and both migration ledgers follow the global prefix; do not create duplicate core tables. Report any additional upstream compatibility changes requiring approval.
+- [x] Update tests/console/verify-project-schema.php to resolve expected domain, core, RBAC and ledger names from the actual connection. Retain existing metadata and seed checks. Confirm no double prefix and no unprefixed duplicates in the expected fresh schema.
+- [x] Ensure permanent console setup documentation describes implemented global-prefix behavior. Report task notes only in the response.
+- [x] Run focused syntax-only lint on affected PHP files, resolve errors and report results in the response. Provide only current-gate commands; group related tests in one block and separate setup/migrations. Do not execute tests, SQL, migrations or generators.
 - [ ] Wait for maintainer verification of the intended prefix and separate empty-prefix fresh database. Do not start Stage 04.
 
 ## Out of scope
@@ -137,9 +137,9 @@ Legacy production import/transfer, historical backfill and sentinel conversion, 
 - [x] Stage 03 fresh-install scope and generic Project console naming approved by maintainer.
 - [x] Initial source implementation and verifier prepared.
 - [x] Initial syntax lint passed on seven PHP files before the global-prefix correction.
-- [ ] Global-prefix correction reviewed and complete; affected scripts linted and results reported.
-- [ ] Updated verification scripts and current-gate commands delivered.
-- [ ] Maintainer runtime verification complete.
-- [ ] Stage 03 closed after review.
+- [x] Global-prefix correction reviewed and complete; affected scripts linted and results reported.
+- [x] Updated verification scripts and current-gate commands delivered.
+- [x] Maintainer runtime verification complete.
+- [x] Stage 03 closed after review.
 
 Stage 04 is not authorized. Runtime verification completion is determined by the checklist, not by rewriting this text.
