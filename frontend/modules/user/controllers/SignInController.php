@@ -167,7 +167,7 @@ class SignInController extends Controller
      */
     public function actionActivation($token): Response
     {
-        if (!$this->module->shouldBeActivated) {
+        if (!$this->module->enableEmailActivation) {
             throw new NotFoundHttpException();
         }
 
@@ -262,7 +262,7 @@ class SignInController extends Controller
      */
     public function actionResendEmail(): Response|string
     {
-        if (!$this->module->shouldBeActivated) {
+        if (!$this->module->enableEmailActivation) {
             throw new NotFoundHttpException();
         }
 
@@ -335,7 +335,7 @@ class SignInController extends Controller
                 $profileData['lastname'] = ArrayHelper::getValue($attributes, 'last_name');
             }
             $user->afterSignup($profileData);
-            if ($this->module->shouldBeActivated) {
+            if ($this->module->enableEmailActivation) {
                 new ResendEmailForm(['email' => $user->email])->sendEmail();
             }
             $this->setActivationPendingFlash();
@@ -356,7 +356,7 @@ class SignInController extends Controller
     private function setActivationPendingFlash(): void
     {
         Yii::$app->session->setFlash('alert', [
-            'body' => $this->module->shouldBeActivated
+            'body' => $this->module->enableEmailActivation
                 ? Yii::t('frontend', 'Your account is awaiting activation. Check your email for further instructions.')
                 : Yii::t('frontend', 'Your account is awaiting activation by an administrator.'),
             'options' => ['class' => 'alert-success'],

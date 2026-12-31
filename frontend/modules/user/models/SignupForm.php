@@ -90,7 +90,7 @@ class SignupForm extends Model
         }
 
         $user->afterSignup();
-        if (Yii::$app->getModule('user')->shouldBeActivated) {
+        if (Yii::$app->getModule('user')->enableEmailActivation) {
             (new ResendEmailForm(['email' => $user->email]))->sendEmail();
         }
 
