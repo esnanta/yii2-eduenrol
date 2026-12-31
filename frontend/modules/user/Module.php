@@ -10,9 +10,9 @@ class Module extends \yii\base\Module
     public $controllerNamespace = 'frontend\modules\user\controllers';
 
     /**
-     * @var bool Is users should be activated by email
+     * @var bool Whether pending accounts can be activated by email
      */
-    public $shouldBeActivated = false;
+    public $enableEmailActivation = false;
     /**
      * @var bool Enables login by pass from backend
      */
