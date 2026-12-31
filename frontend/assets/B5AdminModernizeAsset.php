@@ -9,8 +9,8 @@ use yii\web\AssetBundle;
  */
 class B5AdminModernizeAsset extends AssetBundle
 {
-    public $basePath = '@webroot/themes-modernize';
-    public $baseUrl = '@web/themes-modernize';
+    public $basePath = '@webroot/themes/modernize';
+    public $baseUrl = '@web/themes/modernize';
     public $css = [
 
         'assets/vendor/fontawesome-free-5.15.4/css/all.css',
