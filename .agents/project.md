@@ -23,7 +23,7 @@ Treat `/project/` as protected reusable infrastructure. Except for existing chec
 - In the active task document, the only permitted edits are existing checkbox markers: `[ ]` to `[x]`, or `[x]` to `[ ]` when evidence invalidates completion. Preserve every other character, checklist item, section, instruction, scope, decision and acceptance criterion. Do not add context, findings, logs, summaries, recommendations, new checklist items or status prose.
 - Report implementation results, actual lint results, maintainer-reported test results, blockers, discrepancies and recommendations concisely in the response to the maintainer only. Never append them to task documents or create separate note files. Recommendations are not authorization; do not implement scope changes until the maintainer provides a revised approved plan.
 - Permanent usage documentation may be updated only when expressly required by the approved task and only to describe implemented behavior. Never use it to change policy or record task notes.
-- Read the current task and required references; inspect only relevant source. Do not repeat completed analysis, reopen approved decisions or create extra reports. If instructions conflict or a prerequisite is missing, stop the affected work and report the conflict.
+- Read the active task and required references once per execution; inspect only source relevant to the approved change, including the corresponding implementation in `main` where applicable. Reuse verified findings and maintainer decisions. Use focused searches and diffs; avoid repository-wide inventories, repeated reads, speculative analysis and verbose reports. If instructions conflict or a prerequisite is missing, stop the affected work and report the conflict.
 - Before handoff, inspect the documentation diff against the task-start working tree, preserving pre-existing maintainer changes. For the active task, verify that only checkbox markers changed. Correct any unauthorized edits made by Codex before reporting completion. Do not commit or push.
 
 ## 2. Project Foundation
@@ -36,7 +36,7 @@ Yii2 EduEnrol is based on Yii2 Starter Kit.
 
 The maintainer establishes a clean Yii2 Starter Kit baseline in `dev` before project-specific implementation begins. Record the upstream revision and the legacy reference revision. Follow the technology stack of the selected starter-kit baseline, including PHP 8.4 where applicable.
 
-Preserve the upstream starter kit whenever possible. Prefer project-specific additions, native Yii2 and PHP features, and existing extension mechanisms over direct modifications to starter-kit files.
+Preserve the upstream starter kit whenever possible. Reuse existing files, native Yii2 and PHP features, and existing extension mechanisms first. Make the smallest necessary change in application-owned files. Create files only when an approved requirement cannot reasonably be met by existing files or generator output; explain the necessity briefly. Do not create parallel structures, replacement implementations, wrappers or helpers merely for convenience.
 
 Keep `/AGENTS.md` and the upstream software engineering and testing principles unchanged. Document unavoidable starter-kit modifications under `/docs/project/`.
 
@@ -128,7 +128,7 @@ Use the approved EduEnrol database schema as the source of truth for model gener
 
 - Generate schema-owned Base Models from the database.
 - Preserve application-specific validation, behaviors, relations, query scopes, constants, scenarios, and business logic in application-owned models.
-- Generate project MVC foundations, including Models, Search Models, Controllers, and Views, through the project generator.
+- Use the project generator for missing MVC foundations (Models, Search Models, Controllers and Views). Do not handwrite or regenerate existing foundations unnecessarily. Provide exact generator commands for maintainer execution, including required previews; inspect the returned output before dependent customization.
 - Reuse the master-data CRUD, transaction CRUD, and search generation conventions from Yii2 News, using Starter Kit Bootstrap 4 for backend views and Modernize Bootstrap 5 for frontend views where applicable.
 - For specialized workflows, generate the applicable foundation first, then implement business-specific behavior in application-owned files. If existing generator capabilities cannot support the required foundation, report the limitation and agree on an extension before bypassing generation.
 - Do not manually modify generated Base Models or overwrite application-owned files during routine regeneration.
@@ -196,7 +196,7 @@ Use services or shared components only when justified by existing business respo
 
 ## 9. Theme and Frontend Compatibility
 
-Preserve the original Starter Kit backend, including AdminLTE, Bootstrap 4, layouts, assets, widgets and controller behavior. Integrate Modernize Bootstrap 5 exclusively into the frontend. Reuse the maintainer-supplied theme under `frontend/web/themes/modernize/`, especially its existing `views/` and `assets/` directories; adapt existing layouts and partials rather than redesigning them. Use `main` as the functional reference, not as a reason to overwrite the supplied theme.
+Preserve the original Starter Kit backend, including AdminLTE, Bootstrap 4, layouts, assets, widgets and controller behavior. Integrate Modernize Bootstrap 5 exclusively into the frontend. Use `frontend/web/themes/modernize/` as the canonical and exclusive Modernize directory, including its existing `views/` and `assets/`. Adapt existing layouts and partials in place. Do not create `frontend/themes/`, relocate theme PHP views outside the supplied directory, or duplicate theme files. If a security or compatibility issue requires a different location, report it and obtain maintainer approval first. Use `main` as the functional reference, not as a reason to overwrite the supplied theme.
 
 Use native Yii2 theme management, including `yii\base\Theme`, `pathMap`, `basePath`, `baseUrl`, layouts, and `yii\web\AssetBundle`.
 
@@ -330,7 +330,7 @@ Perform these operations directly when needed. Do not delegate routine source-co
 
 ### Maintainer-Executed Operations
 
-The maintainer is responsible for executing application commands and tests, and for committing, pushing, merging, and deploying changes.
+The maintainer is responsible for bulk generation, large mechanical changes, application commands, all test execution, commits, pushes, merges and deployment. Codex handles focused source changes only; for large or repetitive work, provide the shortest verified command sequence or a concise handoff and wait for the required output. Do not manually reproduce work that existing generators or maintenance commands can perform.
 
 The agent must not execute the following operations, directly or indirectly:
 
@@ -343,9 +343,9 @@ The agent must not execute the following operations, directly or indirectly:
 - Docker, Make, or taskctl commands that execute application operations.
 - Application servers, runtime services, or deployment commands.
 
-Instead, prepare and maintain the required scripts, and provide exact commands for maintainer execution according to the command grouping and verification gates below. Use actual commands available in the current implementation. Do not provide unnecessary runtime verification commands for documentation-only or source-analysis tasks.
+Reuse existing scripts and tests first; add or modify them only to cover a concrete gap in the approved task. Provide exact commands for maintainer execution according to the command grouping and verification gates below. Use actual commands available in the current implementation. Do not provide unnecessary runtime verification commands for documentation-only or source-analysis tasks.
 
-Keep commands concise and relevant. Explain prerequisites, expected results, and important safety considerations only when necessary. Clearly identify alternative commands that should not both be executed. Do not include routine Git checks or destructive database operations in routine verification scripts.
+Keep commands and handoff concise and relevant; report only changed files, actual lint results, pending verification, blockers and actionable recommendations. Do not repeat the task, rules or completed analysis. Explain prerequisites, expected results, and important safety considerations only when necessary. Clearly identify alternative commands that should not both be executed. Do not include routine Git checks or destructive database operations in routine verification scripts.
 
 ### Command Grouping and Verification
 
