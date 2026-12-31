@@ -20,6 +20,12 @@ $sections = [
             ]]],
     ],
 ];
+if ($this->params['showAdmissionRegister'] ?? false) {
+    $sections[1][1][] = [Yii::t('frontend', 'Register'), ['/user/sign-in/signup'], 'ti-user-plus', []];
+}
+if ($this->params['showAdmissionPsb'] ?? false) {
+    $sections[0][1][] = [Yii::t('frontend', 'PSB'), ['/site/index', '#' => 'psb'], 'ti-file-text', []];
+}
 ?>
 <aside class="left-sidebar">
     <div>

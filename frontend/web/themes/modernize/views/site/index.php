@@ -7,8 +7,12 @@ use yii\helpers\Html;
 /** @var DateTimeImmutable|null $startsAt */
 /** @var DateTimeImmutable|null $endsAt */
 /** @var bool $registrationWindowOpen */
+/** @var bool $registrationAvailable */
+/** @var \common\models\project\Applicant|null $applicant */
+/** @var string $schoolName */
 
-$this->title = 'PPDB SMAN MODAL BANGSA ARUN';
+$this->title = $schoolName === '' ? Yii::t('frontend', 'PPDB')
+    : Yii::t('frontend', 'PPDB {school}', ['school' => $schoolName]);
 $upcoming = $startsAt !== null && $endsAt !== null && $now < $startsAt;
 $status = match (true) {
     $registrationWindowOpen => Yii::t('frontend', 'Ongoing'),
@@ -67,5 +71,11 @@ JS);
             'startsAt' => $startsAt,
             'endsAt' => $endsAt,
         ]) ?>
+        <?php if ($registrationAvailable || $applicant !== null): ?>
+            <?= $this->render('_open_registration', [
+                'registrationAvailable' => $registrationAvailable,
+                'applicant' => $applicant,
+            ]) ?>
+        <?php endif ?>
     </div>
 </div>

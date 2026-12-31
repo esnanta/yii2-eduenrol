@@ -4,6 +4,8 @@ namespace frontend\controllers;
 
 use cheatsheet\Time;
 use common\models\project\AdmissionPeriod;
+use common\models\project\Applicant;
+use common\models\project\Office;
 use common\sitemap\UrlsIterator;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -61,16 +63,27 @@ class SiteController extends Controller
     public function actionIndex()
     {
         $period = AdmissionPeriod::find()->where(['is_active' => AdmissionPeriod::ENABLED])->one();
+        $office = Office::findOne(Yii::$app->params['admissionOfficeId']);
         $zone = new DateTimeZone('Asia/Jakarta');
         $now = new DateTimeImmutable('@' . time());
         $startsAt = $period?->date_start ? new DateTimeImmutable($period->date_start, $zone) : null;
         $endsAt = $period?->date_end ? new DateTimeImmutable($period->date_end, $zone) : null;
+        $registrationAvailable = $period?->isPublicRegistrationAvailable($now, true) ?? false;
+        $user = Yii::$app->user;
+        $applicant = $user->isGuest ? null : Applicant::find()->withDeleted()
+            ->where(['user_id' => $user->id])->orderBy(['id' => SORT_ASC])->one();
+
+        $this->view->params['showAdmissionRegister'] = $user->isGuest && $registrationAvailable;
+        $this->view->params['showAdmissionPsb'] = !$user->isGuest && ($registrationAvailable || $applicant !== null);
 
         return $this->render('index', [
             'now' => $now,
             'startsAt' => $startsAt,
             'endsAt' => $endsAt,
             'registrationWindowOpen' => $period?->isWithinRegistrationWindow($now) ?? false,
+            'registrationAvailable' => $registrationAvailable,
+            'applicant' => $applicant,
+            'schoolName' => trim($office?->title ?? ''),
         ]);
     }
 
