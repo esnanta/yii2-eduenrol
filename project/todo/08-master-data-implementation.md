@@ -12,8 +12,8 @@ Prerequisite: [preceding stage](07-user-and-rbac-integration.md) completed with 
 
 ## Checklist
 
-- [ ] Confirm authorization, prerequisite evidence, required references, dev branch and preservation of maintainer changes.
-- [ ] Analyze legacy models, search, controllers, views, routes, validation, usage and permissions for the 13 master tables; distinguish operational CRUD from seed/reference-only resources.
+- [x] Confirm authorization, prerequisite evidence, required references, dev branch and preservation of maintainer changes.
+- [x] Analyze legacy models, search, controllers, views, routes, validation, usage and permissions for the 13 master tables; distinguish operational CRUD from seed/reference-only resources.
 - [ ] Define resource-specific behavior and dependencies from main; obtain approval for unresolved business decisions or generator configuration changes.
 - [ ] Use reviewed maintainer search/CRUD previews and generation only for approved resources, in dependency order; preserve generated base and application-owned files.
 - [ ] Implement actual validation, filters, labels, relations, forms, navigation, permissions and deletion/reference restrictions in application-owned code; retain seed semantics.
