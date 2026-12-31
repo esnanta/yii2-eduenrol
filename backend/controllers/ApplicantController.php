@@ -186,7 +186,7 @@ class ApplicantController extends BaseController
     protected function findModel(int $id, array $relations = []): Applicant
     {
         $model = Applicant::find()->andWhere(['id' => $id])->with($relations)->one();
-        if ($model !== null) {
+        if ($model instanceof Applicant) {
             return $model;
         }
 
