@@ -82,7 +82,7 @@ class Applicant extends BaseApplicant
                 if (!$this->isNewRecord && $this->isAttributeChanged($attribute, false) && $this->hasRelatedRecords()) {
                     $this->addError($attribute, Yii::t('backend', 'The office or period cannot be changed while this applicant has related records.'));
                 }
-            }],
+            }, 'skipOnEmpty' => false],
             ['date_birth', 'date', 'format' => 'php:Y-m-d', 'strictDateFormat' => true,
                 'when' => static fn (self $model): bool => $model->isAttributeChanged('date_birth'),
                 'enableClientValidation' => false],

@@ -4,6 +4,8 @@ namespace tests\backend\functional;
 
 use common\models\project\AdmissionPeriod;
 use common\models\project\Applicant;
+use common\models\project\ApplicantGrade;
+use common\models\project\Office;
 use PHPUnit\Framework\Assert;
 use tests\backend\FunctionalTester;
 use tests\common\_support\DisposableDatabase;
@@ -69,5 +71,36 @@ final class ApplicantManagementCest
         ]);
         $I->seeResponseCodeIs(409);
         $I->seeRecord(Applicant::class, ['id' => $applicant->id, 'title' => 'Synthetic Applicant']);
+    }
+
+    public function administratorCannotClearOfficeOrPeriodWithRelatedRecords(FunctionalTester $I): void
+    {
+        $I->amLoggedInAs(1);
+        $I->amOnRoute('/applicant/index');
+        DisposableDatabase::assertSeparate(Yii::$app->getDb());
+        $office = new Office(['title' => 'Stage 10 fixture office']);
+        $period = new AdmissionPeriod(['title' => 'Stage 10 fixture period']);
+        Assert::assertTrue($office->save());
+        Assert::assertTrue($period->save());
+        $applicant = new Applicant(['office_id' => $office->id, 'admission_period_id' => $period->id]);
+        Assert::assertTrue($applicant->save());
+        $grade = new ApplicantGrade([
+            'applicant_id' => $applicant->id,
+            'office_id' => $office->id,
+            'admission_period_id' => $period->id,
+        ]);
+        Assert::assertTrue($grade->save());
+
+        $I->sendAjaxPostRequest(Url::toRoute(['/applicant/update', 'id' => $applicant->id]), [
+            'verlock' => $applicant->verlock,
+            'Applicant' => ['office_id' => '', 'admission_period_id' => ''],
+        ]);
+        $I->see('The office or period cannot be changed while this applicant has related records.');
+        $I->seeRecord(Applicant::class, [
+            'id' => $applicant->id,
+            'office_id' => $office->id,
+            'admission_period_id' => $period->id,
+            'verlock' => $applicant->verlock,
+        ]);
     }
 }
