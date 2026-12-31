@@ -1,65 +1,60 @@
 <?php
-/**
- * @var yii\web\View $this
- */
+
+/** @var yii\web\View $this */
+
+use aneeshikmat\yii2\Yii2TimerCountDown\Yii2TimerCountDown;
+
 $this->title = Yii::$app->name;
+
+$timeStart = strtotime($event->date_start);
+$timeEnd = strtotime($event->date_end);
+$currentTime = time();
+$statusText = Yii::t('app', 'Closed');
+$badgeLabel = 'badge bg-danger text-white';
+
+if($currentTime < $timeStart) {
+    $statusText = Yii::t('app', 'Countdown');
+}
+elseif ($currentTime >= $timeStart && $currentTime <= $timeEnd) {
+    $badgeLabel = 'badge bg-success text-white';
+    $statusText = Yii::t('app', 'Ongoing');
+    $timeStart = $timeEnd;
+}
+
+Yii2TimerCountDown::widget([
+    'countDownIdSelector' => 'time-down-counter-',
+    'countDownDate' => strtotime(date("Y-m-d H:i:s", $timeStart)) * 1000
+]);
 ?>
-<div class="site-index">
-    <div class="container">
-        <?php echo \frontend\widgets\ModernizeCarousel::widget([
-            'key' => 'index',
-            'assetManager' => Yii::$app->getAssetManager(),
-            'options' => [
-                'class' => 'slide', // enables slide effect
-            ],
-        ]) ?>
 
-        <div class="p-4 my-4 bg-light rounded">
-            <h1>Congratulations!</h1>
-
-            <p class="lead">You have successfully created your Yii-powered application.</p>
-
-            <?php echo \common\widgets\DbMenu::widget([
-                'key'=>'frontend-index',
-                'options'=>[
-                    'tag'=>'p'
-                ]
-            ]) ?>
-
-        </div>
-
-        <div class="row">
-            <div class="col-lg-4">
-                <h2>Heading</h2>
-
-                <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et
-                    dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip
-                    ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu
-                    fugiat nulla pariatur.</p>
-
-                <p><a class="btn btn-outline-secondary" href="http://www.yiiframework.com/doc/">Yii Documentation &raquo;</a></p>
+<div class="card border-default mb-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="badge text-bg-primary">PPDB SMAN MODAL BANGSA ARUN</span>
+        <span>
+            <div class="<?= $badgeLabel; ?>">
+                <div id="time-down-counter-"></div>
             </div>
-            <div class="col-lg-4">
-                <h2>Heading</h2>
-
-                <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et
-                    dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip
-                    ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu
-                    fugiat nulla pariatur.</p>
-
-                <p><a class="btn btn-outline-secondary" href="http://www.yiiframework.com/forum/">Yii Forum &raquo;</a></p>
-            </div>
-            <div class="col-lg-4">
-                <h2>Heading</h2>
-
-                <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et
-                    dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip
-                    ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu
-                    fugiat nulla pariatur.</p>
-
-                <p><a class="btn btn-outline-secondary" href="http://www.yiiframework.com/extensions/">Yii Extensions &raquo;</a></p>
-            </div>
-        </div>
-
+        </span>
     </div>
+    <div class="card-body">
+        <?php
+        $registrationOpen = ($currentTime >= $timeStart && $currentTime <= $timeEnd);
+
+        if ($registrationOpen) {
+            echo $this->render('_open_registration', [
+                'event' => $event,
+                'timeStart' => $timeStart,
+                'badgeLabel' => $badgeLabel,
+                'statusText' => $statusText
+            ]);
+        } else {
+            echo $this->render('_closed_registration', [
+                'event' => $event,
+                'timeStart' => $timeStart,
+                'badgeLabel' => $badgeLabel,
+                'statusText' => $statusText
+            ]);
+        }
+        ?>
+
 </div>
