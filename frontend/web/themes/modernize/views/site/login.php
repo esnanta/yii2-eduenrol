@@ -27,7 +27,7 @@ $this->params['breadcrumbs'][] = $this->title;
         <?php ActiveForm::end(); ?>
 
         <p><?= Html::a(Yii::t('frontend', 'Forgot your password?'), ['/user/sign-in/request-password-reset']) ?></p>
-        <?php if (Yii::$app->getModule('user')->shouldBeActivated): ?>
+        <?php if (Yii::$app->getModule('user')->enableEmailActivation): ?>
             <p><?= Html::a(Yii::t('frontend', 'Resend my activation email'), ['/user/sign-in/resend-email']) ?></p>
         <?php endif ?>
         <p><?= Html::a(Yii::t('frontend', 'Need an account? Sign up.'), ['/user/sign-in/signup']) ?></p>
