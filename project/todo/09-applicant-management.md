@@ -15,7 +15,7 @@ Prerequisite: [preceding stage](08-master-data-implementation.md) completed with
 - [ ] Confirm authorization, prerequisite evidence, required references, dev branch and preservation of maintainer changes.
 - [ ] Analyze main applicant model, controller, search, forms, identifiers, statuses, admission-period relation and permissions; document findings in response and request unresolved decisions.
 - [ ] Review generated Applicant and AdmissionPeriod relations, master dependencies and current schema; identify legacy allocation/counter requirements for Stage 11.
-- [ ] Generate approved applicant search/CRUD via maintainer previews and commands; implement application-owned validation, filtering, display and access rules from actual legacy behavior.
+- [ ] Generate approved Applicant search and Transaction CRUD using the existing project generator via maintainer previews and commands; implement application-owned validation, filtering, display and access rules from actual legacy behavior. Integrate Applicants under Transactions in the existing Starter Kit backend sidebar with RBAC-based visibility; prepare the required RBAC permission migration for maintainer review and execution.
 - [ ] Preserve applicant data privacy, immutable identifiers where required, optimistic locking, audit and reference integrity; defer workflow transitions to Stage 11.
 - [ ] Prepare synthetic applicant tests for relevant successful and rejected operations, search, scoped authorization and stale updates.
 - [ ] Run focused syntax-only lint, review source/diff, and report actual results and blockers.
@@ -25,7 +25,7 @@ Prerequisite: [preceding stage](08-master-data-implementation.md) completed with
 ## Acceptance criteria
 
 - Applicant management preserves approved legacy semantics and relationships without exposing unauthorized records.
-- Relevant applicant lifecycle and request tests pass; workflow-dependent features explicitly deferred.
+- Applicant Transaction CRUD, sidebar navigation and RBAC migration are verified by the maintainer; relevant applicant lifecycle and request tests pass, including authorized and unauthorized access. Workflow-dependent features are explicitly deferred.
 - No unauthorized changes; existing approved contracts and historical records preserved.
 
 ## Boundaries
