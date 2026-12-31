@@ -15,7 +15,7 @@ Prerequisite: [preceding stage](09-applicant-management.md) completed with requi
 - [ ] Confirm authorization, prerequisite evidence, required references, dev branch and preservation of maintainer changes.
 - [ ] Analyze legacy related-data models, forms, controllers, upload handling, validation and parent/period relationships.
 - [ ] Determine actual master-detail interaction, cardinality, required fields and edit restrictions; do not infer business rules from table names.
-- [ ] Implement approved related-data models/search/CRUD or embedded forms as justified by main; scope records to the correct applicant and admission period.
+- [ ] Implement approved related-data models/search/CRUD using the existing generator where applicable, or embedded master-detail forms as justified by main; scope records to the correct applicant and admission period. Integrate contextual navigation within Applicant management; add standalone sidebar entries only if justified by legacy behavior. Prepare any required RBAC permission migration for maintainer review and execution.
 - [ ] Reuse existing file storage/upload behavior for documents, with access control, safe validation and cleanup; preserve transactions and rollback when related writes are coupled.
 - [ ] Prepare tests for parent ownership, cross-applicant access rejection, validation, file handling and atomicity where applicable.
 - [ ] Run focused syntax-only lint, review source/diff, and report actual results and blockers.
@@ -25,7 +25,7 @@ Prerequisite: [preceding stage](09-applicant-management.md) completed with requi
 ## Acceptance criteria
 
 - All four related-data areas preserve legacy functionality and cannot be attached to an unauthorized or inconsistent applicant.
-- Relevant persistence, authorization, upload and rollback tests pass.
+- Relevant persistence, authorization, upload and rollback tests pass; contextual navigation and any required RBAC migration are verified by the maintainer.
 - No unauthorized changes; existing approved contracts and historical records preserved.
 
 ## Boundaries
