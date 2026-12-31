@@ -271,6 +271,21 @@ $logEntries[] = [
                             ],
                         ],
                         [
+                            'label' => Yii::t('backend', 'Transactions'),
+                            'icon' => FAS::icon('folder-open', ['class' => ['nav-icon']]),
+                            'url' => '#',
+                            'options' => ['class' => 'nav-item has-treeview'],
+                            'visible' => Yii::$app->user->can('applicant.index'),
+                            'items' => [
+                                [
+                                    'label' => Yii::t('backend', 'Applicants'),
+                                    'url' => ['/applicant/index'],
+                                    'icon' => FAR::icon('circle', ['class' => ['nav-icon']]),
+                                    'active' => Yii::$app->controller->id === 'applicant',
+                                ],
+                            ],
+                        ],
+                        [
                             'label' => Yii::t('backend', 'Content'),
                             'options' => ['class' => 'nav-header'],
                         ],
