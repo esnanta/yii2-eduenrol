@@ -260,9 +260,17 @@ class User extends ActiveRecord implements IdentityInterface
         $profile->load($profileData, '');
         $this->link('userProfile', $profile);
         $this->trigger(self::EVENT_AFTER_SIGNUP);
-        // Default role
-        $auth = Yii::$app->authManager;
-        $auth->assign($auth->getRole(User::ROLE_USER), $this->getId());
+        if ((int) $this->status === self::STATUS_ACTIVE) {
+            $this->assignDefaultRole();
+        }
+    }
+
+    public function assignDefaultRole(): void
+    {
+        $auth = Yii::$app->getAuthManager();
+        if ($auth->getAssignment(self::ROLE_USER, $this->getId()) === null) {
+            $auth->assign($auth->getRole(self::ROLE_USER), $this->getId());
+        }
     }
 
     public function notifySignup($event)

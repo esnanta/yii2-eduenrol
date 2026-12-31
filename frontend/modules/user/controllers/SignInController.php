@@ -2,7 +2,6 @@
 
 namespace frontend\modules\user\controllers;
 
-use common\commands\SendEmailCommand;
 use common\models\User;
 use common\models\UserToken;
 use frontend\modules\user\models\LoginForm;
@@ -10,14 +9,18 @@ use frontend\modules\user\models\PasswordResetRequestForm;
 use frontend\modules\user\models\ResetPasswordForm;
 use frontend\modules\user\models\SignupForm;
 use frontend\modules\user\models\ResendEmailForm;
+use Throwable;
 use Yii;
 use yii\authclient\AuthAction;
+use yii\authclient\BaseClient;
 use yii\base\Exception;
 use yii\base\InvalidArgumentException;
+use yii\db\StaleObjectException;
 use yii\filters\AccessControl;
 use yii\filters\VerbFilter;
 use yii\helpers\ArrayHelper;
 use yii\web\BadRequestHttpException;
+use yii\web\Controller;
 use yii\web\ForbiddenHttpException;
 use yii\web\NotFoundHttpException;
 use yii\web\Response;
@@ -28,13 +31,13 @@ use yii\widgets\ActiveForm;
  * @package frontend\modules\user\controllers
  * @author Eugene Terentev <eugene@terentev.net>
  */
-class SignInController extends \yii\web\Controller
+class SignInController extends Controller
 {
 
     /**
      * @return array
      */
-    public function actions()
+    public function actions(): array
     {
         return [
             'oauth' => [
@@ -47,7 +50,7 @@ class SignInController extends \yii\web\Controller
     /**
      * @return array
      */
-    public function behaviors()
+    public function behaviors(): array
     {
         return [
             'access' => [
@@ -89,7 +92,7 @@ class SignInController extends \yii\web\Controller
     /**
      * @return array|string|Response
      */
-    public function actionLogin()
+    public function actionLogin(): Response|array|string
     {
         $model = new LoginForm();
         if (Yii::$app->request->isAjax) {
@@ -108,13 +111,13 @@ class SignInController extends \yii\web\Controller
 
     /**
      * @param $token
-     * @return array|string|Response
+     * @return Response
      * @throws ForbiddenHttpException
      * @throws \Exception
-     * @throws \Throwable
-     * @throws \yii\db\StaleObjectException
+     * @throws Throwable
+     * @throws StaleObjectException
      */
-    public function actionLoginByPass($token)
+    public function actionLoginByPass($token): Response
     {
         if (!$this->module->enableLoginByPass) {
             throw new NotFoundHttpException();
@@ -122,7 +125,7 @@ class SignInController extends \yii\web\Controller
 
         $user = UserToken::use($token, UserToken::TYPE_LOGIN_PASS);
 
-        if ($user === null) {
+        if ($user === null || (int) $user->status !== User::STATUS_ACTIVE) {
             throw new ForbiddenHttpException();
         }
 
@@ -133,7 +136,7 @@ class SignInController extends \yii\web\Controller
     /**
      * @return Response
      */
-    public function actionLogout()
+    public function actionLogout(): Response
     {
         Yii::$app->user->logout();
         return $this->goHome();
@@ -141,26 +144,14 @@ class SignInController extends \yii\web\Controller
 
     /**
      * @return string|Response
+     * @throws Exception
      */
-    public function actionSignup()
+    public function actionSignup(): Response|string
     {
         $model = new SignupForm();
-        if ($model->load(Yii::$app->request->post())) {
-            $user = $model->signup();
-            if ($user) {
-                if ($model->shouldBeActivated()) {
-                    Yii::$app->getSession()->setFlash('alert', [
-                        'body' => Yii::t(
-                            'frontend',
-                            'Your account has been successfully created. Check your email for further instructions.'
-                        ),
-                        'options' => ['class' => 'alert-success']
-                    ]);
-                } else {
-                    Yii::$app->getUser()->login($user);
-                }
-                return $this->goHome();
-            }
+        if ($model->load(Yii::$app->request->post()) && $model->signup()) {
+            $this->setActivationPendingFlash();
+            return $this->goHome();
         }
 
         return $this->render('signup', [
@@ -172,24 +163,38 @@ class SignInController extends \yii\web\Controller
      * @param $token
      * @return Response
      * @throws BadRequestHttpException
+     * @throws NotFoundHttpException|Throwable
      */
-    public function actionActivation($token)
+    public function actionActivation($token): Response
     {
+        if (!$this->module->shouldBeActivated) {
+            throw new NotFoundHttpException();
+        }
+
         $token = UserToken::find()
             ->byType(UserToken::TYPE_ACTIVATION)
             ->byToken($token)
             ->notExpired()
             ->one();
 
-        if (!$token) {
+        if (!$token || !$token->user) {
             throw new BadRequestHttpException;
         }
 
         $user = $token->user;
-        $user->updateAttributes([
-            'status' => User::STATUS_ACTIVE
-        ]);
-        $token->delete();
+        User::getDb()->transaction(function () use ($user): void {
+            $updated = User::updateAll(
+                ['status' => User::STATUS_ACTIVE],
+                ['id' => $user->id, 'status' => User::STATUS_NOT_ACTIVE]
+            );
+            if ($updated !== 1) {
+                throw new BadRequestHttpException;
+            }
+
+            $user->refresh();
+            $user->assignDefaultRole();
+            UserToken::deleteAll(['user_id' => $user->id, 'type' => UserToken::TYPE_ACTIVATION]);
+        });
         Yii::$app->getUser()->login($user);
         Yii::$app->getSession()->setFlash('alert', [
             'body' => Yii::t('frontend', 'Your account has been successfully activated.'),
@@ -202,7 +207,7 @@ class SignInController extends \yii\web\Controller
     /**
      * @return string|Response
      */
-    public function actionRequestPasswordReset()
+    public function actionRequestPasswordReset(): Response|string
     {
         $model = new PasswordResetRequestForm();
         if ($model->load(Yii::$app->request->post()) && $model->validate()) {
@@ -231,7 +236,7 @@ class SignInController extends \yii\web\Controller
      * @return string|Response
      * @throws BadRequestHttpException
      */
-    public function actionResetPassword($token)
+    public function actionResetPassword($token): Response|string
     {
         try {
             $model = new ResetPasswordForm($token);
@@ -252,8 +257,15 @@ class SignInController extends \yii\web\Controller
         ]);
     }
 
-    public function actionResendEmail()
+    /**
+     * @throws NotFoundHttpException
+     */
+    public function actionResendEmail(): Response|string
     {
+        if (!$this->module->shouldBeActivated) {
+            throw new NotFoundHttpException();
+        }
+
         $model = new ResendEmailForm();
         if ($model->load(Yii::$app->request->post()) && $model->validate()) {
             if ($model->sendEmail()) {
@@ -277,11 +289,12 @@ class SignInController extends \yii\web\Controller
     }
 
     /**
-     * @param $client \yii\authclient\BaseClient
+     * @param $client BaseClient
      * @return bool
      * @throws Exception
+     * @throws \Exception
      */
-    public function successOAuthCallback($client)
+    public function successOAuthCallback($client): bool
     {
         // use BaseClient::normalizeUserAttributeMap to provide consistency for user attribute`s names
         $attributes = $client->getUserAttributes();
@@ -289,74 +302,64 @@ class SignInController extends \yii\web\Controller
             'oauth_client' => $client->getName(),
             'oauth_client_user_id' => ArrayHelper::getValue($attributes, 'id')
         ])->one();
-        if (!$user) {
-            $user = new User();
-            $user->scenario = 'oauth_create';
-            $user->username = ArrayHelper::getValue($attributes, 'login');
-            // check default location of email, if not found as in google plus dig inside the array of emails
-            $email = ArrayHelper::getValue($attributes, 'email');
-            if($email === null){
-                $email = ArrayHelper::getValue($attributes, ['emails', 0, 'value']);
+        if ($user instanceof User) {
+            if ((int) $user->status !== User::STATUS_ACTIVE) {
+                $this->setActivationPendingFlash();
+                return false;
             }
-            $user->email = $email;
-            $user->oauth_client = $client->getName();
-            $user->oauth_client_user_id = ArrayHelper::getValue($attributes, 'id');
-            $user->status = User::STATUS_ACTIVE;
-            $password = Yii::$app->security->generateRandomString(8);
-            $user->setPassword($password);
-            if ($user->save()) {
-                $profileData = [];
-                if ($client->getName() === 'facebook') {
-                    $profileData['firstname'] = ArrayHelper::getValue($attributes, 'first_name');
-                    $profileData['lastname'] = ArrayHelper::getValue($attributes, 'last_name');
-                }
-                $user->afterSignup($profileData);
-                $sentSuccess = Yii::$app->commandBus->handle(new SendEmailCommand([
-                    'view' => 'oauth_welcome',
-                    'params' => ['user' => $user, 'password' => $password],
-                    'subject' => Yii::t('frontend', '{app-name} | Your login information', ['app-name' => Yii::$app->name]),
-                    'to' => $user->email
-                ]));
-                if ($sentSuccess) {
-                    Yii::$app->session->setFlash(
-                        'alert',
-                        [
-                            'options' => ['class' => 'alert-success'],
-                            'body' => Yii::t('frontend', 'Welcome to {app-name}. Email with your login information was sent to your email.', [
-                                'app-name' => Yii::$app->name
-                            ])
-                        ]
-                    );
-                }
 
-            } else {
-                // We already have a user with this email. Do what you want in such case
-                if ($user->email && User::find()->where(['email' => $user->email])->count()) {
-                    Yii::$app->session->setFlash(
-                        'alert',
-                        [
-                            'options' => ['class' => 'alert-danger'],
-                            'body' => Yii::t('frontend', 'We already have a user with email {email}', [
-                                'email' => $user->email
-                            ])
-                        ]
-                    );
-                } else {
-                    Yii::$app->session->setFlash(
-                        'alert',
-                        [
-                            'options' => ['class' => 'alert-danger'],
-                            'body' => Yii::t('frontend', 'Error while oauth process.')
-                        ]
-                    );
-                }
-
-            };
+            return Yii::$app->user->login($user, 3600 * 24 * 30);
         }
-        if (Yii::$app->user->login($user, 3600 * 24 * 30)) {
-            return true;
+
+        $user = new User();
+        $user->scenario = 'oauth_create';
+        $user->username = ArrayHelper::getValue($attributes, 'login');
+        $email = ArrayHelper::getValue($attributes, 'email')
+            ?? ArrayHelper::getValue($attributes, ['emails', 0, 'value']);
+        if (!is_string($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            Yii::$app->session->setFlash('alert', [
+                'options' => ['class' => 'alert-danger'],
+                'body' => Yii::t('frontend', 'An email address is required to activate your account.'),
+            ]);
+            return false;
+        }
+        $user->email = $email;
+        $user->oauth_client = $client->getName();
+        $user->oauth_client_user_id = ArrayHelper::getValue($attributes, 'id');
+        $user->status = User::STATUS_NOT_ACTIVE;
+        $user->setPassword(Yii::$app->security->generateRandomString());
+        if ($user->save()) {
+            $profileData = [];
+            if ($client->getName() === 'facebook') {
+                $profileData['firstname'] = ArrayHelper::getValue($attributes, 'first_name');
+                $profileData['lastname'] = ArrayHelper::getValue($attributes, 'last_name');
+            }
+            $user->afterSignup($profileData);
+            if ($this->module->shouldBeActivated) {
+                new ResendEmailForm(['email' => $user->email])->sendEmail();
+            }
+            $this->setActivationPendingFlash();
+            return false;
+        }
+
+        if ($user->email && User::find()->where(['email' => $user->email])->exists()) {
+            Yii::$app->session->setFlash('alert', [
+                'options' => ['class' => 'alert-danger'],
+                'body' => Yii::t('frontend', 'We already have a user with email {email}.', ['email' => $user->email]),
+            ]);
+            return false;
         }
 
         throw new Exception('OAuth error');
+    }
+
+    private function setActivationPendingFlash(): void
+    {
+        Yii::$app->session->setFlash('alert', [
+            'body' => $this->module->shouldBeActivated
+                ? Yii::t('frontend', 'Your account is awaiting activation. Check your email for further instructions.')
+                : Yii::t('frontend', 'Your account is awaiting activation by an administrator.'),
+            'options' => ['class' => 'alert-success'],
+        ]);
     }
 }

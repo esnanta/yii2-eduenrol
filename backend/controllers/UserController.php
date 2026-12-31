@@ -7,8 +7,10 @@ use backend\models\UserForm;
 use common\models\User;
 use common\models\UserToken;
 use Yii;
+use yii\db\IntegrityException;
 use yii\filters\VerbFilter;
 use yii\helpers\ArrayHelper;
+use yii\web\ConflictHttpException;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 
@@ -122,8 +124,22 @@ class UserController extends Controller
      */
     public function actionDelete($id)
     {
-        Yii::$app->authManager->revokeAll($id);
-        $this->findModel($id)->delete();
+        $model = $this->findModel($id);
+        try {
+            User::getDb()->transaction(function () use ($model): void {
+                if (!$model->delete()) {
+                    throw new ConflictHttpException('The account could not be deleted.');
+                }
+
+                Yii::$app->authManager->revokeAll($model->getId());
+            });
+        } catch (IntegrityException $exception) {
+            throw new ConflictHttpException(
+                'The account cannot be deleted while it is linked to other records.',
+                0,
+                $exception
+            );
+        }
 
         return $this->redirect(['index']);
     }

@@ -2,15 +2,10 @@
 
 namespace frontend\modules\user\models;
 
-use cheatsheet\Time;
-use common\commands\SendEmailCommand;
 use common\models\User;
-use common\models\UserToken;
-use frontend\modules\user\Module;
 use Yii;
 use yii\base\Exception;
 use yii\base\Model;
-use yii\helpers\Url;
 
 /**
  * Signup form
@@ -81,51 +76,24 @@ class SignupForm extends Model
      */
     public function signup()
     {
-        if ($this->validate()) {
-            $shouldBeActivated = $this->shouldBeActivated();
-            $user = new User();
-            $user->username = $this->username;
-            $user->email = $this->email;
-            $user->status = $shouldBeActivated ? User::STATUS_NOT_ACTIVE : User::STATUS_ACTIVE;
-            $user->setPassword($this->password);
-            if (!$user->save()) {
-                throw new Exception("User couldn't be  saved");
-            };
-            $user->afterSignup();
-            if ($shouldBeActivated) {
-                $token = UserToken::create(
-                    $user->id,
-                    UserToken::TYPE_ACTIVATION,
-                    Time::SECONDS_IN_A_DAY
-                );
-                Yii::$app->commandBus->handle(new SendEmailCommand([
-                    'subject' => Yii::t('frontend', 'Activation email'),
-                    'view' => 'activation',
-                    'to' => $this->email,
-                    'params' => [
-                        'url' => Url::to(['/user/sign-in/activation', 'token' => $token->token], true)
-                    ]
-                ]));
-            }
-            return $user;
+        if (!$this->validate()) {
+            return null;
         }
 
-        return null;
-    }
-
-    /**
-     * @return bool
-     */
-    public function shouldBeActivated()
-    {
-        /** @var Module $userModule */
-        $userModule = Yii::$app->getModule('user');
-        if (!$userModule) {
-            return false;
-        } elseif ($userModule->shouldBeActivated) {
-            return true;
-        } else {
-            return false;
+        $user = new User();
+        $user->username = $this->username;
+        $user->email = $this->email;
+        $user->status = User::STATUS_NOT_ACTIVE;
+        $user->setPassword($this->password);
+        if (!$user->save()) {
+            throw new Exception("User couldn't be saved");
         }
+
+        $user->afterSignup();
+        if (Yii::$app->getModule('user')->shouldBeActivated) {
+            (new ResendEmailForm(['email' => $user->email]))->sendEmail();
+        }
+
+        return $user;
     }
 }

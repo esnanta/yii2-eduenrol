@@ -15,7 +15,11 @@ $config = [
     'modules' => [
         'user' => [
             'class' => frontend\modules\user\Module::class,
-            'shouldBeActivated' => false,
+            'shouldBeActivated' => filter_var(
+                env('USER_ACTIVATION_BY_EMAIL', true),
+                FILTER_VALIDATE_BOOLEAN,
+                FILTER_NULL_ON_FAILURE
+            ) ?? true,
             'enableLoginByPass' => false,
         ],
     ],

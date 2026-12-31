@@ -3,6 +3,7 @@
 namespace backend\models;
 
 use common\models\User;
+use common\models\UserToken;
 use Yii;
 use yii\base\Exception;
 use yii\base\Model;
@@ -102,14 +103,22 @@ class UserForm extends Model
 
     /**
      * Signs user up.
-     * @return User|null the saved model or null if saving fails
+     * @return bool|null whether the model was saved, or null if validation fails
      * @throws Exception
      */
     public function save()
     {
-        if ($this->validate()) {
-            $model = $this->getModel();
-            $isNewRecord = $model->getIsNewRecord();
+        if (!$this->validate()) {
+            return null;
+        }
+
+        $model = $this->getModel();
+        $isNewRecord = $model->getIsNewRecord();
+        $activatingAccount = !$isNewRecord
+            && (int) $model->status === User::STATUS_NOT_ACTIVE
+            && (int) $this->status === User::STATUS_ACTIVE;
+
+        return User::getDb()->transaction(function () use ($model, $isNewRecord, $activatingAccount): bool {
             $model->username = $this->username;
             $model->email = $this->email;
             $model->status = $this->status;
@@ -119,20 +128,24 @@ class UserForm extends Model
             if (!$model->save()) {
                 throw new Exception('Model not saved');
             }
+
             if ($isNewRecord) {
                 $model->afterSignup();
             }
             $auth = Yii::$app->authManager;
             $auth->revokeAll($model->getId());
 
-            if ($this->roles && is_array($this->roles)) {
-                foreach ($this->roles as $role) {
-                    $auth->assign($auth->getRole($role), $model->getId());
+            foreach ((array) $this->roles as $role) {
+                $auth->assign($auth->getRole($role), $model->getId());
+            }
+            if ($activatingAccount) {
+                if (empty($this->roles)) {
+                    $model->assignDefaultRole();
                 }
+                UserToken::deleteAll(['user_id' => $model->getId(), 'type' => UserToken::TYPE_ACTIVATION]);
             }
 
             return !$model->hasErrors();
-        }
-        return null;
+        });
     }
 }

@@ -2,6 +2,7 @@
 
 namespace frontend\modules\user\models;
 
+use common\models\User;
 use common\models\UserToken;
 use Yii;
 use yii\base\InvalidArgumentException;
@@ -18,7 +19,7 @@ class ResetPasswordForm extends Model
     public $password;
 
     /**
-     * @var common\models\UserToken
+     * @var UserToken
      */
     private $token;
 
@@ -66,12 +67,31 @@ class ResetPasswordForm extends Model
     public function resetPassword()
     {
         $user = $this->token->user;
-        $user->password = $this->password;
-        if ($user->save()) {
-            $this->token->delete();
-        };
+        if ($user === null || (int) $user->status !== User::STATUS_ACTIVE) {
+            return false;
+        }
 
-        return true;
+        $user->setPassword($this->password);
+        $transaction = User::getDb()->beginTransaction();
+        $level = $transaction->getLevel();
+        try {
+            $claimed = UserToken::deleteAll([
+                'and',
+                ['id' => $this->token->id],
+                ['>', 'expire_at', time()],
+            ]);
+            // The form has already validated the new password. Leave unrelated account fields alone.
+            if ($claimed !== 1 || $user->update(false, ['password_hash', 'updated_at']) !== 1) {
+                return false;
+            }
+
+            $transaction->commit();
+            return true;
+        } finally {
+            if ($transaction->getIsActive() && $transaction->getLevel() === $level) {
+                $transaction->rollBack();
+            }
+        }
     }
 
     /**
