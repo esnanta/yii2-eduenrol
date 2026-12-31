@@ -8,7 +8,7 @@
 
 Preserve the original Yii2 Starter Kit backend with AdminLTE and Bootstrap 4. Integrate Modernize Bootstrap 5 exclusively into the frontend using native Yii2 theme and asset mechanisms.
 
-Prerequisite: [preceding stage](05-model-generation.md) completed with required maintainer verification. Follow [project instructions](../../.agents/project.md), [TODO workflow](README.md), [test instructions](../../tests/AGENTS.md), [toolkit guide](../README.md), and applicable [console](../console.md) and [generator](../modules/generator/README.md) references. Use main as read-only functional reference and dev as implementation target. The maintainer's frontend-only theme decision supersedes the previous dual-app theme scope; report conflicting governance text without editing it.
+Prerequisite: [preceding stage](05-model-generation.md) completed with required maintainer verification. Follow [project instructions](../../.agents/project.md), [TODO workflow](README.md), [test instructions](../../tests/AGENTS.md), [toolkit guide](../README.md), and applicable [console](../console.md) and [generator](../modules/generator/README.md) references. Use main as read-only functional reference and dev as implementation target.
 
 ## Checklist
 
@@ -26,23 +26,21 @@ Prerequisite: [preceding stage](05-model-generation.md) completed with required 
 
 ### Part B — Frontend Modernize Integration
 
-**Objective:** Restore the existing frontend Modernize presentation from `main` while preserving the Yii2 Starter Kit architecture and behavior in `dev`.
+**Objective:** Integrate the maintainer-supplied Modernize layouts, views and assets already present in `dev` while preserving Starter Kit behavior. Use `main` as the read-only functional reference and compare relevant source before adapting it.
 
-- [ ] Confirm Part A completion and maintainer authorization.
-- [ ] Compare existing frontend layouts, views, assets, navigation, and widgets between `main` and `dev`.
-- [ ] Reuse the existing Modernize implementation in `dev` and adapt it to match the presentation in `main`. Do not redesign or recreate existing compatible components.
-- [ ] Align Modernize layouts with the original Starter Kit layout names and rendering contracts using native Yii2 Theme mechanisms.
-- [ ] Adapt existing public and authentication views from `main` to the corresponding Starter Kit routes, models, form attributes, and view contracts.
-- [ ] Preserve original Starter Kit controllers, application views, authentication behavior, and business logic.
-- [ ] Review Bootstrap 5 asset and widget compatibility within frontend only. Prevent duplicate or incompatible Bootstrap assets.
-- [ ] Preserve backend AdminLTE, Bootstrap 4, layouts, assets, and behavior.
-- [ ] Review theme view overrides, fallback resolution, asset paths, and direct access protection for PHP view files.
-- [ ] Prepare focused frontend functional and presentation verification, including backend regression checks.
-- [ ] Run syntax-only lint and read-only source and diff inspection.
-- [ ] Provide relevant maintainer verification commands in one fenced code block.
-- [ ] Review maintainer verification results, confirm acceptance criteria, and stop.
-
-
+- [ ] Confirm Part A completion and Part B authorization; preserve all maintainer changes.
+- [ ] Inspect relevant frontend layouts, views, assets, routes and widgets in main and dev. Use the existing `frontend/web/themes/modernize/views/` as the presentation baseline; do not recreate or redesign compatible components.
+- [ ] Adapt existing layouts/main.php, header.php, footer.php and left.php to Starter Kit view and layout contracts. Review left-admin.php usage; do not expose backend administration through frontend navigation. Add only necessary layout overrides for other Starter Kit layout names.
+- [ ] Reuse `frontend/assets/B5AdminModernizeAsset.php`; reconcile its basePath/baseUrl with the actual `frontend/web/themes/modernize/` assets. Review its CSS, JS, dependencies and overlap with `common/assets/ModernizeAsset.php` and frontend assetManager configuration. Prefer a single coherent frontend bundle strategy; prevent duplicate Bootstrap CSS/JS and jQuery. Remove redundant code only after checking references and preserving required assets; request approval if deletion scope is uncertain. Do not create a third bundle.
+- [ ] Adapt existing site and authentication presentation to Starter Kit routes, form attributes and native Theme pathMap. In particular, map the legacy site/login.php presentation to the user/sign-in/login contract (identity, password, rememberMe), preserving reset, signup, activation and OAuth behavior where available. Review other reachable views for Bootstrap 4 fallback conflicts.
+- [ ] Remove persistence writes, redirects and obsolete authentication assumptions from active layout rendering; handle guest and authenticated users without applicant records safely. Use actual Starter Kit routes, encoded output and native authorization checks. Do not introduce applicant business logic into layouts.
+- [ ] Review existing site/index.php and registration partials for legacy Event references, missing data and unavailable widgets. Keep the visual structure; use compatible existing data only, or a safe presentation fallback. Defer enrollment rules, registration availability and applicant MVC to their approved functional stages; do not invent behavior or change upstream controllers for presentation.
+- [ ] Preserve existing applicant, applicant-almamater, applicant-family, applicant-document and applicant-grade theme views as references for later stages. Do not activate incomplete routes or generate business CRUD in Part B.
+- [ ] Review theme mapping, layout nesting, partial resolution, asset URLs and direct HTTP access protection for PHP views. Keep configuration and Bootstrap/widget overrides frontend-local; preserve backend AdminLTE, Bootstrap 4, assets, controllers and behavior.
+- [ ] Prepare focused frontend functional and presentation checks covering homepage, error, authentication, navigation, guest/authenticated rendering, assets and backend regression. Request approval before package or protected-file changes.
+- [ ] Run syntax-only lint and read-only source/diff inspection; report actual results, blockers and recommendations.
+- [ ] Provide relevant ready-to-run tests in one fenced code block, with other commands grouped separately by purpose.
+- [ ] Review maintainer verification results, confirm Part B acceptance criteria, and stop.
 
 ## Acceptance criteria
 
@@ -54,10 +52,10 @@ Prerequisite: [preceding stage](05-model-generation.md) completed with required 
 
 ### Part B Acceptance Criteria
 
-- Frontend presentation remains consistent with the existing Modernize implementation in `main`.
+- Frontend presentation preserves the supplied Modernize layout and view structure in `dev`, with functional compatibility assessed against `main`.
 - Native Yii2 theme integration preserves Starter Kit controller and view contracts.
-- Existing authentication, navigation, validation, and public routes remain functional.
-- Frontend uses Bootstrap 5 without conflicting Bootstrap assets.
+- Existing reachable Starter Kit authentication, navigation, validation and public routes remain functional; layout rendering is safe without applicant data and performs no persistence writes or redirects. Deferred business features remain outside Part B.
+- Frontend uses a coherent Bootstrap 5 asset pipeline based on the existing frontend bundle, without duplicate or conflicting Bootstrap assets.
 - Backend remains on its original AdminLTE and Bootstrap 4 implementation.
 - No unauthorized changes, unnecessary abstractions, or unrelated redesigns are introduced.
 
