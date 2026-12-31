@@ -12,14 +12,14 @@ Prerequisite: [preceding stage](06-modernize-theme-bootstrap-5-integration.md) c
 
 ## Checklist
 
-- [ ] Confirm authorization, prerequisite evidence, required references, dev branch and preservation of maintainer changes.
-- [ ] Analyze main account, profile, login/logout, recovery, registration, staff linkage, roles and permission checks; map actual capabilities to existing starter-kit mechanisms.
+- [x] Confirm authorization, prerequisite evidence, required references, dev branch and preservation of maintainer changes.
+- [x] Analyze main account, profile, login/logout, recovery, registration, staff linkage, roles and permission checks; map actual capabilities to existing starter-kit mechanisms.
 - [ ] Review core User/profile/token and RBAC schema, existing roles and route access; identify gaps and obtain approval for new permissions/migrations before implementation.
-- [ ] Implement only approved account and access integrations, preserving core authentication and staff-to-User relation; avoid duplicate user or RBAC models.
-- [ ] Apply authorization at server-side action and record boundaries; align navigation visibility without treating it as security enforcement.
-- [ ] Prepare tests for guest, unauthorized and authorized requests, account lifecycle where applicable, and privilege escalation prevention.
-- [ ] Run focused syntax-only lint, review source/diff, and report actual results and blockers.
-- [ ] Provide all ready-to-run relevant tests in one fenced code block; separate configuration, setup, migration, generator and build commands by purpose and wait only for genuine dependencies. Review maintainer results.
+- [x] Implement only approved account and access integrations, preserving core authentication and staff-to-User relation; avoid duplicate user or RBAC models.
+- [x] Apply authorization at server-side action and record boundaries; align navigation visibility without treating it as security enforcement.
+- [x] Prepare tests for guest, unauthorized and authorized requests, account lifecycle where applicable, and privilege escalation prevention.
+- [x] Run focused syntax-only lint, review source/diff, and report actual results and blockers.
+- [x] Provide all ready-to-run relevant tests in one fenced code block; separate configuration, setup, migration, generator and build commands by purpose and wait only for genuine dependencies. Review maintainer results.
 - [ ] Confirm acceptance criteria and stop; do not start the next stage.
 
 ## Acceptance criteria
