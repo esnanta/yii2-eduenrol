@@ -153,7 +153,7 @@ final class MasterDataCest
         ] as [$route, $master, $referenceClass, $foreignKey]) {
             Assert::assertTrue($master->save(), implode(', ', $master->getFirstErrors()));
             $reference = new $referenceClass([$foreignKey => $master->id]);
-            Assert::assertTrue($reference->save(), implode(', ', $reference->getFirstErrors()));
+            Assert::assertTrue($reference->save(false), 'Insert a historical row that predates current form requirements.');
             Assert::assertSame(1, $reference->delete());
 
             $I->sendAjaxPostRequest(Url::toRoute(["/$route/delete", 'id' => $master->id]), [
