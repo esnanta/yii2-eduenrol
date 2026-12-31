@@ -32,6 +32,9 @@ class ApplicantController extends BaseController
                     'delete' => ['post'],
                     'finalize' => ['post'],
                     'reopen' => ['post'],
+                    'approve' => ['post'],
+                    'reject' => ['post'],
+                    'reset-approval' => ['post'],
                 ],
             ],
         ];
@@ -116,6 +119,9 @@ class ApplicantController extends BaseController
         $this->checkAccess('applicant.update');
         $model = $this->findModel($id);
         $this->checkAccess('applicant.update', $model);
+        if (!$model->isEditable()) {
+            throw new ConflictHttpException(Yii::t('backend', 'Only open applicants with pending approval can be edited.'));
+        }
 
         if (Yii::$app->request->isPost) {
             $version = $this->requireExpectedVersion($model, Yii::$app->request->post('verlock'));
@@ -219,6 +225,38 @@ class ApplicantController extends BaseController
         try {
             if (!$model->changeFinalStatus($finalize)) {
                 throw new ConflictHttpException(Yii::t('backend', 'The applicant is not in the expected final status.'));
+            }
+        } catch (StaleObjectException) {
+            throw new ConflictHttpException(Yii::t('common', 'The record has changed. Reload it before trying again.'));
+        }
+
+        return $this->redirect(['view', 'id' => $id]);
+    }
+
+    public function actionApprove(int $id): Response
+    {
+        return $this->changeApproval($id, 'applicant.approve', Applicant::APPROVAL_STATUS_APPROVED);
+    }
+
+    public function actionReject(int $id): Response
+    {
+        return $this->changeApproval($id, 'applicant.reject', Applicant::APPROVAL_STATUS_REJECTED);
+    }
+
+    public function actionResetApproval(int $id): Response
+    {
+        return $this->changeApproval($id, 'applicant.resetApproval', Applicant::APPROVAL_STATUS_PENDING);
+    }
+
+    private function changeApproval(int $id, string $permission, int $status): Response
+    {
+        $this->checkAccess($permission);
+        $model = $this->findModel($id);
+        $this->checkAccess($permission, $model);
+        $this->requireExpectedVersion($model, Yii::$app->request->post('verlock'));
+        try {
+            if (!$model->changeApprovalStatus($status, (int) Yii::$app->user->id)) {
+                throw new ConflictHttpException(Yii::t('backend', 'The applicant is not in the expected approval status.'));
             }
         } catch (StaleObjectException) {
             throw new ConflictHttpException(Yii::t('common', 'The record has changed. Reload it before trying again.'));

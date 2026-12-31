@@ -7,11 +7,26 @@ use common\base\BaseController;
 use common\models\project\Applicant;
 use Yii;
 use yii\web\BadRequestHttpException;
+use yii\web\ConflictHttpException;
 use yii\web\NotFoundHttpException;
 
 abstract class ApplicantRelatedController extends BaseController
 {
     public Applicant $parentApplicant;
+
+    public function runAction($id, $params = [])
+    {
+        if ($this->isEditingAction($id) && Yii::$app->request->isPost) {
+            return Applicant::getDb()->transaction(fn () => parent::runAction($id, $params));
+        }
+
+        return parent::runAction($id, $params);
+    }
+
+    private function isEditingAction(string $id): bool
+    {
+        return in_array($id, ['create', 'update', 'delete'], true);
+    }
 
     public function beforeAction($action): bool
     {
@@ -27,12 +42,23 @@ abstract class ApplicantRelatedController extends BaseController
         $this->checkAccess($this->permissionPrefix() . '.' . $operation);
         $this->checkAccess('applicant.view');
         $id = filter_var(Yii::$app->request->get('applicantId'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-        $parent = $id === false ? null : Applicant::findOne($id);
+        $parent = null;
+        if ($id !== false) {
+            $parent = $this->isEditingAction($action->id) && Yii::$app->request->isPost
+                ? Applicant::findBySql(
+                    'SELECT * FROM {{%applicant}} WHERE [[id]] = :id AND [[is_deleted]] = 0 FOR UPDATE',
+                    [':id' => $id]
+                )->one()
+                : Applicant::findOne($id);
+        }
         if ($parent === null) {
             throw new NotFoundHttpException();
         }
 
         $this->checkAccess('applicant.view', $parent);
+        if ($this->isEditingAction($action->id) && !$parent->isEditable()) {
+            throw new ConflictHttpException(Yii::t('backend', 'Only open applicants with pending approval can be edited.'));
+        }
         $this->parentApplicant = $parent;
         return true;
     }

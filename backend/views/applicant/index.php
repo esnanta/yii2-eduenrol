@@ -91,7 +91,7 @@ CSS);
                         ],
                         'visibleButtons' => [
                             'view' => static fn ($model): bool => Yii::$app->user->can('applicant.view', ['model' => $model]),
-                            'update' => static fn ($model): bool => Yii::$app->user->can('applicant.update', ['model' => $model]),
+                            'update' => static fn ($model): bool => $model->isEditable() && Yii::$app->user->can('applicant.update', ['model' => $model]),
                             'delete' => static fn ($model): bool => Yii::$app->user->can('applicant.delete', ['model' => $model]),
                         ],
                     ],

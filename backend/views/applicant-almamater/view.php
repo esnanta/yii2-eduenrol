@@ -19,12 +19,12 @@ $this->params['breadcrumbs'][] = $this->title;
             <?php if (Yii::$app->user->can('applicantAlmamater.index')): ?>
                 <?= Html::a(Yii::t('yii', 'Back'), ['index', 'applicantId' => $this->context->parentApplicant->id], ['class' => 'btn btn-secondary mr-2 my-1']) ?>
             <?php endif; ?>
-            <?php if (Yii::$app->user->can('applicantAlmamater.update', ['model' => $model])): ?>
+            <?php if ($this->context->parentApplicant->isEditable() && Yii::$app->user->can('applicantAlmamater.update', ['model' => $model])): ?>
                 <?= Html::a(Yii::t('backend', 'Update'), ['update', 'applicantId' => $this->context->parentApplicant->id, 'id' => $model->id], [
                     'class' => 'btn btn-primary mr-2 my-1 text-wrap',
                 ]) ?>
             <?php endif; ?>
-            <?php if (Yii::$app->user->can('applicantAlmamater.delete', ['model' => $model])): ?>
+            <?php if ($this->context->parentApplicant->isEditable() && Yii::$app->user->can('applicantAlmamater.delete', ['model' => $model])): ?>
                 <?= Html::beginForm(['delete', 'applicantId' => $this->context->parentApplicant->id, 'id' => $model->id], 'post', ['class' => 'd-inline-flex my-1']) ?>
                 <?= Html::hiddenInput('verlock', (string) $model->getAttribute('verlock')) ?>
                 <?= Html::submitButton(Yii::t('backend', 'Delete'), [

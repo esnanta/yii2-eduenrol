@@ -36,7 +36,7 @@ CSS);
     <?= Html::a(Yii::t('backend', 'Back to applicant'), ['/applicant/view', 'id' => $this->context->parentApplicant->id]) ?>
     <div class="card">
         <div class="card-header d-flex flex-wrap align-items-center">
-            <?php if (Yii::$app->user->can('applicantDocument.create')): ?>
+            <?php if ($this->context->parentApplicant->isEditable() && Yii::$app->user->can('applicantDocument.create')): ?>
                 <?= Html::a(FAS::icon('plus') . ' ' . Yii::t('backend', 'Add New {modelClass}', ['modelClass' => Yii::t('backend', 'Applicant Document')]), ['create', 'applicantId' => $this->context->parentApplicant->id], [
                     'class' => 'btn btn-success mr-2 my-1 text-wrap',
                 ]) ?>
@@ -82,8 +82,8 @@ CSS);
                         ],
                         'visibleButtons' => [
                             'view' => static fn ($model): bool => Yii::$app->user->can('applicantDocument.view', ['model' => $model]),
-                            'update' => static fn ($model): bool => Yii::$app->user->can('applicantDocument.update', ['model' => $model]),
-                            'delete' => static fn ($model): bool => Yii::$app->user->can('applicantDocument.delete', ['model' => $model]),
+                            'update' => fn ($model): bool => $this->context->parentApplicant->isEditable() && Yii::$app->user->can('applicantDocument.update', ['model' => $model]),
+                            'delete' => fn ($model): bool => $this->context->parentApplicant->isEditable() && Yii::$app->user->can('applicantDocument.delete', ['model' => $model]),
                         ],
                     ],
                 ],

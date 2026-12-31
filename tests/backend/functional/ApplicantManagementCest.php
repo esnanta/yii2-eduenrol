@@ -197,6 +197,13 @@ final class ApplicantManagementCest
             $I->seeRecord(ApplicantDocument::class, ['id' => $saved->id, 'file_name' => $saved->file_name]);
             Assert::assertFileExists($path);
 
+            $I->sendAjaxPostRequest(Url::toRoute(['/applicant/finalize', 'id' => $parent->id]), [
+                'verlock' => $parent->verlock,
+            ]);
+            $I->seeRecord(Applicant::class, ['id' => $parent->id, 'final_status' => Applicant::FINAL_STATUS_FINALIZED]);
+            $I->amOnRoute('/applicant-document/update', ['applicantId' => $parent->id, 'id' => $saved->id]);
+            $I->seeResponseCodeIs(409);
+
             $route = '/applicant-document/review';
             $params = ['applicantId' => $parent->id, 'id' => $saved->id];
             $review = Url::toRoute([$route] + $params);
@@ -224,6 +231,9 @@ final class ApplicantManagementCest
             $I->seeResponseCodeIs(403);
 
             $I->amLoggedInAs(1);
+            $I->sendAjaxPostRequest(Url::toRoute(['/applicant/reopen', 'id' => $parent->id]), [
+                'verlock' => (int) $parent->verlock + 1,
+            ]);
             $I->sendAjaxPostRequest(Url::toRoute(['/applicant-document/delete'] + $params), [
                 'verlock' => $nextVersion + 1,
             ]);
@@ -399,6 +409,66 @@ final class ApplicantManagementCest
 
         $I->amLoggedInAs(2);
         $I->sendAjaxPostRequest($finalize, ['verlock' => (int) $finalized->verlock + 1]);
+        $I->seeResponseCodeIs(403);
+    }
+
+    public function approvalRequiresFinalizationAndResetBeforeReopening(FunctionalTester $I): void
+    {
+        $I->amLoggedInAs(1);
+        $I->amOnRoute('/applicant/index');
+        DisposableDatabase::assertSeparate(Yii::$app->getDb());
+        $period = new AdmissionPeriod(['title' => 'Approval fixture period']);
+        Assert::assertTrue($period->save());
+        $applicant = new Applicant(['admission_period_id' => $period->id]);
+        Assert::assertTrue($applicant->save());
+        $id = ['id' => $applicant->id];
+        $post = static function (string $action, int $version) use ($I, $id): void {
+            $I->sendAjaxPostRequest(Url::toRoute(['/applicant/' . $action] + $id), ['verlock' => $version]);
+        };
+        $version = (int) $applicant->verlock;
+        $I->amOnRoute('/applicant/approve', $id);
+        $I->seeResponseCodeIs(405);
+        $post('approve', $version);
+        $I->seeResponseCodeIs(409);
+        $post('reject', $version);
+        $I->seeResponseCodeIs(409);
+        $post('finalize', $version++);
+
+        $I->amOnRoute('/applicant/update', $id);
+        $I->seeResponseCodeIs(409);
+        $I->amOnRoute('/applicant-family/create', ['applicantId' => $applicant->id]);
+        $I->seeResponseCodeIs(409);
+        $post('approve', $version - 1);
+        $I->seeResponseCodeIs(409);
+        $start = time();
+        $post('approve', $version++);
+        $decision = $I->grabRecord(Applicant::class, $id);
+        Assert::assertInstanceOf(Applicant::class, $decision);
+        Assert::assertSame(Applicant::APPROVAL_STATUS_APPROVED, (int) $decision->approval_status);
+        Assert::assertSame(1, (int) $decision->approved_by);
+        Assert::assertGreaterThanOrEqual($start, (int) $decision->date_approval);
+        Assert::assertLessThanOrEqual(time(), (int) $decision->date_approval);
+
+        $post('reject', $version);
+        $I->seeResponseCodeIs(409);
+        $post('reopen', $version);
+        $I->seeResponseCodeIs(409);
+        $post('reset-approval', $version++);
+        $I->seeRecord(Applicant::class, $id + [
+            'approval_status' => Applicant::APPROVAL_STATUS_PENDING,
+            'date_approval' => null,
+            'approved_by' => null,
+        ]);
+        $post('reject', $version++);
+        $I->seeRecord(Applicant::class, $id + ['approval_status' => Applicant::APPROVAL_STATUS_REJECTED, 'approved_by' => 1]);
+        $post('approve', $version);
+        $I->seeResponseCodeIs(409);
+        $post('reset-approval', $version++);
+        $post('reopen', $version++);
+        $I->amOnRoute('/applicant/update', $id);
+        $I->seeResponseCodeIs(200);
+        $I->amLoggedInAs(2);
+        $post('approve', $version);
         $I->seeResponseCodeIs(403);
     }
 }

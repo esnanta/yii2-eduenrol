@@ -249,10 +249,39 @@ class Applicant extends BaseApplicant
         });
     }
 
+    public function isEditable(): bool
+    {
+        return (int) $this->final_status === self::FINAL_STATUS_OPEN
+            && (int) $this->approval_status === self::APPROVAL_STATUS_PENDING;
+    }
+
+    public function changeApprovalStatus(int $status, int $actorId): bool
+    {
+        $current = (int) $this->approval_status;
+        if ($status === self::APPROVAL_STATUS_PENDING) {
+            if (!in_array($current, [self::APPROVAL_STATUS_APPROVED, self::APPROVAL_STATUS_REJECTED], true)) {
+                return false;
+            }
+            $this->date_approval = null;
+            $this->approved_by = null;
+        } else {
+            if (!in_array($status, [self::APPROVAL_STATUS_APPROVED, self::APPROVAL_STATUS_REJECTED], true)
+                || (int) $this->final_status !== self::FINAL_STATUS_FINALIZED
+                || $current !== self::APPROVAL_STATUS_PENDING) {
+                return false;
+            }
+            $this->date_approval = time();
+            $this->approved_by = $actorId;
+        }
+
+        $this->approval_status = $status;
+        return $this->save(false, ['approval_status', 'date_approval', 'approved_by']);
+    }
+
     public function changeFinalStatus(bool $finalize): bool
     {
         $expected = $finalize ? self::FINAL_STATUS_OPEN : self::FINAL_STATUS_FINALIZED;
-        if ((int) $this->final_status !== $expected) {
+        if ((int) $this->final_status !== $expected || (int) $this->approval_status !== self::APPROVAL_STATUS_PENDING) {
             return false;
         }
 

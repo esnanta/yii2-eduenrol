@@ -19,23 +19,35 @@ $this->params['breadcrumbs'][] = $this->title;
     <div class="card">
         <div class="card-header d-flex flex-wrap align-items-center">
             <?php
-            $workflowActions = [
-                Applicant::FINAL_STATUS_OPEN => ['finalize', Yii::t('backend', 'Finalize')],
-                Applicant::FINAL_STATUS_FINALIZED => ['reopen', Yii::t('backend', 'Reopen')],
-            ];
-            $workflow = $workflowActions[$model->final_status] ?? null;
+            $workflowActions = match ((int) $model->approval_status) {
+                Applicant::APPROVAL_STATUS_PENDING => match ((int) $model->final_status) {
+                    Applicant::FINAL_STATUS_OPEN => [['finalize', 'applicant.finalize', Yii::t('backend', 'Finalize')]],
+                    Applicant::FINAL_STATUS_FINALIZED => [
+                        ['reopen', 'applicant.reopen', Yii::t('backend', 'Reopen')],
+                        ['approve', 'applicant.approve', Yii::t('backend', 'Approve')],
+                        ['reject', 'applicant.reject', Yii::t('backend', 'Reject')],
+                    ],
+                    default => [],
+                },
+                Applicant::APPROVAL_STATUS_APPROVED, Applicant::APPROVAL_STATUS_REJECTED => [
+                    ['reset-approval', 'applicant.resetApproval', Yii::t('backend', 'Reset Approval')],
+                ],
+                default => [],
+            };
             ?>
-            <?php if ($workflow !== null && Yii::$app->user->can('applicant.' . $workflow[0], ['model' => $model])): ?>
-                <?= Html::beginForm([$workflow[0], 'id' => $model->id], 'post', ['class' => 'mr-2 my-1']) ?>
-                <?= Html::hiddenInput('verlock', (string) $model->verlock) ?>
-                <?= Html::submitButton($workflow[1], ['class' => 'btn btn-secondary']) ?>
-                <?= Html::endForm() ?>
-            <?php endif; ?>
+            <?php foreach ($workflowActions as [$action, $permission, $label]): ?>
+                <?php if (Yii::$app->user->can($permission, ['model' => $model])): ?>
+                    <?= Html::beginForm([$action, 'id' => $model->id], 'post', ['class' => 'mr-2 my-1']) ?>
+                    <?= Html::hiddenInput('verlock', (string) $model->verlock) ?>
+                    <?= Html::submitButton($label, ['class' => 'btn btn-secondary']) ?>
+                    <?= Html::endForm() ?>
+                <?php endif; ?>
+            <?php endforeach; ?>
 
             <?php if (Yii::$app->user->can('applicant.index')): ?>
                 <?= Html::a(Yii::t('yii', 'Back'), ['index'], ['class' => 'btn btn-secondary mr-2 my-1']) ?>
             <?php endif; ?>
-            <?php if (Yii::$app->user->can('applicant.update', ['model' => $model])): ?>
+            <?php if ($model->isEditable() && Yii::$app->user->can('applicant.update', ['model' => $model])): ?>
                 <?= Html::a(Yii::t('backend', 'Update'), ['update', 'id' => $model->id], [
                     'class' => 'btn btn-primary mr-2 my-1 text-wrap',
                 ]) ?>
