@@ -15,7 +15,7 @@ Prerequisite: [preceding stage](10-applicant-related-data.md) completed with req
 - [ ] Confirm authorization, prerequisite evidence, required references, dev branch and preservation of maintainer changes.
 - [ ] Analyze legacy event/admission period, counter, registration allocation, status transitions, dates, eligibility and workflow actions; identify actual sources and unresolved decisions.
 - [ ] Map event semantics to AdmissionPeriod and existing applicant relations; preserve legacy identifier allocation and concurrency guarantees where applicable.
-- [ ] Implement approved period management and workflow transitions in canonical application-owned models or justified services; use transactions for coupled writes and enforce authorization.
+- [ ] Generate approved AdmissionPeriod search and Transaction CRUD using the existing project generator via maintainer previews and commands; integrate Admission Periods under Transactions in the existing Starter Kit backend sidebar with RBAC-based visibility. Implement approved period management and workflow transitions in canonical application-owned models or justified services; use transactions for coupled writes and enforce authorization. Prepare required CRUD and workflow RBAC permission migrations for maintainer review and execution.
 - [ ] Integrate required applicant related-data prerequisites and prevent invalid transitions, duplicate allocation, stale updates or cross-period inconsistency.
 - [ ] Prepare deterministic workflow tests for valid/invalid transitions, boundary dates, concurrency where claimed and rollback; use synthetic records.
 - [ ] Run focused syntax-only lint, review source/diff, and report actual results and blockers.
@@ -25,7 +25,7 @@ Prerequisite: [preceding stage](10-applicant-related-data.md) completed with req
 ## Acceptance criteria
 
 - Approved legacy admission workflow and allocation semantics are preserved without inferred rules.
-- Relevant workflow, consistency, authorization and failure-mode checks pass.
+- AdmissionPeriod Transaction CRUD, Transactions sidebar navigation and required RBAC migrations are verified by the maintainer; relevant workflow, consistency, authorization and failure-mode checks pass.
 - No unauthorized changes; existing approved contracts and historical records preserved.
 
 ## Boundaries
