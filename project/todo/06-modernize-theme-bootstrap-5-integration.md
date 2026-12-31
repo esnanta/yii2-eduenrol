@@ -40,7 +40,7 @@ Prerequisite: [preceding stage](05-model-generation.md) completed with required 
 - [x] Prepare focused frontend functional and presentation checks covering homepage, error, authentication, navigation, guest/authenticated rendering, assets and backend regression. Request approval before package or protected-file changes.
 - [x] Run syntax-only lint and read-only source/diff inspection; report actual results, blockers and recommendations.
 - [x] Provide relevant ready-to-run tests in one fenced code block, with other commands grouped separately by purpose.
-- [ ] Review maintainer verification results, confirm Part B acceptance criteria, and stop.
+- [x] Review maintainer verification results, confirm Part B acceptance criteria, and stop.
 
 ## Acceptance criteria
 
