@@ -22,7 +22,7 @@ Prerequisite: [preceding stage](11-enrollment-business-workflow.md) completed wi
 ### 12.2 Public content and routes
 
 - [x] Reuse and adapt supplied Modernize public views; preserve required URL compatibility and observable behavior. Reuse Starter Kit Page/content mechanisms, not duplicate legacy Page write paths.
-- [x] Verify public destinations and navigation integration; report results and obtain maintainer approval before 12.3.
+- [ ] Verify public destinations and navigation integration; report results and obtain maintainer approval before 12.3.
 
 ### 12.3 Applicant registration and enrollment
 
