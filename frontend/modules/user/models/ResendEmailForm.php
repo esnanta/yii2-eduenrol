@@ -70,7 +70,7 @@ class ResendEmailForm extends Model
 
         if ($user) {
             $token = UserToken::create($user->id, UserToken::TYPE_ACTIVATION, Time::SECONDS_IN_A_DAY);
-            Yii::$app->commandBus->handle(new SendEmailCommand([
+            return Yii::$app->commandBus->handle(new SendEmailCommand([
                 'subject' => Yii::t('frontend', 'Activation email'),
                 'view' => 'activation',
                 'to' => $this->email,
@@ -78,8 +78,6 @@ class ResendEmailForm extends Model
                     'url' => Url::to(['/user/sign-in/activation', 'token' => $token->token], true)
                 ]
             ]));
-
-            return true;
         }
 
         return false;

@@ -2,9 +2,12 @@
 
 namespace common\commands;
 
+use Symfony\Component\Mailer\Exception\ExceptionInterface as MailerException;
 use trntv\bus\interfaces\SelfHandlingCommand;
+use Yii;
 use yii\base\BaseObject;
-use yii\swiftmailer\Message;
+use yii\base\ErrorException;
+use yii\base\InvalidConfigException;
 
 /**
  * @author Eugene Terentev <eugene@terentev.net>
@@ -54,20 +57,29 @@ class SendEmailCommand extends BaseObject implements SelfHandlingCommand
      */
     public function handle($command)
     {
-        if (!$command->body) {
-            $message = \Yii::$app->mailer->compose($command->view, $command->params);
-        } else {
-            $message = new Message();
-            if ($command->isHtml()) {
-                $message->setHtmlBody($command->body);
+        try {
+            $mailer = Yii::$app->mailer;
+            if (!$command->body) {
+                $message = $mailer->compose($command->view, $command->params);
             } else {
-                $message->setTextBody($command->body);
+                $message = $mailer->compose();
+                if ($command->isHtml()) {
+                    $message->setHtmlBody($command->body);
+                } else {
+                    $message->setTextBody($command->body);
+                }
             }
+
+            $message->setFrom($command->from);
+            $message->setTo($command->to ?: Yii::$app->params['robotEmail']);
+            $message->setSubject($command->subject);
+
+            return $mailer->send($message);
+        } catch (MailerException | InvalidConfigException | ErrorException $exception) {
+            Yii::warning('Email delivery failed (' . $exception::class . ').', __METHOD__);
+
+            return false;
         }
-        $message->setFrom($command->from);
-        $message->setTo($command->to ?: \Yii::$app->params['robotEmail']);
-        $message->setSubject($command->subject);
-        return $message->send();
     }
 
     /**

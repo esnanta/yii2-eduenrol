@@ -5,14 +5,61 @@ namespace tests\frontend\functional;
 use common\models\User;
 use common\models\UserToken;
 use PHPUnit\Framework\Assert;
+use Symfony\Component\Mailer\Exception\TransportException;
 use tests\common\_support\DisposableDatabase;
 use tests\frontend\_pages\SignupPage;
 use tests\frontend\FunctionalTester;
 use Yii;
 use yii\helpers\Url;
+use yii\mail\BaseMailer;
+use yii\symfonymailer\Message;
 
 class SignupCest
 {
+    public function signupCanRecoverWhenActivationEmailFails(FunctionalTester $I): void
+    {
+        DisposableDatabase::assertSeparate(Yii::$app->getDb());
+        $mailer = Yii::$app->mailer;
+        Assert::assertTrue($mailer->useFileTransport);
+        $failDelivery = static function (): void {
+            throw new TransportException('Simulated mail delivery failure');
+        };
+        $email = 'activation-recovery@example.test';
+
+        try {
+            $mailer->on(BaseMailer::EVENT_BEFORE_SEND, $failDelivery);
+            $signupPage = SignupPage::openBy($I);
+            $signupPage->submit([
+                'username' => 'activation-recovery',
+                'email' => $email,
+                'password' => 'test-recovery-password',
+                'password_confirm' => 'test-recovery-password',
+            ]);
+            $I->see('Your account was created, but the activation email could not be sent.', '.alert-warning');
+            Assert::assertCount(0, $I->grabSentEmails());
+            $account = User::findOne(['email' => $email]);
+            Assert::assertInstanceOf(User::class, $account);
+            Assert::assertSame(User::STATUS_NOT_ACTIVE, (int) $account->status);
+            Assert::assertNotNull($account->userProfile);
+
+            $mailer->off(BaseMailer::EVENT_BEFORE_SEND, $failDelivery);
+            $I->amOnRoute('/user/sign-in/resend-email');
+            $I->submitForm('#resend-email', ['ResendEmailForm[email]' => $email]);
+            $I->see('Check your email for further instructions.', '.alert-success');
+            $messages = $I->grabSentEmails();
+            Assert::assertCount(1, $messages);
+            $message = $messages[0];
+            Assert::assertInstanceOf(Message::class, $message);
+            Assert::assertArrayHasKey($email, $message->getTo());
+            $token = UserToken::find()->where([
+                'user_id' => $account->id, 'type' => UserToken::TYPE_ACTIVATION,
+            ])->orderBy(['id' => SORT_DESC])->one();
+            Assert::assertInstanceOf(UserToken::class, $token);
+            Assert::assertStringContainsString($token->token, $message->getSymfonyEmail()->getHtmlBody());
+        } finally {
+            $mailer->off(BaseMailer::EVENT_BEFORE_SEND, $failDelivery);
+        }
+    }
 
     public function signupKeepsTheVisitorAGuestUntilActivation(FunctionalTester $I): void
     {

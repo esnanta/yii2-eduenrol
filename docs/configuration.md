@@ -85,13 +85,22 @@ combination.
 
 | Variable | Values | Effect |
 | --- | --- | --- |
-| `SMTP_HOST` | host name | Mail server used when `YII_ENV=dev` |
-| `SMTP_PORT` | port number | Mail server port, `1025` for Mailpit |
-| `ADMIN_EMAIL` | address | Sender of application mail and recipient of error notifications in `prod` |
-| `ROBOT_EMAIL` | address | Sender of error notifications in `prod` |
+| `MAILER_USE_FILE_TRANSPORT` | `true` or `false` | Save messages as `.eml` in the application's `runtime/mail` directory when enabled |
+| `MAILER_DSN` | Symfony transport DSN | Overrides `SMTP_HOST` and `SMTP_PORT`. Use it for authenticated SMTP |
+| `SMTP_HOST` | host name | SMTP server when `MAILER_DSN` is empty |
+| `SMTP_PORT` | port number | Defaults to `25`. Docker Mailpit uses `1025` |
+| `ADMIN_EMAIL` | address | Default sender and recipient of production error notifications |
+| `ROBOT_EMAIL` | address | Sender for account email and production error notifications |
 
-In `prod` and without an explicit transport, the mailer falls back to PHP's `mail()` function.
-Configure a real transport before deploying.
+For local development without an SMTP server, set `MAILER_USE_FILE_TRANSPORT=true`. Outside
+production, leaving the file setting unset and both `MAILER_DSN` and `SMTP_HOST` empty also
+selects file transport. Tests always write to files.
+
+For Docker Mailpit, use `SMTP_HOST=mailpit` and `SMTP_PORT=1025` with file transport off and no
+DSN. For production, configure SMTP before deploying. Use a DSN such as
+`smtp://user:password@smtp.example.com:587` or `smtps://user:password@smtp.example.com:465`
+as required by your provider. URL-encode special characters in credentials.
+[Symfony Mailer transport setup](https://symfony.com/doc/current/mailer.html#transport-setup)
 
 ## OAuth
 

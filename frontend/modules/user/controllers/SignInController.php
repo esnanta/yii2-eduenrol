@@ -150,7 +150,7 @@ class SignInController extends Controller
     {
         $model = new SignupForm();
         if ($model->load(Yii::$app->request->post()) && $model->signup()) {
-            $this->setActivationPendingFlash();
+            $this->setActivationPendingFlash($model->activationEmailFailed);
             return $this->goHome();
         }
 
@@ -335,10 +335,9 @@ class SignInController extends Controller
                 $profileData['lastname'] = ArrayHelper::getValue($attributes, 'last_name');
             }
             $user->afterSignup($profileData);
-            if ($this->module->enableEmailActivation) {
-                new ResendEmailForm(['email' => $user->email])->sendEmail();
-            }
-            $this->setActivationPendingFlash();
+            $activationEmailFailed = $this->module->enableEmailActivation
+                && !new ResendEmailForm(['email' => $user->email])->sendEmail();
+            $this->setActivationPendingFlash($activationEmailFailed);
             return false;
         }
 
@@ -353,8 +352,16 @@ class SignInController extends Controller
         throw new Exception('OAuth error');
     }
 
-    private function setActivationPendingFlash(): void
+    private function setActivationPendingFlash(bool $activationEmailFailed = false): void
     {
+        if ($activationEmailFailed) {
+            Yii::$app->session->setFlash('alert', [
+                'body' => Yii::t('frontend', 'Your account was created, but the activation email could not be sent. Use “Resend my activation email” on the sign-in page to try again.'),
+                'options' => ['class' => 'alert-warning'],
+            ]);
+            return;
+        }
+
         Yii::$app->session->setFlash('alert', [
             'body' => $this->module->enableEmailActivation
                 ? Yii::t('frontend', 'Your account is awaiting activation. Check your email for further instructions.')

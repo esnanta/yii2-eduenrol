@@ -1,4 +1,11 @@
 <?php
+$mailerDsn = trim((string) env('MAILER_DSN', ''));
+$smtpHost = trim((string) env('SMTP_HOST', ''));
+$useFileTransport = YII_ENV_TEST || filter_var(
+    env('MAILER_USE_FILE_TRANSPORT', !YII_ENV_PROD && $mailerDsn === '' && $smtpHost === ''),
+    FILTER_VALIDATE_BOOLEAN,
+);
+
 $config = [
     'name' => 'Yii2 Starter Kit',
     'vendorPath' => __DIR__ . '/../../vendor',
@@ -49,7 +56,8 @@ $config = [
         ],
 
         'mailer' => [
-            'class' => yii\swiftmailer\Mailer::class,
+            'class' => yii\symfonymailer\Mailer::class,
+            'useFileTransport' => $useFileTransport,
             'messageConfig' => [
                 'charset' => 'UTF-8',
                 'from' => env('ADMIN_EMAIL'),
@@ -171,10 +179,22 @@ $config = [
     ],
 ];
 
+if (!$useFileTransport) {
+    if ($mailerDsn !== '') {
+        $config['components']['mailer']['transport'] = ['dsn' => $mailerDsn];
+    } elseif ($smtpHost !== '') {
+        $config['components']['mailer']['transport'] = [
+            'scheme' => 'smtp',
+            'host' => $smtpHost,
+            'port' => (int) env('SMTP_PORT', 25),
+        ];
+    }
+}
+
 if (YII_ENV_PROD) {
     $config['components']['log']['targets']['email'] = [
         'class' => yii\log\EmailTarget::class,
-        'except' => ['yii\web\HttpException:*'],
+        'except' => ['yii\web\HttpException:*', common\commands\SendEmailCommand::class . '::handle'],
         'levels' => ['error', 'warning'],
         'message' => ['from' => env('ROBOT_EMAIL'), 'to' => env('ADMIN_EMAIL')],
     ];
@@ -188,11 +208,6 @@ if (YII_ENV_DEV) {
 
     $config['components']['cache'] = [
         'class' => yii\caching\DummyCache::class,
-    ];
-    $config['components']['mailer']['transport'] = [
-        'class' => 'Swift_SmtpTransport',
-        'host' => env('SMTP_HOST'),
-        'port' => env('SMTP_PORT'),
     ];
 }
 

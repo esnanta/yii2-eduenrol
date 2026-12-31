@@ -29,6 +29,8 @@ class SignupForm extends Model
      */
     public $password_confirm;
 
+    public bool $activationEmailFailed = false;
+
     /**
      * @inheritdoc
      */
@@ -76,6 +78,7 @@ class SignupForm extends Model
      */
     public function signup()
     {
+        $this->activationEmailFailed = false;
         if (!$this->validate()) {
             return null;
         }
@@ -85,13 +88,15 @@ class SignupForm extends Model
         $user->email = $this->email;
         $user->status = User::STATUS_NOT_ACTIVE;
         $user->setPassword($this->password);
-        if (!$user->save()) {
-            throw new Exception("User couldn't be saved");
-        }
+        User::getDb()->transaction(static function () use ($user): void {
+            if (!$user->save()) {
+                throw new Exception("User couldn't be saved");
+            }
 
-        $user->afterSignup();
+            $user->afterSignup();
+        });
         if (Yii::$app->getModule('user')->enableEmailActivation) {
-            (new ResendEmailForm(['email' => $user->email]))->sendEmail();
+            $this->activationEmailFailed = !(new ResendEmailForm(['email' => $user->email]))->sendEmail();
         }
 
         return $user;
