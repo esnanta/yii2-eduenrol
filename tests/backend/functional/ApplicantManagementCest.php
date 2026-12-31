@@ -468,6 +468,18 @@ final class ApplicantManagementCest
         Assert::assertGreaterThanOrEqual($start, (int) $decision->date_approval);
         Assert::assertLessThanOrEqual(time(), (int) $decision->date_approval);
 
+        $I->amOnRoute('/applicant/view', $id);
+        foreach (['Personal Information', 'Almamater', 'Family', 'Grades', 'Documents'] as $label) {
+            $I->see($label, '.applicant-sections');
+        }
+        $I->click('Grades', '.applicant-sections');
+        $I->seeResponseCodeIs(200);
+        $I->see('Grades', '.applicant-sections .active');
+        $I->seeInCurrentUrl('applicantId=' . $applicant->id);
+        $I->click('Personal Information', '.applicant-sections');
+        $I->seeResponseCodeIs(200);
+        $I->see('Personal Information', '.applicant-sections .active');
+
         $post('reject', $version);
         $I->seeResponseCodeIs(409);
         $post('reopen', $version);
