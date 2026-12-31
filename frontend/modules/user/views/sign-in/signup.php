@@ -29,22 +29,6 @@ $this->title = Yii::t('frontend', 'Sign up');
                     </div>
                 </div>
             </div>
-
-            <div class="card">
-                <div class="card-body">
-                    <h4 class="text-muted text-center"><?php echo Yii::t('frontend', 'Sign up with')  ?></h4>
-
-                    <?php $authAuthChoice = yii\authclient\widgets\AuthChoice::begin([
-                        'baseAuthUrl' => ['sign-in/oauth']
-                    ]); ?>
-                    <ul class="list-inline d-flex justify-content-center">
-                        <?php foreach ($authAuthChoice->getClients() as $client) : ?>
-                            <li class="list-inline-item"><?= $authAuthChoice->clientLink($client) ?></li>
-                        <?php endforeach; ?>
-                    </ul>
-                    <?php yii\authclient\widgets\AuthChoice::end(); ?>
-                </div>
-            </div>
         </div>
     </div>
 </div>
