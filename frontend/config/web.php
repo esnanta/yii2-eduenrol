@@ -1,9 +1,17 @@
 <?php
+
+use frontend\assets\B5AdminModernizeAsset;
+
 $config = [
     'homeUrl' => Yii::getAlias('@frontendUrl'),
     'controllerNamespace' => 'frontend\controllers',
     'defaultRoute' => 'site/index',
     'bootstrap' => ['maintenance'],
+    'container' => [
+        'definitions' => [
+            yii\widgets\LinkPager::class => yii\bootstrap5\LinkPager::class,
+        ],
+    ],
     'modules' => [
         'user' => [
             'class' => frontend\modules\user\Module::class,
@@ -15,16 +23,17 @@ $config = [
         'view' => [
             'theme' => [
                 'class' => yii\base\Theme::class,
-                'basePath' => '@frontend/web/themes/modernize',
-                'baseUrl' => '@web/themes/modernize',
+                'basePath' => B5AdminModernizeAsset::BASE_PATH,
+                'baseUrl' => B5AdminModernizeAsset::BASE_URL,
                 'pathMap' => [
-                    '@frontend/views' => '@frontend/web/themes/modernize/views',
-                    '@frontend/modules/user/views/sign-in' => '@frontend/web/themes/modernize/views/user/sign-in',
+                    '@frontend/views/layouts' => B5AdminModernizeAsset::BASE_PATH . '/views/layouts',
+                    '@frontend/views/site' => B5AdminModernizeAsset::BASE_PATH . '/views/site',
+                    '@frontend/modules/user/views' => B5AdminModernizeAsset::BASE_PATH . '/views/user',
                 ],
             ],
         ],
         'assetManager' => [
-            'bundles' => common\assets\ModernizeAsset::bootstrapBundles(),
+            'bundles' => B5AdminModernizeAsset::bootstrapBundles(),
         ],
         'authClientCollection' => [
             'class' => yii\authclient\Collection::class,

@@ -3,23 +3,22 @@
 
 /** @var string $content */
 use frontend\assets\B5AdminModernizeAsset;
-use common\widgets\AlertBootstrap5;
+use yii\bootstrap5\Alert;
 use yii\bootstrap5\Breadcrumbs;
-use yii\bootstrap5\Html;
-use yii\bootstrap5\Nav;
-use yii\bootstrap5\NavBar;
+use yii\helpers\Html;
 
-B5AdminModernizeAsset::register($this);
+$asset = B5AdminModernizeAsset::register($this);
+$flash = Yii::$app->session->getFlash('alert');
 ?>
 <?php $this->beginPage() ?>
 <!DOCTYPE html>
-<html lang="<?= Yii::$app->language ?>" class="h-100">
+<html lang="<?= Html::encode(Yii::$app->language) ?>" class="h-100">
     <head>
-        <meta charset="<?= Yii::$app->charset ?>">
+        <meta charset="<?= Html::encode(Yii::$app->charset) ?>">
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
         <meta http-equiv="x-ua-compatible" content="ie=edge">
 
-        <link rel="shortcut icon" href="../favicon.ico">
+        <link rel="shortcut icon" href="<?= Html::encode($asset->baseUrl . '/assets/images/logos/favicon.png') ?>">
         <link rel="stylesheet" href="//fonts.googleapis.com/css?family=Open+Sans%3A400%2C300%2C500%2C600%2C700%7CPlayfair+Display%7CRoboto%7CRaleway%7CSpectral%7CRubik">
 
         <?php $this->registerCsrfMetaTags() ?>
@@ -32,12 +31,12 @@ B5AdminModernizeAsset::register($this);
              data-sidebar-position="fixed" data-header-position="fixed">
 
             <!-- Sidebar Start -->
-            <?= $this->render('left.php'); ?>
+            <?= $this->render('left.php', ['assetBaseUrl' => $asset->baseUrl]); ?>
             <!--  Sidebar End -->
 
             <div class="body-wrapper">
                 <!--  Header Start -->
-                <?= $this->render('header.php'); ?>
+                <?= $this->render('header.php', ['assetBaseUrl' => $asset->baseUrl]); ?>
                 <!--  Header End -->
 
                 <div class="container-fluid d-flex flex-column min-vh-100">
@@ -47,7 +46,10 @@ B5AdminModernizeAsset::register($this);
                     ])
                     ?>
 
-                    <?= AlertBootstrap5::widget() ?>
+                    <?php if (is_array($flash) && isset($flash['body'])): ?>
+                        <?= Alert::widget(['body' => $flash['body'], 'options' => $flash['options'] ?? []]) ?>
+                    <?php endif ?>
+                    <?= \common\widgets\DbText::widget(['key' => 'ads-example']) ?>
                     <?= $content ?>
 
                     <!--  Footer Start -->

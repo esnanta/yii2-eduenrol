@@ -2,37 +2,44 @@
 
 namespace frontend\assets;
 
+use yii\bootstrap5\BootstrapAsset;
+use yii\bootstrap5\BootstrapPluginAsset;
 use yii\web\AssetBundle;
+use yii\web\YiiAsset;
 
-/**
- * Main backend application asset bundle.
- */
+/** Frontend Modernize styles and sidebar behavior. */
 class B5AdminModernizeAsset extends AssetBundle
 {
-    public $basePath = '@webroot/themes/modernize';
-    public $baseUrl = '@web/themes/modernize';
+    public const string BASE_PATH = '@frontend/web/themes/modernize';
+    public const string BASE_URL = '@web/themes/modernize';
+
+    public $basePath = self::BASE_PATH;
+    public $baseUrl = self::BASE_URL;
+
     public $css = [
-
         'assets/vendor/fontawesome-free-5.15.4/css/all.css',
-        'assets/vendor/icon-awesome/css/font-awesome.min.css',
-
-        //CSS Global Compulsory
-        'assets/css/styles.min.css',
     ];
 
     public $js = [
-        //Global Compulsory
-        //'assets/libs/jquery/dist/jquery.min.js',
-        'assets/libs/bootstrap/dist/js/bootstrap.bundle.min.js',
+        'assets/libs/simplebar/dist/simplebar.js',
         'assets/js/sidebarmenu.js',
         'assets/js/app.min.js',
-        'assets/libs/apexcharts/dist/apexcharts.min.js',
-        'assets/libs/simplebar/dist/simplebar.js',
-        'assets/js/dashboard.js'
     ];
 
-    public $depends = [
-        'yii\web\YiiAsset',
-        'yii\bootstrap5\BootstrapAsset',
-    ];
+    public $depends = [YiiAsset::class, BootstrapPluginAsset::class];
+
+    public static function bootstrapBundles(): array
+    {
+        $paths = [
+            'sourcePath' => null,
+            'basePath' => self::BASE_PATH,
+            'baseUrl' => self::BASE_URL,
+        ];
+
+        // The supplied Modernize stylesheet already includes Bootstrap.
+        return [
+            BootstrapAsset::class => $paths + ['css' => ['assets/css/styles.min.css']],
+            BootstrapPluginAsset::class => $paths + ['js' => ['assets/libs/bootstrap/dist/js/bootstrap.bundle.min.js']],
+        ];
+    }
 }
