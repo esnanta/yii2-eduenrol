@@ -12,8 +12,8 @@ Prerequisite: [preceding stage](09-applicant-management.md) completed with requi
 
 ## Checklist
 
-- [ ] Confirm authorization, prerequisite evidence, required references, dev branch and preservation of maintainer changes.
-- [ ] Analyze legacy related-data models, forms, controllers, upload handling, validation and parent/period relationships.
+- [x] Confirm authorization, prerequisite evidence, required references, dev branch and preservation of maintainer changes.
+- [x] Analyze legacy related-data models, forms, controllers, upload handling, validation and parent/period relationships.
 - [ ] Determine actual master-detail interaction, cardinality, required fields and edit restrictions; do not infer business rules from table names.
 - [ ] Implement approved related-data models/search/CRUD using the existing generator where applicable, or embedded master-detail forms as justified by main; scope records to the correct applicant and admission period. Integrate contextual navigation within Applicant management; add standalone sidebar entries only if justified by legacy behavior. Prepare any required RBAC permission migration for maintainer review and execution.
 - [ ] Reuse existing file storage/upload behavior for documents, with access control, safe validation and cleanup; preserve transactions and rollback when related writes are coupled.
