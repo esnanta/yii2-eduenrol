@@ -79,6 +79,15 @@ final class ApplicantManagementCest
         ]);
         $I->seeResponseCodeIs(409);
         $I->seeRecord(Applicant::class, ['id' => $applicant->id, 'title' => 'Synthetic Applicant']);
+        $I->sendAjaxPostRequest(Url::toRoute(['/applicant/update', 'id' => $applicant->id]), [
+            'verlock' => $applicant->verlock,
+            'Applicant' => ['title' => 'Edited Applicant', 'record_number' => 'FORGED'],
+        ]);
+        $I->seeRecord(Applicant::class, [
+            'id' => $applicant->id,
+            'title' => 'Edited Applicant',
+            'record_number' => $applicant->record_number,
+        ]);
     }
 
     public function administratorCannotClearOfficeOrPeriodWithRelatedRecords(FunctionalTester $I): void
@@ -340,6 +349,8 @@ final class ApplicantManagementCest
         $I->amOnRoute('/admission-period/index');
         $I->seeResponseCodeIs(200);
         $I->seeElement('.main-sidebar a[href*="/admission-period/index"]');
+        $I->see('Transactions', '.main-sidebar');
+        $I->seeElement('.main-sidebar a[href*="/applicant/index"]');
         DisposableDatabase::assertSeparate(Yii::$app->getDb());
 
         $url = Url::toRoute(['/admission-period/create']);
@@ -438,6 +449,14 @@ final class ApplicantManagementCest
         $I->seeResponseCodeIs(409);
         $I->amOnRoute('/applicant-family/create', ['applicantId' => $applicant->id]);
         $I->seeResponseCodeIs(409);
+        $family = $applicant->getApplicantFamilies()->one();
+        Assert::assertInstanceOf(ApplicantFamily::class, $family);
+        $I->sendAjaxPostRequest(Url::toRoute(['/applicant-family/update', 'applicantId' => $applicant->id, 'id' => $family->id]), [
+            'verlock' => $family->verlock,
+            'ApplicantFamily' => ['title' => 'Forged finalized update'],
+        ]);
+        $I->seeResponseCodeIs(409);
+        $I->seeRecord(ApplicantFamily::class, ['id' => $family->id, 'title' => $family->title, 'verlock' => $family->verlock]);
         $post('approve', $version - 1);
         $I->seeResponseCodeIs(409);
         $start = time();
@@ -459,8 +478,14 @@ final class ApplicantManagementCest
             'date_approval' => null,
             'approved_by' => null,
         ]);
+        $rejectionStarted = time();
         $post('reject', $version++);
-        $I->seeRecord(Applicant::class, $id + ['approval_status' => Applicant::APPROVAL_STATUS_REJECTED, 'approved_by' => 1]);
+        $rejected = $I->grabRecord(Applicant::class, $id);
+        Assert::assertInstanceOf(Applicant::class, $rejected);
+        Assert::assertSame(Applicant::APPROVAL_STATUS_REJECTED, (int) $rejected->approval_status);
+        Assert::assertSame(1, (int) $rejected->approved_by);
+        Assert::assertGreaterThanOrEqual($rejectionStarted, (int) $rejected->date_approval);
+        Assert::assertLessThanOrEqual(time(), (int) $rejected->date_approval);
         $post('approve', $version);
         $I->seeResponseCodeIs(409);
         $post('reset-approval', $version++);
@@ -470,5 +495,24 @@ final class ApplicantManagementCest
         $I->amLoggedInAs(2);
         $post('approve', $version);
         $I->seeResponseCodeIs(403);
+    }
+
+    public function allocatorSkipsNumbersAlreadyUsedByHistoricalApplicants(FunctionalTester $I): void
+    {
+        DisposableDatabase::assertSeparate(Yii::$app->getDb());
+        $period = new AdmissionPeriod(['title' => 'Historical number fixture']);
+        Assert::assertTrue($period->save());
+        $historical = new Applicant(['admission_period_id' => $period->id]);
+        Assert::assertTrue($historical->save());
+        $prefix = substr($historical->record_number, 0, 5);
+        $sequence = (int) substr($historical->record_number, 5);
+        $collision = $prefix . str_pad((string) ($sequence + 1), 5, '0', STR_PAD_LEFT);
+        Applicant::updateAll(['record_number' => $collision, 'is_deleted' => 1], ['id' => $historical->id]);
+
+        $next = new Applicant(['admission_period_id' => $period->id]);
+        Assert::assertTrue($next->save());
+        Assert::assertSame($prefix, substr($next->record_number, 0, 5));
+        Assert::assertGreaterThan($sequence + 1, (int) substr($next->record_number, 5));
+        Assert::assertTrue(Applicant::find()->deleted()->andWhere(['id' => $historical->id, 'record_number' => $collision])->exists());
     }
 }
