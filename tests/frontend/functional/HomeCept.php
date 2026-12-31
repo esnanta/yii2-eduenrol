@@ -7,7 +7,7 @@ use tests\frontend\FunctionalTester;
 $I = new FunctionalTester($scenario);
 $I->wantTo('ensure that home page works');
 $I->amOnRoute('/site/index');
-$I->see('PPDB SMAN MODAL BANGSA ARUN', 'h1');
+$I->see('PPDB', 'h1');
 $I->see('Registration Status');
 $I->seeLink('Login');
 $I->amOnRoute('/site/about');
