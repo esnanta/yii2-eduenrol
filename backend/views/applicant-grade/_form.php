@@ -20,9 +20,6 @@ use yii\helpers\Html;
                 <?= Html::hiddenInput('verlock', (string) $model->getAttribute('verlock')) ?>
             <?php endif; ?>
 
-            <?= $form->field($model, 'office_id')->dropDownList($options['office_id'], ['prompt' => '']) ?>
-            <?= $form->field($model, 'applicant_id')->dropDownList($options['applicant_id'], ['prompt' => '']) ?>
-            <?= $form->field($model, 'admission_period_id')->dropDownList($options['admission_period_id'], ['prompt' => '']) ?>
             <?= $form->field($model, 'course_id')->dropDownList($options['course_id'], ['prompt' => '']) ?>
             <?= $form->field($model, 'title')->textInput(['maxlength' => true]) ?>
             <?= $form->field($model, 'semester_id')->dropDownList($options['semester_id'], ['prompt' => '']) ?>
@@ -35,7 +32,7 @@ use yii\helpers\Html;
                 ['class' => [$model->isNewRecord ? 'btn btn-success' : 'btn btn-primary', 'mr-2', 'my-1', 'text-wrap']]
             ) ?>
             <?php if (Yii::$app->user->can('applicantGrade.index')): ?>
-                <?= Html::a(Yii::t('yii', 'Cancel'), ['index'], ['class' => 'btn btn-secondary my-1 text-wrap']) ?>
+                <?= Html::a(Yii::t('yii', 'Cancel'), ['index', 'applicantId' => $this->context->parentApplicant->id], ['class' => 'btn btn-secondary my-1 text-wrap']) ?>
             <?php endif; ?>
         </div>
     </div>

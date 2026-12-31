@@ -2,12 +2,16 @@
 
 namespace backend\controllers;
 
+use common\models\project\AdmissionPeriod;
+use common\models\project\Office;
+use common\models\project\Religion;
 use Yii;
 use common\models\project\Applicant;
 use backend\models\search\ApplicantSearch;
 use common\base\BaseController;
 use yii\db\Exception;
 use yii\db\StaleObjectException;
+use yii\web\BadRequestHttpException;
 use yii\web\ConflictHttpException;
 use yii\web\ForbiddenHttpException;
 use yii\web\NotFoundHttpException;
@@ -103,6 +107,7 @@ class ApplicantController extends BaseController
      * @throws ForbiddenHttpException
      * @throws NotFoundHttpException
      * @throws Exception
+     * @throws ConflictHttpException|BadRequestHttpException
      */
     public function actionUpdate(int $id): Response|string
     {
@@ -148,7 +153,9 @@ class ApplicantController extends BaseController
      * @param int $id ID
      * @return Response
      * @throws ForbiddenHttpException
-     * @throws NotFoundHttpException
+     * @throws BadRequestHttpException
+     * @throws ConflictHttpException
+     * @throws NotFoundHttpException|Exception
      */
     public function actionDelete(int $id): Response
     {
@@ -194,9 +201,9 @@ class ApplicantController extends BaseController
     private function referenceOptions(): array
     {
         return [
-            'admission_period_id' => \common\models\project\AdmissionPeriod::find()->select(['title', 'id'])->orderBy(['title' => SORT_ASC, 'id' => SORT_ASC])->indexBy('id')->column(),
-            'office_id' => \common\models\project\Office::find()->select(['title', 'id'])->orderBy(['title' => SORT_ASC, 'id' => SORT_ASC])->indexBy('id')->column(),
-            'religion_id' => \common\models\project\Religion::find()->select(['title', 'id'])->orderBy(['title' => SORT_ASC, 'id' => SORT_ASC])->indexBy('id')->column(),
+            'admission_period_id' => AdmissionPeriod::find()->select(['title', 'id'])->orderBy(['title' => SORT_ASC, 'id' => SORT_ASC])->indexBy('id')->column(),
+            'office_id' => Office::find()->select(['title', 'id'])->orderBy(['title' => SORT_ASC, 'id' => SORT_ASC])->indexBy('id')->column(),
+            'religion_id' => Religion::find()->select(['title', 'id'])->orderBy(['title' => SORT_ASC, 'id' => SORT_ASC])->indexBy('id')->column(),
         ];
     }
 }

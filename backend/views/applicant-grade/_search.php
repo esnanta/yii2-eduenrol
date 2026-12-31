@@ -16,8 +16,8 @@ $open = array_filter($advancedValues, static fn ($value): bool => $value !== nul
 <details class="p-3" <?= $open ? 'open' : '' ?>>
     <summary><?= Html::encode(Yii::t('backend', 'Advanced search')) ?></summary>
 
-    <?php $form = ActiveForm::begin(['action' => ['index'], 'method' => 'get', 'options' => ['class' => 'mt-3']]); ?>
-    <?php foreach (['office_id', 'applicant_id', 'admission_period_id', 'course_id', 'title'] as $attribute): ?>
+    <?php $form = ActiveForm::begin(['action' => ['index', 'applicantId' => $this->context->parentApplicant->id], 'method' => 'get', 'options' => ['class' => 'mt-3']]); ?>
+    <?php foreach (['course_id', 'title'] as $attribute): ?>
         <?php if (is_scalar($model->$attribute) && $model->$attribute !== ''): ?>
             <?= Html::activeHiddenInput($model, $attribute, ['id' => null]) ?>
         <?php endif; ?>

@@ -7,7 +7,7 @@
  */
 
 $this->title = Yii::t('backend', 'Create {modelClass}', ['modelClass' => Yii::t('backend', 'Applicant Almamater')]);
-$this->params['breadcrumbs'][] = ['label' => Yii::t('backend', 'Applicant Almamaters'), 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => Yii::t('backend', 'Applicant Almamaters'), 'url' => ['index', 'applicantId' => $this->context->parentApplicant->id]];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="applicant-almamater-create">

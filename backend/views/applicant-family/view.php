@@ -9,7 +9,7 @@ use yii\widgets\DetailView;
  */
 
 $this->title = $model->title ?? implode(', ', $model->getPrimaryKey(true));
-$this->params['breadcrumbs'][] = ['label' => Yii::t('backend', 'Applicant Families'), 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => Yii::t('backend', 'Applicant Families'), 'url' => ['index', 'applicantId' => $this->context->parentApplicant->id]];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 
@@ -17,15 +17,15 @@ $this->params['breadcrumbs'][] = $this->title;
     <div class="card">
         <div class="card-header d-flex flex-wrap align-items-center">
             <?php if (Yii::$app->user->can('applicantFamily.index')): ?>
-                <?= Html::a(Yii::t('yii', 'Back'), ['index'], ['class' => 'btn btn-secondary mr-2 my-1']) ?>
+                <?= Html::a(Yii::t('yii', 'Back'), ['index', 'applicantId' => $this->context->parentApplicant->id], ['class' => 'btn btn-secondary mr-2 my-1']) ?>
             <?php endif; ?>
             <?php if (Yii::$app->user->can('applicantFamily.update', ['model' => $model])): ?>
-                <?= Html::a(Yii::t('backend', 'Update'), ['update', 'id' => $model->id], [
+                <?= Html::a(Yii::t('backend', 'Update'), ['update', 'applicantId' => $this->context->parentApplicant->id, 'id' => $model->id], [
                     'class' => 'btn btn-primary mr-2 my-1 text-wrap',
                 ]) ?>
             <?php endif; ?>
             <?php if (Yii::$app->user->can('applicantFamily.delete', ['model' => $model])): ?>
-                <?= Html::beginForm(['delete', 'id' => $model->id], 'post', ['class' => 'd-inline-flex my-1']) ?>
+                <?= Html::beginForm(['delete', 'applicantId' => $this->context->parentApplicant->id, 'id' => $model->id], 'post', ['class' => 'd-inline-flex my-1']) ?>
                 <?= Html::hiddenInput('verlock', (string) $model->getAttribute('verlock')) ?>
                 <?= Html::submitButton(Yii::t('backend', 'Delete'), [
                     'class' => 'btn btn-danger text-wrap',
@@ -42,19 +42,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     'style' => 'width: 100%; table-layout: fixed; white-space: normal; overflow-wrap: anywhere;',
                 ],
                 'attributes' => [
-                    [
-                        'attribute' => 'office_id',
-                        'value' => $model->office?->title,
-                    ],
-                    [
-                        'attribute' => 'applicant_id',
-                        'value' => $model->applicant?->title,
-                    ],
-                    [
-                        'attribute' => 'admission_period_id',
-                        'value' => $model->admissionPeriod?->title,
-                    ],
-                    'family_type:integer',
+                    ['attribute' => 'family_type', 'value' => $model->enumLabel('family_type')],
                     'title',
                     'identity_number',
                     'birth_place',
@@ -76,7 +64,7 @@ $this->params['breadcrumbs'][] = $this->title;
                         'value' => $model->income?->title,
                     ],
                     'phone_number',
-                    'citizenship_status:integer',
+                    ['attribute' => 'citizenship_status', 'value' => $model->enumLabel('citizenship_status')],
                     'address_street',
                     'address_village',
                     'address_sub_district',

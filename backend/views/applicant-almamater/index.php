@@ -33,14 +33,15 @@ CSS);
 ?>
 
 <div class="applicant-almamater-index">
+    <?= Html::a(Yii::t('backend', 'Back to applicant'), ['/applicant/view', 'id' => $this->context->parentApplicant->id]) ?>
     <div class="card">
         <div class="card-header d-flex flex-wrap align-items-center">
             <?php if (Yii::$app->user->can('applicantAlmamater.create')): ?>
-                <?= Html::a(FAS::icon('plus') . ' ' . Yii::t('backend', 'Add New {modelClass}', ['modelClass' => Yii::t('backend', 'Applicant Almamater')]), ['create'], [
+                <?= Html::a(FAS::icon('plus') . ' ' . Yii::t('backend', 'Add New {modelClass}', ['modelClass' => Yii::t('backend', 'Applicant Almamater')]), ['create', 'applicantId' => $this->context->parentApplicant->id], [
                     'class' => 'btn btn-success mr-2 my-1 text-wrap',
                 ]) ?>
             <?php endif; ?>
-            <?= Html::a(Yii::t('backend', 'Reset'), ['index'], ['class' => 'btn btn-secondary my-1 text-wrap']) ?>
+            <?= Html::a(Yii::t('backend', 'Reset'), ['index', 'applicantId' => $this->context->parentApplicant->id], ['class' => 'btn btn-secondary my-1 text-wrap']) ?>
         </div>
 
         <div class="card-body p-0">
@@ -57,25 +58,13 @@ CSS);
                 ],
                 'columns' => [
                     ['class' => SerialColumn::class, 'options' => ['style' => 'width: 6%;']],
-                    [
-                        'attribute' => 'office_id',
-                        'value' => static fn (\common\models\project\ApplicantAlmamater $model) => $model->office?->title,
-                        'filter' => $options['office_id'],
-                    ],
-                    [
-                        'attribute' => 'applicant_id',
-                        'value' => static fn (\common\models\project\ApplicantAlmamater $model) => $model->applicant?->title,
-                        'filter' => $options['applicant_id'],
-                    ],
-                    [
-                        'attribute' => 'admission_period_id',
-                        'value' => static fn (\common\models\project\ApplicantAlmamater $model) => $model->admissionPeriod?->title,
-                        'filter' => $options['admission_period_id'],
-                    ],
                     'title',
                     'national_school_principal_number',
                     [
                         'class' => ActionColumn::class,
+                        'urlCreator' => fn ($action, $model) => \yii\helpers\Url::to([
+                            $action, 'id' => $model->id, 'applicantId' => $this->context->parentApplicant->id,
+                        ]),
                         'template' => '{view} {update} {delete}',
                         'contentOptions' => ['class' => ['text-wrap', 'text-break']],
                         'buttons' => [

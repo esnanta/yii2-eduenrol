@@ -1,5 +1,7 @@
 <?php
 
+use common\models\project\ApplicantDocument;
+
 use yii\bootstrap4\ActiveForm;
 use yii\helpers\Html;
 
@@ -15,8 +17,8 @@ $open = array_filter($advancedValues, static fn ($value): bool => $value !== nul
 <details class="p-3" <?= $open ? 'open' : '' ?>>
     <summary><?= Html::encode(Yii::t('backend', 'Advanced search')) ?></summary>
 
-    <?php $form = ActiveForm::begin(['action' => ['index'], 'method' => 'get', 'options' => ['class' => 'mt-3']]); ?>
-    <?php foreach (['office_id', 'applicant_id', 'admission_period_id', 'document_id', 'title'] as $attribute): ?>
+    <?php $form = ActiveForm::begin(['action' => ['index', 'applicantId' => $this->context->parentApplicant->id], 'method' => 'get', 'options' => ['class' => 'mt-3']]); ?>
+    <?php foreach (['document_id', 'title'] as $attribute): ?>
         <?php if (is_scalar($model->$attribute) && $model->$attribute !== ''): ?>
             <?= Html::activeHiddenInput($model, $attribute, ['id' => null]) ?>
         <?php endif; ?>
@@ -29,7 +31,7 @@ $open = array_filter($advancedValues, static fn ($value): bool => $value !== nul
             <?= $form->field($model, 'file_name') ?>
         </div>
         <div class="col-12 col-md-6 col-xl-4">
-            <?= $form->field($model, 'document_status')->input('number', ['step' => '1']) ?>
+            <?= $form->field($model, 'document_status')->dropDownList(ApplicantDocument::options('document_status'), ['prompt' => '']) ?>
         </div>
         <div class="col-12 col-md-6 col-xl-4">
             <?= $form->field($model, 'description') ?>

@@ -2,10 +2,12 @@
 
 namespace backend\controllers;
 
+use common\components\filesystem\LocalFlysystemBuilder;
+use League\Flysystem\FilesystemOperator;
 use Yii;
+use yii\web\UploadedFile;
 use common\models\project\ApplicantDocument;
 use backend\models\search\ApplicantDocumentSearch;
-use common\base\BaseController;
 use yii\db\Exception;
 use yii\db\StaleObjectException;
 use yii\web\ConflictHttpException;
@@ -17,8 +19,13 @@ use yii\web\Response;
 /**
  * ApplicantDocumentController implements the CRUD actions for the ApplicantDocument model.
  */
-class ApplicantDocumentController extends BaseController
+class ApplicantDocumentController extends ApplicantRelatedController
 {
+    protected function permissionPrefix(): string
+    {
+        return 'applicantDocument';
+    }
+
     public function behaviors(): array
     {
         return [
@@ -38,17 +45,15 @@ class ApplicantDocumentController extends BaseController
      */
     public function actionIndex(): string
     {
-        $this->checkAccess('applicantDocument.index');
 
         $searchModel = new ApplicantDocumentSearch();
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
-        // Existing application-owned search models may predate the relation columns.
-        $dataProvider->query->with(['office', 'applicant', 'document', 'admissionPeriod']);
+        $dataProvider->query->andWhere(['applicant_id' => $this->parentApplicant->id]);
 
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
-            'options' => $this->referenceOptions($searchModel, ['office_id', 'applicant_id', 'admission_period_id', 'document_id']),
+            'options' => $this->referenceOptions(['document_id']),
         ]);
     }
 
@@ -61,7 +66,6 @@ class ApplicantDocumentController extends BaseController
      */
     public function actionView(int $id): string
     {
-        $this->checkAccess('applicantDocument.view');
         $model = $this->findModel($id, ['office', 'applicant', 'document', 'admissionPeriod']);
         $this->checkAccess('applicantDocument.view', $model);
 
@@ -79,21 +83,20 @@ class ApplicantDocumentController extends BaseController
      */
     public function actionCreate(): Response|string
     {
-        $this->checkAccess('applicantDocument.create');
 
         $model = new ApplicantDocument();
 
-        if (Yii::$app->request->isPost && $model->load(Yii::$app->request->post())) {
-            $saved = $model->save();
+        if (Yii::$app->request->isPost && $this->loadChild($model)) {
+            $saved = $this->saveDocument($model);
             if ($saved) {
                 $this->flashSuccess(Yii::t('backend', 'Data saved successfully.'));
-                return $this->redirect(['view', 'id' => $model->id]);
+                return $this->redirect(['view', 'id' => $model->id, 'applicantId' => $this->parentApplicant->id]);
             }
         }
 
         return $this->render('create', [
             'model' => $model,
-            'options' => $this->referenceOptions($model, ['office_id', 'applicant_id', 'admission_period_id', 'document_id']),
+            'options' => $this->referenceOptions(['document_id']),
         ]);
     }
 
@@ -108,7 +111,6 @@ class ApplicantDocumentController extends BaseController
      */
     public function actionUpdate(int $id): Response|string
     {
-        $this->checkAccess('applicantDocument.update');
         $model = $this->findModel($id);
         $this->checkAccess('applicantDocument.update', $model);
 
@@ -116,8 +118,8 @@ class ApplicantDocumentController extends BaseController
             $version = $this->requireExpectedVersion($model, Yii::$app->request->post('verlock'));
             try {
                 if (
-                    $model->load(Yii::$app->request->post())
-                    && $model->save()
+                    $this->loadChild($model)
+                    && $this->saveDocument($model)
                 ) {
                     // Native Yii may skip SQL for clean instances. Check the persisted version in that case.
                     if ((int) $model->getAttribute('verlock') === $version &&
@@ -127,7 +129,7 @@ class ApplicantDocumentController extends BaseController
                     if ((int) $model->getAttribute('verlock') !== $version) {
                         $this->flashSuccess(Yii::t('backend', 'Data updated successfully.'));
                     }
-                    return $this->redirect(['view', 'id' => $model->id]);
+                    return $this->redirect(['view', 'id' => $model->id, 'applicantId' => $this->parentApplicant->id]);
                 }
                 // A domain save may report a stale locked source by returning false.
                 if ((string) $model::find()->andWhere($model->getPrimaryKey(true))->select('verlock')->scalar() !== (string) $version) {
@@ -140,7 +142,7 @@ class ApplicantDocumentController extends BaseController
 
         return $this->render('update', [
             'model' => $model,
-            'options' => $this->referenceOptions($model, ['office_id', 'applicant_id', 'admission_period_id', 'document_id']),
+            'options' => $this->referenceOptions(['document_id']),
         ]);
     }
 
@@ -154,7 +156,6 @@ class ApplicantDocumentController extends BaseController
      */
     public function actionDelete(int $id): Response
     {
-        $this->checkAccess('applicantDocument.delete');
         $model = $this->findModel($id);
         $this->checkAccess('applicantDocument.delete', $model);
         $this->requireExpectedVersion($model, Yii::$app->request->post('verlock'));
@@ -173,7 +174,7 @@ class ApplicantDocumentController extends BaseController
         }
 
         $this->flashSuccess(Yii::t('backend', 'Data deleted successfully.'));
-        return $this->redirect(['index']);
+        return $this->redirect(['index', 'applicantId' => $this->parentApplicant->id]);
     }
 
     /**
@@ -185,7 +186,7 @@ class ApplicantDocumentController extends BaseController
      */
     protected function findModel(int $id, array $relations = []): ApplicantDocument
     {
-        $model = ApplicantDocument::find()->andWhere(['id' => $id])->with($relations)->one();
+        $model = ApplicantDocument::find()->andWhere(['id' => $id, 'applicant_id' => $this->parentApplicant->id])->with($relations)->one();
         if ($model instanceof ApplicantDocument) {
             return $model;
         }
@@ -193,15 +194,75 @@ class ApplicantDocumentController extends BaseController
         throw new NotFoundHttpException(Yii::t('app', 'The requested page does not exist.'));
     }
 
-    private function referenceOptions(ApplicantDocument $model, array $attributes): array
+    public function actionFile(int $id): Response
+    {
+        $model = $this->findModel($id);
+        $this->checkAccess('applicantDocument.view', $model);
+        $name = $model->file_name;
+        if ($name === null || !preg_match('/\A[a-f0-9]{32}\.pdf\z/', $name)
+            || !$this->documentStorage()->fileExists($name)) {
+            throw new NotFoundHttpException();
+        }
+
+        $response = Yii::$app->getResponse();
+        $response->headers->set('Cache-Control', 'private, no-store');
+        $response->headers->set('X-Content-Type-Options', 'nosniff');
+        return $response->sendStreamAsFile($this->documentStorage()->readStream($name), 'applicant-document.pdf', [
+            'mimeType' => 'application/pdf',
+        ]);
+    }
+
+    private function saveDocument(ApplicantDocument $model): bool
+    {
+        $model->file = UploadedFile::getInstance($model, 'file');
+        if (!$model->validate()) {
+            return false;
+        }
+        if ($model->file === null) {
+            return $model->save(false);
+        }
+
+        $stream = fopen($model->file->tempName, 'rb');
+        if ($stream === false) {
+            $model->addError('file', Yii::t('backend', 'Could not read the uploaded PDF.'));
+            return false;
+        }
+
+        $storage = $this->documentStorage();
+        $oldName = $model->file_name;
+        $name = bin2hex(random_bytes(16)) . '.pdf';
+        $saved = false;
+        try {
+            $storage->writeStream($name, $stream);
+            $model->file_name = $name;
+            $saved = $model->save(false);
+            return $saved;
+        } finally {
+            if (is_resource($stream)) {
+                fclose($stream);
+            }
+            if (!$saved) {
+                $model->file_name = $oldName;
+                try {
+                    $storage->delete($name);
+                } catch (\Throwable $exception) {
+                    Yii::error($exception, __METHOD__);
+                }
+            }
+        }
+    }
+
+    private function documentStorage(): FilesystemOperator
+    {
+        return (new LocalFlysystemBuilder(['path' => '@storage/runtime/applicant-documents']))->build();
+    }
+
+    private function referenceOptions(array $attributes): array
     {
         $options = [];
         foreach ($attributes as $attribute) {
             $options[$attribute] = match ($attribute) {
-                'office_id' => \common\models\project\Office::find()->select(['title', 'id'])->orderBy(['title' => SORT_ASC, 'id' => SORT_ASC])->indexBy('id')->column(),
-                'applicant_id' => \common\models\project\Applicant::find()->select(['title', 'id'])->orderBy(['title' => SORT_ASC, 'id' => SORT_ASC])->indexBy('id')->column(),
                 'document_id' => \common\models\project\Document::find()->select(['title', 'id'])->orderBy(['title' => SORT_ASC, 'id' => SORT_ASC])->indexBy('id')->column(),
-                'admission_period_id' => \common\models\project\AdmissionPeriod::find()->select(['title', 'id'])->orderBy(['title' => SORT_ASC, 'id' => SORT_ASC])->indexBy('id')->column(),
             };
         }
 

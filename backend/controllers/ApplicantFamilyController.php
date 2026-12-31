@@ -5,7 +5,6 @@ namespace backend\controllers;
 use Yii;
 use common\models\project\ApplicantFamily;
 use backend\models\search\ApplicantFamilySearch;
-use common\base\BaseController;
 use yii\db\Exception;
 use yii\db\StaleObjectException;
 use yii\web\ConflictHttpException;
@@ -17,8 +16,13 @@ use yii\web\Response;
 /**
  * ApplicantFamilyController implements the CRUD actions for the ApplicantFamily model.
  */
-class ApplicantFamilyController extends BaseController
+class ApplicantFamilyController extends ApplicantRelatedController
 {
+    protected function permissionPrefix(): string
+    {
+        return 'applicantFamily';
+    }
+
     public function behaviors(): array
     {
         return [
@@ -38,17 +42,15 @@ class ApplicantFamilyController extends BaseController
      */
     public function actionIndex(): string
     {
-        $this->checkAccess('applicantFamily.index');
 
         $searchModel = new ApplicantFamilySearch();
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
-        // Existing application-owned search models may predate the relation columns.
-        $dataProvider->query->with(['office', 'applicant', 'admissionPeriod']);
+        $dataProvider->query->andWhere(['applicant_id' => $this->parentApplicant->id]);
 
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
-            'options' => $this->referenceOptions($searchModel, ['office_id', 'applicant_id', 'admission_period_id', 'religion_id', 'educational_stage_id', 'occupation_id', 'income_id']),
+            'options' => $this->referenceOptions(['religion_id', 'educational_stage_id', 'occupation_id', 'income_id']),
         ]);
     }
 
@@ -61,7 +63,6 @@ class ApplicantFamilyController extends BaseController
      */
     public function actionView(int $id): string
     {
-        $this->checkAccess('applicantFamily.view');
         $model = $this->findModel($id, ['office', 'applicant', 'educationalStage', 'admissionPeriod', 'income', 'occupation', 'religion']);
         $this->checkAccess('applicantFamily.view', $model);
 
@@ -79,21 +80,20 @@ class ApplicantFamilyController extends BaseController
      */
     public function actionCreate(): Response|string
     {
-        $this->checkAccess('applicantFamily.create');
 
         $model = new ApplicantFamily();
 
-        if (Yii::$app->request->isPost && $model->load(Yii::$app->request->post())) {
+        if (Yii::$app->request->isPost && $this->loadChild($model)) {
             $saved = $model->save();
             if ($saved) {
                 $this->flashSuccess(Yii::t('backend', 'Data saved successfully.'));
-                return $this->redirect(['view', 'id' => $model->id]);
+                return $this->redirect(['view', 'id' => $model->id, 'applicantId' => $this->parentApplicant->id]);
             }
         }
 
         return $this->render('create', [
             'model' => $model,
-            'options' => $this->referenceOptions($model, ['office_id', 'applicant_id', 'admission_period_id', 'religion_id', 'educational_stage_id', 'occupation_id', 'income_id']),
+            'options' => $this->referenceOptions(['religion_id', 'educational_stage_id', 'occupation_id', 'income_id']),
         ]);
     }
 
@@ -108,7 +108,6 @@ class ApplicantFamilyController extends BaseController
      */
     public function actionUpdate(int $id): Response|string
     {
-        $this->checkAccess('applicantFamily.update');
         $model = $this->findModel($id);
         $this->checkAccess('applicantFamily.update', $model);
 
@@ -116,7 +115,7 @@ class ApplicantFamilyController extends BaseController
             $version = $this->requireExpectedVersion($model, Yii::$app->request->post('verlock'));
             try {
                 if (
-                    $model->load(Yii::$app->request->post())
+                    $this->loadChild($model)
                     && $model->save()
                 ) {
                     // Native Yii may skip SQL for clean instances. Check the persisted version in that case.
@@ -127,7 +126,7 @@ class ApplicantFamilyController extends BaseController
                     if ((int) $model->getAttribute('verlock') !== $version) {
                         $this->flashSuccess(Yii::t('backend', 'Data updated successfully.'));
                     }
-                    return $this->redirect(['view', 'id' => $model->id]);
+                    return $this->redirect(['view', 'id' => $model->id, 'applicantId' => $this->parentApplicant->id]);
                 }
                 // A domain save may report a stale locked source by returning false.
                 if ((string) $model::find()->andWhere($model->getPrimaryKey(true))->select('verlock')->scalar() !== (string) $version) {
@@ -140,7 +139,7 @@ class ApplicantFamilyController extends BaseController
 
         return $this->render('update', [
             'model' => $model,
-            'options' => $this->referenceOptions($model, ['office_id', 'applicant_id', 'admission_period_id', 'religion_id', 'educational_stage_id', 'occupation_id', 'income_id']),
+            'options' => $this->referenceOptions(['religion_id', 'educational_stage_id', 'occupation_id', 'income_id']),
         ]);
     }
 
@@ -154,7 +153,6 @@ class ApplicantFamilyController extends BaseController
      */
     public function actionDelete(int $id): Response
     {
-        $this->checkAccess('applicantFamily.delete');
         $model = $this->findModel($id);
         $this->checkAccess('applicantFamily.delete', $model);
         $this->requireExpectedVersion($model, Yii::$app->request->post('verlock'));
@@ -173,7 +171,7 @@ class ApplicantFamilyController extends BaseController
         }
 
         $this->flashSuccess(Yii::t('backend', 'Data deleted successfully.'));
-        return $this->redirect(['index']);
+        return $this->redirect(['index', 'applicantId' => $this->parentApplicant->id]);
     }
 
     /**
@@ -185,7 +183,7 @@ class ApplicantFamilyController extends BaseController
      */
     protected function findModel(int $id, array $relations = []): ApplicantFamily
     {
-        $model = ApplicantFamily::find()->andWhere(['id' => $id])->with($relations)->one();
+        $model = ApplicantFamily::find()->andWhere(['id' => $id, 'applicant_id' => $this->parentApplicant->id])->with($relations)->one();
         if ($model instanceof ApplicantFamily) {
             return $model;
         }
@@ -193,15 +191,12 @@ class ApplicantFamilyController extends BaseController
         throw new NotFoundHttpException(Yii::t('app', 'The requested page does not exist.'));
     }
 
-    private function referenceOptions(ApplicantFamily $model, array $attributes): array
+    private function referenceOptions(array $attributes): array
     {
         $options = [];
         foreach ($attributes as $attribute) {
             $options[$attribute] = match ($attribute) {
-                'office_id' => \common\models\project\Office::find()->select(['title', 'id'])->orderBy(['title' => SORT_ASC, 'id' => SORT_ASC])->indexBy('id')->column(),
-                'applicant_id' => \common\models\project\Applicant::find()->select(['title', 'id'])->orderBy(['title' => SORT_ASC, 'id' => SORT_ASC])->indexBy('id')->column(),
                 'educational_stage_id' => \common\models\project\EducationalStage::find()->select(['title', 'id'])->orderBy(['title' => SORT_ASC, 'id' => SORT_ASC])->indexBy('id')->column(),
-                'admission_period_id' => \common\models\project\AdmissionPeriod::find()->select(['title', 'id'])->orderBy(['title' => SORT_ASC, 'id' => SORT_ASC])->indexBy('id')->column(),
                 'income_id' => \common\models\project\Income::find()->select(['title', 'id'])->orderBy(['title' => SORT_ASC, 'id' => SORT_ASC])->indexBy('id')->column(),
                 'occupation_id' => \common\models\project\Occupation::find()->select(['title', 'id'])->orderBy(['title' => SORT_ASC, 'id' => SORT_ASC])->indexBy('id')->column(),
                 'religion_id' => \common\models\project\Religion::find()->select(['title', 'id'])->orderBy(['title' => SORT_ASC, 'id' => SORT_ASC])->indexBy('id')->column(),

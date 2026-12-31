@@ -141,6 +141,15 @@ class Applicant extends BaseApplicant
         return parent::softDelete();
     }
 
+    public function sumAverage(): string
+    {
+        $grades = $this->getApplicantGrades();
+        $count = (int) $grades->count();
+        $average = $count === 0 ? 0.0 : (float) $grades->sum('grade') / $count;
+
+        return Yii::$app->formatter->asDecimal(round($average, 2, PHP_ROUND_HALF_UP));
+    }
+
     private function hasRelatedRecords(): bool
     {
         return $this->getApplicantAlmamaters()->withDeleted()->exists()
