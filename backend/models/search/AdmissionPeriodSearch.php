@@ -74,8 +74,8 @@ class AdmissionPeriodSearch extends AdmissionPeriod
         }
 
         $query->andFilterWhere(['like', 'title', $this->title]);
-        DateRange::apply($query, 'date_start', $this->date_start_from, $this->date_start_to, true, 'Asia/Jakarta');
-        DateRange::apply($query, 'date_end', $this->date_end_from, $this->date_end_to, true, 'Asia/Jakarta');
+        DateRange::apply($query, 'date_start', $this->date_start_from, $this->date_start_to, true);
+        DateRange::apply($query, 'date_end', $this->date_end_from, $this->date_end_to, true);
         $query->andFilterWhere(['like', 'location', $this->location]);
         $query->andFilterWhere(['like', 'content', $this->content]);
         $query->andFilterWhere(['view_counter' => $this->view_counter]);

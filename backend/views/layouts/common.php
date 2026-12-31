@@ -282,6 +282,7 @@ $logEntries[] = [
                                     'url' => ['/applicant/index'],
                                     'icon' => FAR::icon('circle', ['class' => ['nav-icon']]),
                                     'active' => Yii::$app->controller->id === 'applicant',
+                                    'visible' => Yii::$app->user->can('applicant.index'),
                                 ],
                                 [
                                     'label' => Yii::t('backend', 'Admission Periods'),

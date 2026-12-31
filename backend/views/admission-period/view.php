@@ -45,8 +45,8 @@ $this->params['breadcrumbs'][] = $this->title;
                 ],
                 'attributes' => [
                     'title',
-                    'date_start:datetime',
-                    'date_end:datetime',
+                    'date_start',
+                    'date_end',
                     'location:ntext',
                     'content:ntext',
                     'view_counter:integer',

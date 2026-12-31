@@ -59,12 +59,10 @@ CSS);
                     'title',
                     [
                         'attribute' => 'date_start',
-                        'format' => 'datetime',
                         'filter' => false,
                     ],
                     [
                         'attribute' => 'date_end',
-                        'format' => 'datetime',
                         'filter' => false,
                     ],
                     'location:ntext',

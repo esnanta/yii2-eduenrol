@@ -4,6 +4,7 @@ namespace common\models\project;
 
 use common\models\project\base\Applicant as BaseApplicant;
 use common\models\User;
+use common\behaviors\AuditBehavior;
 use Yii;
 
 /**
@@ -137,14 +138,20 @@ class Applicant extends BaseApplicant
         $db = self::getDb();
         $now = new \DateTimeImmutable('now', new \DateTimeZone('Asia/Jakarta'));
         $key = 'MBA' . $now->format('y');
-        $db->createCommand()->upsert('{{%counter}}', ['id' => $key, 'counter' => 0], false)->execute();
+        $actor = AuditBehavior::currentActorId();
+        $db->createCommand()->upsert('{{%counter}}', [
+            'id' => $key,
+            'counter' => 0,
+            'created_at' => $now->getTimestamp(),
+            'created_by' => $actor,
+        ], false)->execute();
 
         // The yearly counter row stays locked until the Applicant insert transaction ends.
         do {
             $updated = $db->createCommand(
-                'UPDATE {{%counter}} SET [[counter]] = COALESCE([[counter]], 0) + 1, [[updated_at]] = :time'
+                'UPDATE {{%counter}} SET [[counter]] = COALESCE([[counter]], 0) + 1, [[updated_at]] = :time, [[updated_by]] = :actor'
                 . ' WHERE [[id]] = :id AND COALESCE([[counter]], 0) BETWEEN 0 AND 2147483646',
-                [':id' => $key, ':time' => $now->getTimestamp()],
+                [':id' => $key, ':time' => $now->getTimestamp(), ':actor' => $actor],
             )->execute();
             if ($updated !== 1) {
                 throw new \RuntimeException('The yearly applicant counter could not be incremented.');
@@ -152,7 +159,10 @@ class Applicant extends BaseApplicant
 
             $sequence = (new \yii\db\Query())->select('counter')->from('{{%counter}}')->where(['id' => $key])->scalar($db);
             $number = $key . str_pad((string) $sequence, 5, '0', STR_PAD_LEFT);
-        } while (self::find()->withDeleted()->andWhere(['record_number' => $number])->exists($db));
+        } while ($db->createCommand(
+            'SELECT [[id]] FROM {{%applicant}} WHERE [[record_number]] = :number LIMIT 1 FOR UPDATE',
+            [':number' => $number],
+        )->queryScalar() !== false);
 
         return $number;
     }

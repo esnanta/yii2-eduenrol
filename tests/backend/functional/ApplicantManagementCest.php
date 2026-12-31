@@ -336,7 +336,7 @@ final class ApplicantManagementCest
         foreach (['Previously active period', 'Currently active period'] as $title) {
             $I->sendAjaxPostRequest($url, ['AdmissionPeriod' => [
                 'title' => $title,
-                'date_start' => '2027-01-01 08:00:00',
+                'date_start' => '2027-01-01 01:00:00',
                 'date_end' => '2027-01-01 09:00:00',
                 'is_active' => AdmissionPeriod::ENABLED,
                 'view_counter' => 99,
@@ -346,13 +346,30 @@ final class ApplicantManagementCest
         $active = $I->grabRecord(AdmissionPeriod::class, ['title' => 'Currently active period']);
         Assert::assertInstanceOf(AdmissionPeriod::class, $active);
         Assert::assertSame(0, (int) $active->view_counter);
-        Assert::assertTrue($active->isWithinRegistrationWindow(new \DateTimeImmutable('2027-01-01T08:00:00+07:00')));
+        Assert::assertTrue($active->isWithinRegistrationWindow(new \DateTimeImmutable('2027-01-01T01:00:00+07:00')));
         Assert::assertTrue($active->isWithinRegistrationWindow(new \DateTimeImmutable('2027-01-01T09:00:00+07:00')));
         Assert::assertFalse($active->isWithinRegistrationWindow(new \DateTimeImmutable('2027-01-01T09:00:01+07:00')));
+        $start = new \DateTimeImmutable('2027-01-01T01:00:00+07:00');
+        $active->is_open_registration = AdmissionPeriod::DISABLED;
+        $active->is_using_comingsoon = AdmissionPeriod::ENABLED;
+        $active->days_for_comingsoon = 10;
+        Assert::assertTrue($active->isPublicRegistrationAvailable($start, true));
+        Assert::assertFalse($active->isPublicRegistrationAvailable($start, false));
+        $I->amOnRoute('/admission-period/index', ['AdmissionPeriodSearch' => ['date_start_to' => '2026-12-31']]);
+        $I->dontSee('Currently active period', '.grid-view');
+
 
         $I->amLoggedInAs(2);
         $I->amOnRoute('/admission-period/index');
         $I->seeResponseCodeIs(403);
+
+        $auth = Yii::$app->getAuthManager();
+        $auth->assign($auth->getPermission('admissionPeriod.index'), 2);
+        $I->amLoggedInAs(2);
+        $I->amOnRoute('/admission-period/index');
+        $I->seeResponseCodeIs(200);
+        $I->seeElement('.main-sidebar a[href*="/admission-period/index"]');
+        $I->dontSeeElement('.main-sidebar a[href*="/applicant/index"]');
     }
 
     public function finalizationAndReopeningRequirePostAndTheCurrentVersion(FunctionalTester $I): void

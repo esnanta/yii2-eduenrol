@@ -92,6 +92,11 @@ class AdmissionPeriod extends BaseAdmissionPeriod
         return parent::softDelete();
     }
 
+    public function isPublicRegistrationAvailable(\DateTimeInterface $time, bool $registrationEnabled): bool
+    {
+        return $registrationEnabled && $this->isWithinRegistrationWindow($time);
+    }
+
     public function isWithinRegistrationWindow(\DateTimeInterface $time): bool
     {
         if ((int) $this->is_active !== self::ENABLED || !$this->date_start || !$this->date_end) {
