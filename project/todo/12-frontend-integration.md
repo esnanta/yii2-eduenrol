@@ -22,12 +22,12 @@ Prerequisite: [preceding stage](11-enrollment-business-workflow.md) completed wi
 ### 12.2 Public content and routes
 
 - [x] Reuse and adapt supplied Modernize public views; preserve required URL compatibility and observable behavior. Reuse Starter Kit Page/content mechanisms, not duplicate legacy Page write paths.
-- [ ] Verify public destinations and navigation integration; report results and obtain maintainer approval before 12.3.
+- [x] Verify public destinations and navigation integration; report results and obtain maintainer approval before 12.3.
 
 ### 12.3 Applicant registration and enrollment
 
-- [ ] Reuse and adapt supplied Modernize applicant views after reviewing corresponding MVC and workflows in main. Implement registration and enrollment interactions using canonical models and approved workflow rules, including admission-period eligibility, registration allocation and Applicant::addChildData() during applicant creation.
-- [ ] Preserve legacy business rules and approved dev semantics. Improve validation, authorization, transactions and MVC implementation using Yii 2 conventions; avoid recreating compatible views or duplicating domain logic in controllers. Report conflicting rules or proposed changes to business behavior for maintainer decisions before implementation.
+- [x] Reuse and adapt supplied Modernize applicant views after reviewing corresponding MVC and workflows in main. Implement registration and enrollment interactions using canonical models and approved workflow rules, including admission-period eligibility, registration allocation and Applicant::addChildData() during applicant creation.
+- [x] Preserve legacy business rules and approved dev semantics. Improve validation, authorization, transactions and MVC implementation using Yii 2 conventions; avoid recreating compatible views or duplicating domain logic in controllers. Report conflicting rules or proposed changes to business behavior for maintainer decisions before implementation.
 - [ ] Review registration and enrollment source/diff and obtain maintainer approval before 12.4.
 
 ### 12.4 Applicant access and related data
