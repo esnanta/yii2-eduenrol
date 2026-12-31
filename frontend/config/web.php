@@ -15,11 +15,8 @@ $config = [
     'modules' => [
         'user' => [
             'class' => frontend\modules\user\Module::class,
-            'shouldBeActivated' => filter_var(
-                env('USER_ACTIVATION_BY_EMAIL', true),
-                FILTER_VALIDATE_BOOLEAN,
-                FILTER_NULL_ON_FAILURE
-            ) ?? true,
+            // Set to false to require activation by an administrator.
+            'enableEmailActivation' => true,
             'enableLoginByPass' => false,
         ],
     ],
