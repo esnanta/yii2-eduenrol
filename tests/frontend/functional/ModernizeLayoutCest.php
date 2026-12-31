@@ -57,9 +57,11 @@ final class ModernizeLayoutCest
         $I->seeResponseCodeIs(200);
         $I->seeElement('#main-wrapper #password-reset input[type="email"]');
 
-        $I->amOnRoute('/user/sign-in/resend-email');
-        $I->seeResponseCodeIs(200);
-        $I->seeElement('#main-wrapper #resend-email input[type="email"]');
+        if (Yii::$app->getModule('user')->shouldBeActivated) {
+            $I->amOnRoute('/user/sign-in/resend-email');
+            $I->seeResponseCodeIs(200);
+            $I->seeElement('#main-wrapper #resend-email input[type="email"]');
+        }
 
         $I->amOnRoute('/site/contact');
         $I->seeResponseCodeIs(200);

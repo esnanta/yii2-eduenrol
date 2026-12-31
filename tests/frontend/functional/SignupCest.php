@@ -3,49 +3,20 @@
 namespace tests\frontend\functional;
 
 use common\models\User;
+use common\models\UserToken;
+use PHPUnit\Framework\Assert;
+use tests\common\_support\DisposableDatabase;
 use tests\frontend\_pages\SignupPage;
+use tests\frontend\FunctionalTester;
+use Yii;
+use yii\helpers\Url;
 
 class SignupCest
 {
 
-    /**
-     * This method is called before each cest class test method
-     * @param \Codeception\Event\TestEvent $event
-     */
-    public function _before($event)
+    public function signupKeepsTheVisitorAGuestUntilActivation(FunctionalTester $I): void
     {
-
-    }
-
-    /**
-     * This method is called after each cest class test method, even if test failed.
-     * @param \Codeception\Event\TestEvent $event
-     */
-    public function _after($event)
-    {
-        User::deleteAll([
-            'email' => 'tester.email@example.com',
-            'username' => 'tester',
-        ]);
-    }
-
-    /**
-     * This method is called when test fails.
-     * @param \Codeception\Event\FailEvent $event
-     */
-    public function _fail($event)
-    {
-
-    }
-
-    /**
-     *
-     * @param \tests\frontend\FunctionalTester $I
-     * @param \Codeception\Scenario $scenario
-     */
-    public function testUserSignup($I, $scenario)
-    {
-        $I->wantTo('ensure that signup works');
+        DisposableDatabase::assertSeparate(Yii::$app->getDb());
 
         $signupPage = SignupPage::openBy($I);
         $I->see('Sign up', 'h1');
@@ -76,21 +47,62 @@ class SignupCest
 
 
         $I->amGoingTo('submit signup form with correct email');
-        $signupPage->submit([
-            'username' => 'tester',
-            'email' => 'tester.email@example.com',
-            'password' => 'tester_password',
-            'password_confirm' => 'tester_password',
+        $I->sendAjaxPostRequest(Url::toRoute(['/user/sign-in/signup']), [
+            'SignupForm' => [
+                'username' => 'tester',
+                'email' => 'tester.email@example.com',
+                'password' => 'tester_password',
+                'password_confirm' => 'tester_password',
+                'roles' => [User::ROLE_ADMINISTRATOR],
+                'status' => User::STATUS_ACTIVE,
+            ],
         ]);
 
-        $I->expectTo('see that user is created');
-        $I->seeRecord('common\models\User', [
+        $user = $I->grabRecord(User::class, [
             'username' => 'tester',
             'email' => 'tester.email@example.com',
         ]);
+        Assert::assertInstanceOf(User::class, $user);
+        Assert::assertSame(User::STATUS_NOT_ACTIVE, (int) $user->status);
+        Assert::assertNotNull($user->userProfile);
+        $auth = Yii::$app->getAuthManager();
+        Assert::assertSame([], $auth->getAssignments($user->id));
 
-//        $I->expectTo('see that user logged in');  // TODO: could not make these to work.
-//        $I->seeLink('tester');
-//        $I->seeLink('Logout');
+        $I->amOnRoute('/user/default/index');
+        $I->seeElement('#login-form');
+        $I->submitForm('#login-form', [
+            'LoginForm[identity]' => $user->username,
+            'LoginForm[password]' => 'tester_password',
+        ]);
+        $I->see('Incorrect username or password.', '#login-form .alert-danger');
+        $I->dontSeeLink('Logout');
+
+        $token = $I->grabRecord(UserToken::class, [
+            'user_id' => $user->id,
+            'type' => UserToken::TYPE_ACTIVATION,
+        ]);
+        if (!Yii::$app->getModule('user')->shouldBeActivated) {
+            Assert::assertNull($token);
+            $oldToken = UserToken::create($user->id, UserToken::TYPE_ACTIVATION, 300);
+            $I->amOnRoute('/user/sign-in/activation', ['token' => $oldToken->token]);
+            $I->seeResponseCodeIs(404);
+            $I->amOnRoute('/user/sign-in/resend-email');
+            $I->seeResponseCodeIs(404);
+            $I->seeRecord(User::class, ['id' => $user->id, 'status' => User::STATUS_NOT_ACTIVE]);
+            Assert::assertSame([], $auth->getAssignments($user->id));
+            return;
+        }
+
+        Assert::assertInstanceOf(UserToken::class, $token);
+        $I->amOnRoute('/user/sign-in/activation', ['token' => $token->token]);
+
+        $I->seeRecord(User::class, ['id' => $user->id, 'status' => User::STATUS_ACTIVE]);
+        $I->dontSeeRecord(UserToken::class, ['token' => $token->token]);
+        Assert::assertSame([User::ROLE_USER], array_keys($auth->getAssignments($user->id)));
+        Assert::assertFalse($auth->checkAccess($user->id, 'loginToBackend'));
+
+        $I->amOnRoute('/user/default/index');
+        $I->seeResponseCodeIs(200);
+        $I->seeElement('.user-profile-form');
     }
 }

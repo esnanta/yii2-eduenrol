@@ -3,6 +3,7 @@
 namespace tests\frontend\_pages;
 
 use tests\frontend\AcceptanceTester;
+use tests\frontend\FunctionalTester;
 use yii\helpers\Url;
 
 /**
@@ -12,7 +13,7 @@ class SignupPage
 {
     /** @var string */
     public $route = '/user/sign-in/signup';
-    /** @var AcceptanceTester */
+    /** @var AcceptanceTester|FunctionalTester */
     protected $actor;
 
     /**
@@ -22,7 +23,11 @@ class SignupPage
     public function __construct($actor)
     {
         $this->actor = $actor;
-        $this->actor->amOnPage(Url::to($this->route));
+        if ($actor instanceof FunctionalTester) {
+            $actor->amOnRoute($this->route);
+        } else {
+            $actor->amOnPage(Url::to($this->route));
+        }
     }
 
     /**
