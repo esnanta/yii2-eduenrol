@@ -55,7 +55,8 @@ final class ApplicantManagementCest
         ]]);
         $applicant = $I->grabRecord(Applicant::class, ['title' => 'Synthetic Applicant']);
         Assert::assertInstanceOf(Applicant::class, $applicant);
-        Assert::assertNull($applicant->record_number);
+        $year = (new \DateTimeImmutable('now', new \DateTimeZone('Asia/Jakarta')))->format('y');
+        Assert::assertMatchesRegularExpression('/^MBA' . $year . '[0-9]{5,10}$/D', $applicant->record_number);
         Assert::assertSame(Applicant::APPROVAL_STATUS_PENDING, (int) $applicant->approval_status);
 
         $I->amOnRoute('/applicant/view', ['id' => $applicant->id]);
@@ -120,6 +121,7 @@ final class ApplicantManagementCest
         $other = new Applicant(['admission_period_id' => $period->id]);
         Assert::assertTrue($parent->save());
         Assert::assertTrue($other->save());
+        Assert::assertNotSame($parent->record_number, $other->record_number);
 
         Assert::assertTrue($course->save());
         $initialCount = (int) $parent->getApplicantGrades()->count();
@@ -294,6 +296,9 @@ final class ApplicantManagementCest
         $period = new AdmissionPeriod(['title' => 'Rollback test period']);
         Assert::assertTrue($period->save());
         $schoolCount = (int) ApplicantAlmamater::find()->withDeleted()->count();
+        $year = (new \DateTimeImmutable('now', new \DateTimeZone('Asia/Jakarta')))->format('y');
+        $counter = (new \yii\db\Query())->select('counter')->from('{{%counter}}')->where(['id' => 'MBA' . $year]);
+        $sequence = $counter->scalar(Yii::$app->getDb());
         $cancel = static function ($event): void {
             $event->isValid = false;
         };
@@ -305,6 +310,7 @@ final class ApplicantManagementCest
         }
         $I->dontSeeRecord(Applicant::class, ['title' => 'Applicant rolled back']);
         Assert::assertSame($schoolCount, (int) ApplicantAlmamater::find()->withDeleted()->count());
+        Assert::assertSame($sequence, $counter->scalar(Yii::$app->getDb()));
     }
 
     private function expectInitializationFailure(int $periodId): void
@@ -316,5 +322,66 @@ final class ApplicantManagementCest
             return;
         }
         Assert::fail('Expected the child insert cancellation to roll back applicant creation.');
+    }
+
+    public function administratorManagesPeriodsWithAnInclusiveRegistrationWindow(FunctionalTester $I): void
+    {
+        $I->amLoggedInAs(1);
+        $I->amOnRoute('/admission-period/index');
+        $I->seeResponseCodeIs(200);
+        $I->seeElement('.main-sidebar a[href*="/admission-period/index"]');
+        DisposableDatabase::assertSeparate(Yii::$app->getDb());
+
+        $url = Url::toRoute(['/admission-period/create']);
+        foreach (['Previously active period', 'Currently active period'] as $title) {
+            $I->sendAjaxPostRequest($url, ['AdmissionPeriod' => [
+                'title' => $title,
+                'date_start' => '2027-01-01 08:00:00',
+                'date_end' => '2027-01-01 09:00:00',
+                'is_active' => AdmissionPeriod::ENABLED,
+                'view_counter' => 99,
+            ]]);
+        }
+        $I->seeRecord(AdmissionPeriod::class, ['title' => 'Previously active period', 'is_active' => AdmissionPeriod::DISABLED]);
+        $active = $I->grabRecord(AdmissionPeriod::class, ['title' => 'Currently active period']);
+        Assert::assertInstanceOf(AdmissionPeriod::class, $active);
+        Assert::assertSame(0, (int) $active->view_counter);
+        Assert::assertTrue($active->isWithinRegistrationWindow(new \DateTimeImmutable('2027-01-01T08:00:00+07:00')));
+        Assert::assertTrue($active->isWithinRegistrationWindow(new \DateTimeImmutable('2027-01-01T09:00:00+07:00')));
+        Assert::assertFalse($active->isWithinRegistrationWindow(new \DateTimeImmutable('2027-01-01T09:00:01+07:00')));
+
+        $I->amLoggedInAs(2);
+        $I->amOnRoute('/admission-period/index');
+        $I->seeResponseCodeIs(403);
+    }
+
+    public function finalizationAndReopeningRequirePostAndTheCurrentVersion(FunctionalTester $I): void
+    {
+        $I->amLoggedInAs(1);
+        $I->amOnRoute('/applicant/index');
+        DisposableDatabase::assertSeparate(Yii::$app->getDb());
+        $period = new AdmissionPeriod(['title' => 'Workflow fixture period']);
+        Assert::assertTrue($period->save());
+        $applicant = new Applicant(['admission_period_id' => $period->id]);
+        Assert::assertTrue($applicant->save());
+
+        $params = ['id' => $applicant->id];
+        $finalize = Url::toRoute(['/applicant/finalize'] + $params);
+        $reopen = Url::toRoute(['/applicant/reopen'] + $params);
+        $I->amOnRoute('/applicant/finalize', $params);
+        $I->seeResponseCodeIs(405);
+        $I->sendAjaxPostRequest($finalize, ['verlock' => $applicant->verlock]);
+        $finalized = $I->grabRecord(Applicant::class, $params);
+        Assert::assertInstanceOf(Applicant::class, $finalized);
+        Assert::assertSame(Applicant::FINAL_STATUS_FINALIZED, (int) $finalized->final_status);
+        Assert::assertNotEmpty($finalized->date_final);
+        $I->sendAjaxPostRequest($reopen, ['verlock' => $applicant->verlock]);
+        $I->seeResponseCodeIs(409);
+        $I->sendAjaxPostRequest($reopen, ['verlock' => $finalized->verlock]);
+        $I->seeRecord(Applicant::class, $params + ['final_status' => Applicant::FINAL_STATUS_OPEN, 'date_final' => null]);
+
+        $I->amLoggedInAs(2);
+        $I->sendAjaxPostRequest($finalize, ['verlock' => (int) $finalized->verlock + 1]);
+        $I->seeResponseCodeIs(403);
     }
 }

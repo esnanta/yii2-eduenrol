@@ -30,6 +30,8 @@ class ApplicantController extends BaseController
                 'class' => VerbFilter::class,
                 'actions' => [
                     'delete' => ['post'],
+                    'finalize' => ['post'],
+                    'reopen' => ['post'],
                 ],
             ],
         ];
@@ -196,6 +198,33 @@ class ApplicantController extends BaseController
         }
 
         throw new NotFoundHttpException(Yii::t('app', 'The requested page does not exist.'));
+    }
+
+    public function actionFinalize(int $id): Response
+    {
+        return $this->changeFinalStatus($id, 'applicant.finalize', true);
+    }
+
+    public function actionReopen(int $id): Response
+    {
+        return $this->changeFinalStatus($id, 'applicant.reopen', false);
+    }
+
+    private function changeFinalStatus(int $id, string $permission, bool $finalize): Response
+    {
+        $this->checkAccess($permission);
+        $model = $this->findModel($id);
+        $this->checkAccess($permission, $model);
+        $this->requireExpectedVersion($model, Yii::$app->request->post('verlock'));
+        try {
+            if (!$model->changeFinalStatus($finalize)) {
+                throw new ConflictHttpException(Yii::t('backend', 'The applicant is not in the expected final status.'));
+            }
+        } catch (StaleObjectException) {
+            throw new ConflictHttpException(Yii::t('common', 'The record has changed. Reload it before trying again.'));
+        }
+
+        return $this->redirect(['view', 'id' => $id]);
     }
 
     private function referenceOptions(): array

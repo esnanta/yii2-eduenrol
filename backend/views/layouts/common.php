@@ -275,13 +275,20 @@ $logEntries[] = [
                             'icon' => FAS::icon('folder-open', ['class' => ['nav-icon']]),
                             'url' => '#',
                             'options' => ['class' => 'nav-item has-treeview'],
-                            'visible' => Yii::$app->user->can('applicant.index'),
+                            'visible' => Yii::$app->user->can('applicant.index') || Yii::$app->user->can('admissionPeriod.index'),
                             'items' => [
                                 [
                                     'label' => Yii::t('backend', 'Applicants'),
                                     'url' => ['/applicant/index'],
                                     'icon' => FAR::icon('circle', ['class' => ['nav-icon']]),
                                     'active' => Yii::$app->controller->id === 'applicant',
+                                ],
+                                [
+                                    'label' => Yii::t('backend', 'Admission Periods'),
+                                    'url' => ['/admission-period/index'],
+                                    'icon' => FAR::icon('circle', ['class' => ['nav-icon']]),
+                                    'active' => Yii::$app->controller->id === 'admission-period',
+                                    'visible' => Yii::$app->user->can('admissionPeriod.index'),
                                 ],
                             ],
                         ],

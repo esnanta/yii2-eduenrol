@@ -124,11 +124,37 @@ class Applicant extends BaseApplicant
         }
 
         if ($insert) {
+            $this->record_number = $this->allocateRecordNumber();
             $this->final_status ??= self::FINAL_STATUS_OPEN;
             $this->approval_status ??= self::APPROVAL_STATUS_PENDING;
         }
 
         return true;
+    }
+
+    private function allocateRecordNumber(): string
+    {
+        $db = self::getDb();
+        $now = new \DateTimeImmutable('now', new \DateTimeZone('Asia/Jakarta'));
+        $key = 'MBA' . $now->format('y');
+        $db->createCommand()->upsert('{{%counter}}', ['id' => $key, 'counter' => 0], false)->execute();
+
+        // The yearly counter row stays locked until the Applicant insert transaction ends.
+        do {
+            $updated = $db->createCommand(
+                'UPDATE {{%counter}} SET [[counter]] = COALESCE([[counter]], 0) + 1, [[updated_at]] = :time'
+                . ' WHERE [[id]] = :id AND COALESCE([[counter]], 0) BETWEEN 0 AND 2147483646',
+                [':id' => $key, ':time' => $now->getTimestamp()],
+            )->execute();
+            if ($updated !== 1) {
+                throw new \RuntimeException('The yearly applicant counter could not be incremented.');
+            }
+
+            $sequence = (new \yii\db\Query())->select('counter')->from('{{%counter}}')->where(['id' => $key])->scalar($db);
+            $number = $key . str_pad((string) $sequence, 5, '0', STR_PAD_LEFT);
+        } while (self::find()->withDeleted()->andWhere(['record_number' => $number])->exists($db));
+
+        return $number;
     }
 
     public function transactions(): array
@@ -211,6 +237,18 @@ class Applicant extends BaseApplicant
                 }
             }
         });
+    }
+
+    public function changeFinalStatus(bool $finalize): bool
+    {
+        $expected = $finalize ? self::FINAL_STATUS_OPEN : self::FINAL_STATUS_FINALIZED;
+        if ((int) $this->final_status !== $expected) {
+            return false;
+        }
+
+        $this->final_status = $finalize ? self::FINAL_STATUS_FINALIZED : self::FINAL_STATUS_OPEN;
+        $this->date_final = $finalize ? gmdate('Y-m-d H:i:s') : null;
+        return $this->save(false, ['final_status', 'date_final']);
     }
 
     public function softDelete(): bool
