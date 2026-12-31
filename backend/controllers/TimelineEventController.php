@@ -21,9 +21,9 @@ class TimelineEventController extends Controller
     {
         $searchModel = new TimelineEventSearch();
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
-        $dataProvider->sort = [
+        $dataProvider->setSort([
             'defaultOrder' => ['created_at' => SORT_DESC]
-        ];
+        ]);
 
         return $this->render('index', [
             'searchModel' => $searchModel,
