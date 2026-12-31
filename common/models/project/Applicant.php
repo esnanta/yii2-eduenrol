@@ -131,6 +131,88 @@ class Applicant extends BaseApplicant
         return true;
     }
 
+    public function transactions(): array
+    {
+        $transactions = parent::transactions();
+        $transactions[$this->scenario] = ($transactions[$this->scenario] ?? 0) | self::OP_INSERT;
+
+        return $transactions;
+    }
+
+    public function afterSave($insert, $changedAttributes): void
+    {
+        if ($insert) {
+            $this->addChildData();
+        }
+
+        parent::afterSave($insert, $changedAttributes);
+    }
+
+    public function addChildData(): void
+    {
+        if ($this->isNewRecord) {
+            throw new \LogicException('Save the applicant before initializing related records.');
+        }
+
+        self::getDb()->transaction(function (): void {
+            // Serialize initialization for this applicant, including explicit retries.
+            $parent = self::getDb()->createCommand(
+                'SELECT [[office_id]], [[admission_period_id]] FROM {{%applicant}}'
+                . ' WHERE [[id]] = :id AND [[is_deleted]] = 0 FOR UPDATE',
+                [':id' => $this->id],
+            )->queryOne();
+            if ($parent === false) {
+                throw new \RuntimeException('Cannot initialize a missing or deleted applicant.');
+            }
+
+            $context = ['applicant_id' => $this->id] + $parent;
+            $records = [];
+            // Legacy ApplicantAlmamater uses reference IDs 3 (SD) and 4 (SMP).
+            foreach ([3, 4] as $stageId) {
+                $key = ['educational_stage_id' => $stageId];
+                if (!$this->getApplicantAlmamaters()->withDeleted()->andWhere($key)->exists()) {
+                    $records[] = new ApplicantAlmamater($context + $key);
+                }
+            }
+
+            foreach (array_keys(ApplicantFamily::options('family_type')) as $type) {
+                $key = ['family_type' => $type];
+                if (!$this->getApplicantFamilies()->withDeleted()->andWhere($key)->exists()) {
+                    $records[] = new ApplicantFamily($context + $key);
+                }
+            }
+
+            $courses = Course::find()->orderBy(['sequence' => SORT_ASC])->all();
+            $semesters = Semester::find()->orderBy(['sequence' => SORT_ASC])->all();
+            $existingGrades = $this->getApplicantGrades()->withDeleted()
+                ->select(['semester_id', 'course_id'])->asArray()->all();
+            $gradeKeys = [];
+            foreach ($existingGrades as $grade) {
+                $gradeKeys[$grade['semester_id']][$grade['course_id']] = true;
+            }
+            foreach ($semesters as $semester) {
+                foreach ($courses as $course) {
+                    if (!isset($gradeKeys[$semester->id][$course->id])) {
+                        $records[] = new ApplicantGrade($context + [
+                            'course_id' => $course->id,
+                            'semester_id' => $semester->id,
+                            'title' => $course->title,
+                            'grade' => 0,
+                        ]);
+                    }
+                }
+            }
+
+            foreach ($records as $record) {
+                if (!$record->save()) {
+                    throw new \RuntimeException(
+                        'Unable to initialize ' . $record->formName() . ': ' . implode(', ', $record->getFirstErrors())
+                    );
+                }
+            }
+        });
+    }
+
     public function softDelete(): bool
     {
         if ($this->hasRelatedRecords()) {
