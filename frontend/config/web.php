@@ -15,7 +15,7 @@ $config = [
     'modules' => [
         'user' => [
             'class' => frontend\modules\user\Module::class,
-            // Set to false to require activation by an administrator.
+            // Set to false to activate new accounts immediately without email confirmation.
             'enableEmailActivation' => true,
             'enableLoginByPass' => false,
         ],
