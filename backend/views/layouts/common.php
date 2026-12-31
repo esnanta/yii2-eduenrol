@@ -217,6 +217,60 @@ $logEntries[] = [
                             'visible' => Yii::$app->user->can('administrator'),
                         ],
                         [
+                            'label' => Yii::t('backend', 'Master data'),
+                            'icon' => FAS::icon('database', ['class' => ['nav-icon']]),
+                            'url' => '#',
+                            'options' => ['class' => 'nav-item has-treeview'],
+                            'visible' => array_any(
+                                ['office.index', 'employment.index', 'staff.index', 'course.index', 'document.index', 'digitalAssetCategory.index'],
+                                static fn (string $permission): bool => Yii::$app->user->can($permission)
+                            ),
+                            'items' => [
+                                [
+                                    'label' => Yii::t('backend', 'Offices'),
+                                    'url' => ['/office/index'],
+                                    'icon' => FAR::icon('circle', ['class' => ['nav-icon']]),
+                                    'active' => Yii::$app->controller->id === 'office',
+                                    'visible' => Yii::$app->user->can('office.index'),
+                                ],
+                                [
+                                    'label' => Yii::t('backend', 'Employment'),
+                                    'url' => ['/employment/index'],
+                                    'icon' => FAR::icon('circle', ['class' => ['nav-icon']]),
+                                    'active' => Yii::$app->controller->id === 'employment',
+                                    'visible' => Yii::$app->user->can('employment.index'),
+                                ],
+                                [
+                                    'label' => Yii::t('backend', 'Staff'),
+                                    'url' => ['/staff/index'],
+                                    'icon' => FAR::icon('circle', ['class' => ['nav-icon']]),
+                                    'active' => Yii::$app->controller->id === 'staff',
+                                    'visible' => Yii::$app->user->can('staff.index'),
+                                ],
+                                [
+                                    'label' => Yii::t('backend', 'Courses'),
+                                    'url' => ['/course/index'],
+                                    'icon' => FAR::icon('circle', ['class' => ['nav-icon']]),
+                                    'active' => Yii::$app->controller->id === 'course',
+                                    'visible' => Yii::$app->user->can('course.index'),
+                                ],
+                                [
+                                    'label' => Yii::t('backend', 'Documents'),
+                                    'url' => ['/document/index'],
+                                    'icon' => FAR::icon('circle', ['class' => ['nav-icon']]),
+                                    'active' => Yii::$app->controller->id === 'document',
+                                    'visible' => Yii::$app->user->can('document.index'),
+                                ],
+                                [
+                                    'label' => Yii::t('backend', 'Digital asset categories'),
+                                    'url' => ['/digital-asset-category/index'],
+                                    'icon' => FAR::icon('circle', ['class' => ['nav-icon']]),
+                                    'active' => Yii::$app->controller->id === 'digital-asset-category',
+                                    'visible' => Yii::$app->user->can('digitalAssetCategory.index'),
+                                ],
+                            ],
+                        ],
+                        [
                             'label' => Yii::t('backend', 'Content'),
                             'options' => ['class' => 'nav-header'],
                         ],

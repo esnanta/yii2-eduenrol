@@ -19,7 +19,6 @@ use yii\helpers\Html;
                 <?= Html::hiddenInput('verlock', (string) $model->getAttribute('verlock')) ?>
             <?php endif; ?>
 
-            <?= $form->field($model, 'unique_id')->textInput(['maxlength' => true]) ?>
             <?= $form->field($model, 'token')->textInput(['maxlength' => true]) ?>
             <?= $form->field($model, 'title')->textInput(['maxlength' => true]) ?>
             <?= $form->field($model, 'phone_number')->textInput(['maxlength' => true]) ?>

@@ -1,6 +1,7 @@
 <?php
 
 use yii\bootstrap4\ActiveForm;
+use common\models\project\Staff;
 use yii\helpers\Html;
 
 /**
@@ -27,10 +28,11 @@ use yii\helpers\Html;
             <?= $form->field($model, 'initial')->textInput(['maxlength' => true]) ?>
             <?= $form->field($model, 'identity_number')->textInput(['maxlength' => true]) ?>
             <?= $form->field($model, 'phone_number')->textInput(['maxlength' => true]) ?>
-            <?= $form->field($model, 'gender_status')->input('number', ['step' => '1']) ?>
-            <?= $form->field($model, 'active_status')->input('number', ['step' => '1']) ?>
+            <?= $form->field($model, 'gender_status')->dropDownList(Staff::genderOptions(), ['prompt' => '']) ?>
+            <?php if (!$model->isNewRecord): ?>
+                <?= $form->field($model, 'active_status')->dropDownList(Staff::activeStatusOptions(), ['prompt' => '']) ?>
+            <?php endif; ?>
             <?= $form->field($model, 'address')->textarea(['rows' => 6]) ?>
-            <?= $form->field($model, 'asset_name')->textInput(['maxlength' => true]) ?>
             <?= $form->field($model, 'email')->textInput(['maxlength' => true]) ?>
             <?= $form->field($model, 'description')->textarea(['rows' => 6]) ?>
         </div>

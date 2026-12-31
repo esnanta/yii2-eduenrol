@@ -1,6 +1,7 @@
 <?php
 
 use yii\bootstrap4\ActiveForm;
+use common\models\project\Staff;
 use yii\helpers\Html;
 
 /**
@@ -29,10 +30,10 @@ $open = array_filter($advancedValues, static fn ($value): bool => $value !== nul
             <?= $form->field($model, 'phone_number') ?>
         </div>
         <div class="col-12 col-md-6 col-xl-4">
-            <?= $form->field($model, 'gender_status')->input('number', ['step' => '1']) ?>
+            <?= $form->field($model, 'gender_status')->dropDownList(Staff::genderOptions(), ['prompt' => '']) ?>
         </div>
         <div class="col-12 col-md-6 col-xl-4">
-            <?= $form->field($model, 'active_status')->input('number', ['step' => '1']) ?>
+            <?= $form->field($model, 'active_status')->dropDownList(Staff::activeStatusOptions(), ['prompt' => '']) ?>
         </div>
         <div class="col-12 col-md-6 col-xl-4">
             <?= $form->field($model, 'address') ?>

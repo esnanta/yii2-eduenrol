@@ -1,5 +1,6 @@
 <?php
 
+use common\models\project\Staff;
 use yii\helpers\Html;
 use yii\widgets\DetailView;
 
@@ -46,7 +47,10 @@ $this->params['breadcrumbs'][] = $this->title;
                         'attribute' => 'office_id',
                         'value' => $model->office?->title,
                     ],
-                    'user_id:integer',
+                    [
+                        'attribute' => 'user_id',
+                        'value' => $model->user?->username,
+                    ],
                     [
                         'attribute' => 'employment_id',
                         'value' => $model->employment?->title,
@@ -55,8 +59,14 @@ $this->params['breadcrumbs'][] = $this->title;
                     'initial',
                     'identity_number',
                     'phone_number',
-                    'gender_status:integer',
-                    'active_status:integer',
+                    [
+                        'attribute' => 'gender_status',
+                        'value' => Staff::genderOptions()[$model->gender_status] ?? $model->gender_status,
+                    ],
+                    [
+                        'attribute' => 'active_status',
+                        'value' => Staff::activeStatusOptions()[$model->active_status] ?? $model->active_status,
+                    ],
                     'address:ntext',
                     'asset_name',
                     'email',

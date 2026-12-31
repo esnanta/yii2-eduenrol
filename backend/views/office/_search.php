@@ -8,7 +8,7 @@ use yii\helpers\Html;
  * @var backend\models\search\OfficeSearch $model
  */
 
-$advancedValues = $model->getAttributes(['email', 'web', 'address', 'latitude', 'longitude', 'facebook', 'google_plus', 'instagram', 'twitter', 'description']);
+$advancedValues = $model->getAttributes(['date_first', 'date_last', 'email', 'web', 'address', 'latitude', 'longitude', 'facebook', 'google_plus', 'instagram', 'twitter', 'description']);
 $open = array_filter($advancedValues, static fn ($value): bool => $value !== null && $value !== '') !== [];
 ?>
 
@@ -22,6 +22,12 @@ $open = array_filter($advancedValues, static fn ($value): bool => $value !== nul
         <?php endif; ?>
     <?php endforeach; ?>
     <div class="row">
+        <div class="col-12 col-md-6 col-xl-4">
+            <?= $form->field($model, 'date_first')->input('date') ?>
+        </div>
+        <div class="col-12 col-md-6 col-xl-4">
+            <?= $form->field($model, 'date_last')->input('date') ?>
+        </div>
         <div class="col-12 col-md-6 col-xl-4">
             <?= $form->field($model, 'email') ?>
         </div>
