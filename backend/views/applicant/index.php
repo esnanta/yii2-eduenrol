@@ -1,5 +1,7 @@
 <?php
 
+use common\models\project\Applicant;
+
 use common\widgets\ActionColumn;
 use rmrevin\yii\fontawesome\FAS;
 use yii\grid\GridView;
@@ -69,6 +71,11 @@ CSS);
                     ],
                     'title',
                     'record_number',
+                    [
+                        'attribute' => 'final_status',
+                        'value' => static fn (Applicant $model) => $model->enumLabel('final_status'),
+                        'filter' => Applicant::options('final_status'),
+                    ],
                     [
                         'class' => ActionColumn::class,
                         'template' => '{view} {update} {delete}',

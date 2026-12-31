@@ -42,13 +42,11 @@ class ApplicantController extends BaseController
 
         $searchModel = new ApplicantSearch();
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
-        // Existing application-owned search models may predate the relation columns.
-        $dataProvider->query->with(['admissionPeriod', 'office']);
 
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
-            'options' => $this->referenceOptions($searchModel, ['office_id', 'admission_period_id', 'religion_id']),
+            'options' => $this->referenceOptions(),
         ]);
     }
 
@@ -93,7 +91,7 @@ class ApplicantController extends BaseController
 
         return $this->render('create', [
             'model' => $model,
-            'options' => $this->referenceOptions($model, ['office_id', 'admission_period_id', 'religion_id']),
+            'options' => $this->referenceOptions(),
         ]);
     }
 
@@ -140,7 +138,7 @@ class ApplicantController extends BaseController
 
         return $this->render('update', [
             'model' => $model,
-            'options' => $this->referenceOptions($model, ['office_id', 'admission_period_id', 'religion_id']),
+            'options' => $this->referenceOptions(),
         ]);
     }
 
@@ -193,17 +191,12 @@ class ApplicantController extends BaseController
         throw new NotFoundHttpException(Yii::t('app', 'The requested page does not exist.'));
     }
 
-    private function referenceOptions(Applicant $model, array $attributes): array
+    private function referenceOptions(): array
     {
-        $options = [];
-        foreach ($attributes as $attribute) {
-            $options[$attribute] = match ($attribute) {
-                'admission_period_id' => \common\models\project\AdmissionPeriod::find()->select(['title', 'id'])->orderBy(['title' => SORT_ASC, 'id' => SORT_ASC])->indexBy('id')->column(),
-                'office_id' => \common\models\project\Office::find()->select(['title', 'id'])->orderBy(['title' => SORT_ASC, 'id' => SORT_ASC])->indexBy('id')->column(),
-                'religion_id' => \common\models\project\Religion::find()->select(['title', 'id'])->orderBy(['title' => SORT_ASC, 'id' => SORT_ASC])->indexBy('id')->column(),
-            };
-        }
-
-        return $options;
+        return [
+            'admission_period_id' => \common\models\project\AdmissionPeriod::find()->select(['title', 'id'])->orderBy(['title' => SORT_ASC, 'id' => SORT_ASC])->indexBy('id')->column(),
+            'office_id' => \common\models\project\Office::find()->select(['title', 'id'])->orderBy(['title' => SORT_ASC, 'id' => SORT_ASC])->indexBy('id')->column(),
+            'religion_id' => \common\models\project\Religion::find()->select(['title', 'id'])->orderBy(['title' => SORT_ASC, 'id' => SORT_ASC])->indexBy('id')->column(),
+        ];
     }
 }

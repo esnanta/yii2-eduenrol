@@ -1,5 +1,7 @@
 <?php
 
+use common\models\project\Applicant;
+
 use yii\bootstrap4\ActiveForm;
 use yii\helpers\Html;
 
@@ -9,7 +11,7 @@ use yii\helpers\Html;
  * @var array $options
  */
 
-$advancedValues = $model->getAttributes(['user_id', 'email', 'family_card_number', 'identity_number', 'birth_certificate_number', 'title', 'nick_name', 'gender_status', 'birth_place', 'date_birth_from', 'date_birth_to', 'religion_id', 'citizenship_status', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'phone_number', 'hobby', 'blood_type', 'height', 'weight', 'head_circle', 'number_of_sibling', 'number_of_dependent', 'number_of_step_sibling', 'birth_order', 'child_status', 'native_language', 'illness', 'disability', 'file_name', 'final_status', 'date_final_from', 'date_final_to', 'approval_status', 'date_approval', 'approved_by', 'description']);
+$advancedValues = $model->getAttributes(['user_id', 'email', 'family_card_number', 'identity_number', 'birth_certificate_number', 'title', 'nick_name', 'gender_status', 'birth_place', 'date_birth_from', 'date_birth_to', 'religion_id', 'citizenship_status', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'phone_number', 'hobby', 'blood_type', 'height', 'weight', 'head_circle', 'number_of_sibling', 'number_of_dependent', 'number_of_step_sibling', 'birth_order', 'child_status', 'native_language', 'illness', 'disability', 'file_name', 'date_final_from', 'date_final_to', 'approval_status', 'date_approval', 'approved_by', 'description']);
 $open = array_filter($advancedValues, static fn ($value): bool => $value !== null && $value !== '') !== [];
 ?>
 
@@ -17,7 +19,7 @@ $open = array_filter($advancedValues, static fn ($value): bool => $value !== nul
     <summary><?= Html::encode(Yii::t('backend', 'Advanced search')) ?></summary>
 
     <?php $form = ActiveForm::begin(['action' => ['index'], 'method' => 'get', 'options' => ['class' => 'mt-3']]); ?>
-    <?php foreach (['office_id', 'admission_period_id', 'record_number'] as $attribute): ?>
+    <?php foreach (['office_id', 'admission_period_id', 'record_number', 'final_status'] as $attribute): ?>
         <?php if (is_scalar($model->$attribute) && $model->$attribute !== ''): ?>
             <?= Html::activeHiddenInput($model, $attribute, ['id' => null]) ?>
         <?php endif; ?>
@@ -45,7 +47,7 @@ $open = array_filter($advancedValues, static fn ($value): bool => $value !== nul
             <?= $form->field($model, 'nick_name') ?>
         </div>
         <div class="col-12 col-md-6 col-xl-4">
-            <?= $form->field($model, 'gender_status')->input('number', ['step' => '1']) ?>
+            <?= $form->field($model, 'gender_status')->dropDownList(Applicant::options('gender_status'), ['prompt' => '']) ?>
         </div>
         <div class="col-12 col-md-6 col-xl-4">
             <?= $form->field($model, 'birth_place') ?>
@@ -64,7 +66,7 @@ $open = array_filter($advancedValues, static fn ($value): bool => $value !== nul
             <?= $form->field($model, 'religion_id')->dropDownList($options['religion_id'], ['prompt' => '']) ?>
         </div>
         <div class="col-12 col-md-6 col-xl-4">
-            <?= $form->field($model, 'citizenship_status')->input('number', ['step' => '1']) ?>
+            <?= $form->field($model, 'citizenship_status')->dropDownList(Applicant::options('citizenship_status'), ['prompt' => '']) ?>
         </div>
         <div class="col-12 col-md-6 col-xl-4">
             <?= $form->field($model, 'address_street') ?>
@@ -88,7 +90,7 @@ $open = array_filter($advancedValues, static fn ($value): bool => $value !== nul
             <?= $form->field($model, 'hobby') ?>
         </div>
         <div class="col-12 col-md-6 col-xl-4">
-            <?= $form->field($model, 'blood_type')->input('number', ['step' => '1']) ?>
+            <?= $form->field($model, 'blood_type')->dropDownList(Applicant::options('blood_type'), ['prompt' => '']) ?>
         </div>
         <div class="col-12 col-md-6 col-xl-4">
             <?= $form->field($model, 'height')->input('number', ['step' => '1']) ?>
@@ -112,7 +114,7 @@ $open = array_filter($advancedValues, static fn ($value): bool => $value !== nul
             <?= $form->field($model, 'birth_order')->input('number', ['step' => '1']) ?>
         </div>
         <div class="col-12 col-md-6 col-xl-4">
-            <?= $form->field($model, 'child_status')->input('number', ['step' => '1']) ?>
+            <?= $form->field($model, 'child_status')->dropDownList(Applicant::options('child_status'), ['prompt' => '']) ?>
         </div>
         <div class="col-12 col-md-6 col-xl-4">
             <?= $form->field($model, 'native_language') ?>
@@ -127,9 +129,6 @@ $open = array_filter($advancedValues, static fn ($value): bool => $value !== nul
             <?= $form->field($model, 'file_name') ?>
         </div>
         <div class="col-12 col-md-6 col-xl-4">
-            <?= $form->field($model, 'final_status')->input('number', ['step' => '1']) ?>
-        </div>
-        <div class="col-12 col-md-6 col-xl-4">
             <?= $form->field($model, 'date_final_from')->input('date')->label(
                 $model->getAttributeLabel('date_final') . ' ' . Yii::t('backend', 'From')
             ) ?>
@@ -140,7 +139,7 @@ $open = array_filter($advancedValues, static fn ($value): bool => $value !== nul
             ) ?>
         </div>
         <div class="col-12 col-md-6 col-xl-4">
-            <?= $form->field($model, 'approval_status')->input('number', ['step' => '1']) ?>
+            <?= $form->field($model, 'approval_status')->dropDownList(Applicant::options('approval_status'), ['prompt' => '']) ?>
         </div>
         <div class="col-12 col-md-6 col-xl-4">
             <?= $form->field($model, 'date_approval')->input('number', ['step' => '1']) ?>

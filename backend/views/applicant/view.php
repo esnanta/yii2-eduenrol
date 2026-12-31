@@ -1,5 +1,7 @@
 <?php
 
+use common\models\project\Applicant;
+
 use yii\helpers\Html;
 use yii\widgets\DetailView;
 
@@ -58,14 +60,14 @@ $this->params['breadcrumbs'][] = $this->title;
                     'birth_certificate_number',
                     'title',
                     'nick_name',
-                    'gender_status:integer',
+                    ['attribute' => 'gender_status', 'value' => $model->enumLabel('gender_status')],
                     'birth_place',
-                    'date_birth:datetime',
+                    ['attribute' => 'date_birth', 'value' => $model->date_birth === null ? null : substr($model->date_birth, 0, 10)],
                     [
                         'attribute' => 'religion_id',
                         'value' => $model->religion?->title,
                     ],
-                    'citizenship_status:integer',
+                    ['attribute' => 'citizenship_status', 'value' => $model->enumLabel('citizenship_status')],
                     'address_street',
                     'address_village',
                     'address_sub_district',
@@ -73,7 +75,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     'address_province',
                     'phone_number',
                     'hobby:ntext',
-                    'blood_type:integer',
+                    ['attribute' => 'blood_type', 'value' => $model->enumLabel('blood_type')],
                     'height:integer',
                     'weight:integer',
                     'head_circle:integer',
@@ -81,14 +83,14 @@ $this->params['breadcrumbs'][] = $this->title;
                     'number_of_dependent:integer',
                     'number_of_step_sibling:integer',
                     'birth_order:integer',
-                    'child_status:integer',
+                    ['attribute' => 'child_status', 'value' => $model->enumLabel('child_status')],
                     'native_language',
                     'illness:ntext',
                     'disability:ntext',
                     'file_name',
-                    'final_status:integer',
+                    ['attribute' => 'final_status', 'value' => $model->enumLabel('final_status')],
                     'date_final:datetime',
-                    'approval_status:integer',
+                    ['attribute' => 'approval_status', 'value' => $model->enumLabel('approval_status')],
                     'date_approval:integer',
                     'approved_by:integer',
                     'description:ntext',

@@ -33,11 +33,11 @@ class ApplicantSearch extends Applicant
             ['birth_certificate_number', 'string'],
             ['title', 'string'],
             ['nick_name', 'string'],
-            ['gender_status', 'integer'],
+            ['gender_status', 'in', 'range' => array_keys(Applicant::options('gender_status'))],
             ['birth_place', 'string'],
             ...DateRange::rules('date_birth'),
             ['religion_id', 'integer'],
-            ['citizenship_status', 'integer'],
+            ['citizenship_status', 'in', 'range' => array_keys(Applicant::options('citizenship_status'))],
             ['address_street', 'string'],
             ['address_village', 'string'],
             ['address_sub_district', 'string'],
@@ -45,7 +45,7 @@ class ApplicantSearch extends Applicant
             ['address_province', 'string'],
             ['phone_number', 'string'],
             ['hobby', 'string'],
-            ['blood_type', 'integer'],
+            ['blood_type', 'in', 'range' => array_keys(Applicant::options('blood_type'))],
             ['height', 'integer'],
             ['weight', 'integer'],
             ['head_circle', 'integer'],
@@ -53,14 +53,14 @@ class ApplicantSearch extends Applicant
             ['number_of_dependent', 'integer'],
             ['number_of_step_sibling', 'integer'],
             ['birth_order', 'integer'],
-            ['child_status', 'integer'],
+            ['child_status', 'in', 'range' => array_keys(Applicant::options('child_status'))],
             ['native_language', 'string'],
             ['illness', 'string'],
             ['disability', 'string'],
             ['file_name', 'string'],
-            ['final_status', 'integer'],
+            ['final_status', 'in', 'range' => array_keys(Applicant::options('final_status'))],
             ...DateRange::rules('date_final'),
-            ['approval_status', 'integer'],
+            ['approval_status', 'in', 'range' => array_keys(Applicant::options('approval_status'))],
             ['date_approval', 'integer'],
             ['approved_by', 'integer'],
             ['description', 'string'],
@@ -115,7 +115,7 @@ class ApplicantSearch extends Applicant
         $query->andFilterWhere(['like', 'nick_name', $this->nick_name]);
         $query->andFilterWhere(['gender_status' => $this->gender_status]);
         $query->andFilterWhere(['like', 'birth_place', $this->birth_place]);
-        DateRange::apply($query, 'date_birth', $this->date_birth_from, $this->date_birth_to, true, 'Asia/Jakarta');
+        DateRange::apply($query, 'date_birth', $this->date_birth_from, $this->date_birth_to, true);
         $query->andFilterWhere(['religion_id' => $this->religion_id]);
         $query->andFilterWhere(['citizenship_status' => $this->citizenship_status]);
         $query->andFilterWhere(['like', 'address_street', $this->address_street]);
