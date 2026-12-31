@@ -14,7 +14,7 @@ Prerequisite: [preceding stage](11-enrollment-business-workflow.md) completed wi
 
 - [ ] Confirm authorization, prerequisite evidence, required references, dev branch and preservation of maintainer changes.
 - [ ] Inventory public routes, pages, content, forms, login/access requirements and enrollment steps from main; map to current Starter Kit content and approved workflows.
-- [ ] Implement public presentation and registration interactions using canonical models and workflow rules; avoid duplicating domain logic in frontend controllers.
+- [ ] Reuse and adapt the supplied Modernize applicant and public theme views in dev after reviewing their corresponding MVC and workflows in main; implement public presentation and registration interactions using canonical models and approved workflow rules. Avoid recreating compatible views or duplicating domain logic in controllers.
 - [ ] Preserve required URL compatibility and observable behavior; reuse Starter Kit Page/content mechanisms, not duplicate legacy Page write paths.
 - [ ] Review form validation, CSRF, upload/access control, privacy and applicable rate/abuse safeguards; maintain Modernize presentation.
 - [ ] Prepare functional/acceptance tests for actual public journeys, validation failures, authorization and responsive behavior.
