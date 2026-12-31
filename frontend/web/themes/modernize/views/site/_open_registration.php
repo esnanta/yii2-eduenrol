@@ -1,95 +1,62 @@
 <?php
 
+use yii\helpers\Html;
+
 /** @var yii\web\View $this */
 
-use aneeshikmat\yii2\Yii2TimerCountDown\Yii2TimerCountDown;
-use common\helper\DateHelper;
-use common\models\Applicant;
-use yii\bootstrap5\Html;
-
-$this->title = Yii::$app->name;
+$user = Yii::$app->user;
 ?>
-
 <ul class="nav nav-tabs mb-3" role="tablist">
-    <li class="nav-item">
-        <a class="nav-link active" id="home-tab" data-bs-toggle="tab" href="#home-1" role="tab">
-                    <span class="badge bg-success">
-                        <i class="fa fa-user"></i>
-                        <?= Yii::$app->user->getIsGuest() ?
-                            'Login/Sign Up' : 'Login as ' . Yii::$app->user->identity->username;
-                        ?>
-                    </span>
-        </a>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="admission-login-tab" data-bs-toggle="tab"
+                data-bs-target="#admission-login" type="button" role="tab"
+                aria-controls="admission-login" aria-selected="true">
+            <?= Html::encode($user->isGuest
+                ? Yii::t('frontend', 'Login')
+                : Yii::t('frontend', 'Login as {username}', ['username' => $user->identity->username])) ?>
+        </button>
     </li>
-    <li class="nav-item">
-        <a class="nav-link" id="profile-tab" data-bs-toggle="tab" href="#profile-1" role="tab">
-                    <span class="badge bg-danger">
-                        <i class="fa fa-question-circle"></i> Baca Saya
-                    </span>
-        </a>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="admission-guide-tab" data-bs-toggle="tab"
+                data-bs-target="#admission-guide" type="button" role="tab"
+                aria-controls="admission-guide" aria-selected="false">Baca Saya</button>
     </li>
 </ul>
 
 <div class="tab-content">
-    <div class="tab-pane fade show active" id="home-1" role="tabpanel">
-        <?php if (Yii::$app->user->getIsGuest()) : ?>
-            <div class="text-center my-4">
-                <p>Klik <strong>Login</strong> jika sudah punya akun.</p>
-                <div class="mb-3">
-                    <?= Html::a('<i class="fa fa-lock"></i> Login', ['user/security/login'], ['class' => 'btn btn-success rounded-pill px-4']); ?>
-                </div>
-                <hr>
-                <p>Atau klik <strong>Sign Up</strong> untuk membuat akun jika belum punya.</p>
-                <div>
-                    <?= Html::a('<i class="fa fa-user"></i> Sign Up', ['user/registration/register'], ['class' => 'btn btn-primary rounded-pill px-4']); ?>
-                </div>
-            </div>
-        <?php elseif (Yii::$app->user->identity->isAdmin) : ?>
-            <h2 class="text-center">Welcome Admin</h2>
-        <?php else :
-            $applicant = Applicant::findOne(['user_id' => Yii::$app->user->identity->id]); ?>
-            <h2 class="text-center">Selamat Datang</h2>
-            <p class="text-center">
-                Anda berhasil Login. Lengkapi data diri di halaman
-                <?= Html::a('PSB', ['applicant/summary', 'title' => Yii::$app->user->identity->username], ['class' => '']); ?>
-            </p>
-            <table class="table table-striped">
-                <tbody>
-                <tr>
-                    <td>Username</td>
-                    <td>:</td>
-                    <td><?= $applicant->title; ?></td>
-                </tr>
-                <tr>
-                    <td>Email</td>
-                    <td>:</td>
-                    <td><?= $applicant->title; ?></td>
-                </tr>
-                </tbody>
-            </table>
-        <?php endif; ?>
+    <div class="tab-pane fade show active text-center my-4" id="admission-login" role="tabpanel"
+         aria-labelledby="admission-login-tab">
+        <?php if ($user->isGuest): ?>
+            <p>Klik <strong>Login</strong> jika sudah punya akun.</p>
+            <?= Html::a(Html::encode(Yii::t('frontend', 'Login')), $user->loginUrl, [
+                'class' => 'btn btn-success rounded-pill px-4',
+            ]) ?>
+        <?php else: ?>
+            <h2>Selamat Datang</h2>
+        <?php endif ?>
     </div>
-    <div class="tab-pane fade" id="profile-1" role="tabpanel">
-        <h2 class="text-center">Langkah Pendaftaran</h2>
-        <ul class="timeline">
+    <div class="tab-pane fade" id="admission-guide" role="tabpanel" aria-labelledby="admission-guide-tab">
+        <h2>Langkah Pendaftaran</h2>
+        <ol class="timeline">
             <li>
                 <h3>Buat Akun</h3>
-                <p>Klik Sign Up, kemudian isi email dan password. Email yang diisi harus email yang aktif.</p>
+                <p>Siapkan alamat email aktif untuk pendaftaran.</p>
             </li>
-            <li>
-                <h3>Verifikasi Email</h3>
-                <p>Setelah langkah pertama, sistem akan mengirim link untuk mengaktifkan akun. Buka email yang diisikan,
-                    kemudian klik link yang dikirim.</p>
-            </li>
+            <?php if (Yii::$app->getModule('user')->enableEmailActivation): ?>
+                <li>
+                    <h3>Verifikasi Email</h3>
+                    <p>Buka email aktivasi dan klik tautan untuk mengaktifkan akun.</p>
+                </li>
+            <?php endif ?>
             <li>
                 <h3>Login</h3>
-                <p>Jika langkah kedua telah dilakukan, maka akun sudah aktif. Silahkan Login.</p>
+                <p>Setelah akun aktif, silakan login.</p>
             </li>
             <li>
                 <h3>Kendala</h3>
                 <p>Hubungi narahubung informasi untuk pertanyaan seputar PSB.</p>
                 <p>Hubungi narahubung web admin untuk kendala sistem pendaftaran.</p>
             </li>
-        </ul>
+        </ol>
     </div>
 </div>

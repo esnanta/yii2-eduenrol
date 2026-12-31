@@ -1,44 +1,39 @@
 <?php
 
-/** @var yii\web\View $this */
+use yii\helpers\Html;
 
-use aneeshikmat\yii2\Yii2TimerCountDown\Yii2TimerCountDown;
-use common\helper\DateHelper;
-
-$this->title = Yii::$app->name;
+/** @var string $status */
+/** @var DateTimeImmutable|null $startsAt */
+/** @var DateTimeImmutable|null $endsAt */
 ?>
-
-
-<table class="table table-striped">
-    <thead>
-    <tr>
-        <th scope="col">#</th>
-        <th scope="col"><?=Yii::t('app', 'Information');?></th>
-        <th scope="col"><?=Yii::t('app', 'Date');?></th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr>
-        <th scope="row">1</th>
-        <td><?=Yii::t('app', 'Registration Status');?></td>
-        <td>
-            <?= $statusText ;?>
-        </td>
-    </tr>
-    <tr>
-        <th scope="row">2</th>
-        <td><?=Yii::t('app', 'Open Registration');?></td>
-        <td><?= DateHelper::formatDateTime($event->date_start);?></td>
-    </tr>
-    <tr>
-        <th scope="row">3</th>
-        <td><?=Yii::t('app', 'Closed');?></td>
-        <td><?= DateHelper::formatDateTime($event->date_end);?></td>
-    </tr>
-    </tbody>
-</table>
-
-
-
-
-
+<div class="table-responsive mb-4">
+    <table class="table table-striped table-borderless align-middle mb-0">
+        <caption class="visually-hidden"><?= Html::encode(Yii::t('frontend', 'Registration schedule (WIB)')) ?></caption>
+        <thead>
+            <tr>
+                <th scope="col">#</th>
+                <th scope="col"><?= Html::encode(Yii::t('frontend', 'Information')) ?></th>
+                <th scope="col"><?= Html::encode(Yii::t('frontend', 'Date')) ?></th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>1</td>
+                <th scope="row" class="fw-normal"><?= Html::encode(Yii::t('frontend', 'Registration Status')) ?></th>
+                <td><?= Html::encode($status) ?></td>
+            </tr>
+            <?php if ($startsAt !== null && $endsAt !== null): ?>
+                <tr>
+                    <td>2</td>
+                    <th scope="row" class="fw-normal"><?= Html::encode(Yii::t('frontend', 'Open Registration')) ?></th>
+                    <td class="text-nowrap"><?= Html::encode($startsAt->format('d-m-Y H:i:s')) ?></td>
+                </tr>
+                <tr>
+                    <td>3</td>
+                    <th scope="row" class="fw-normal"><?= Html::encode(Yii::t('frontend', 'Tutup')) ?></th>
+                    <td class="text-nowrap"><?= Html::encode($endsAt->format('d-m-Y H:i:s')) ?></td>
+                </tr>
+            <?php endif ?>
+        </tbody>
+    </table>
+</div>

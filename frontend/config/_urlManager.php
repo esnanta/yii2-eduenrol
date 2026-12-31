@@ -9,6 +9,16 @@ return [
     'rules' => [
         // Pages
         ['pattern' => 'page/<slug>', 'route' => 'page/view'],
+        [
+            'pattern' => 'site/about',
+            'route' => 'page/view',
+            'defaults' => ['slug' => 'about'],
+            'mode' => yii\web\UrlRule::PARSING_ONLY,
+        ],
+
+        // Legacy frontend sign-in URLs.
+        ['pattern' => 'user/login', 'route' => 'user/sign-in/login', 'mode' => yii\web\UrlRule::PARSING_ONLY],
+        ['pattern' => 'user/security/login', 'route' => 'user/sign-in/login', 'mode' => yii\web\UrlRule::PARSING_ONLY],
 
         // Articles
         ['pattern' => 'article/index', 'route' => 'article/index'],

@@ -14,15 +14,15 @@ Prerequisite: [preceding stage](11-enrollment-business-workflow.md) completed wi
 
 ### 12.1 Legacy inventory and frontend navigation
 
-- [ ] Confirm authorization, prerequisite evidence, required references, dev branch and preservation of maintainer changes.
-- [ ] Inventory public and authenticated menu items, hierarchy, ordering, labels, destinations, visibility conditions, public routes, pages, content, forms, login/access requirements and enrollment steps from main; map to current Starter Kit content, existing Modernize views and approved workflows. Identify missing destinations, legacy business rules and conflicts with approved dev behavior.
-- [ ] Restore the frontend menu structure from main using existing Modernize layouts in frontend/web/themes/modernize and existing navigation mechanisms where compatible. Map destinations to canonical dev routes; preserve guest/authenticated and permission-dependent visibility, including enrollment availability conditions. Report unavailable destinations rather than inventing routes or implementing later increments prematurely.
-- [ ] Review navigation source/diff, perform focused syntax-only lint, provide relevant maintainer browser checks and obtain approval before 12.2.
+- [x] Confirm authorization, prerequisite evidence, required references, dev branch and preservation of maintainer changes.
+- [x] Inventory public and authenticated menu items, hierarchy, ordering, labels, destinations, visibility conditions, public routes, pages, content, forms, login/access requirements and enrollment steps from main; map to current Starter Kit content, existing Modernize views and approved workflows. Identify missing destinations, legacy business rules and conflicts with approved dev behavior.
+- [x] Restore the frontend menu structure from main using existing Modernize layouts in frontend/web/themes/modernize and existing navigation mechanisms where compatible. Map destinations to canonical dev routes; preserve guest/authenticated and permission-dependent visibility, including enrollment availability conditions. Report unavailable destinations rather than inventing routes or implementing later increments prematurely.
+- [x] Review navigation source/diff, perform focused syntax-only lint, provide relevant maintainer browser checks and obtain approval before 12.2.
 
 ### 12.2 Public content and routes
 
-- [ ] Reuse and adapt supplied Modernize public views; preserve required URL compatibility and observable behavior. Reuse Starter Kit Page/content mechanisms, not duplicate legacy Page write paths.
-- [ ] Verify public destinations and navigation integration; report results and obtain maintainer approval before 12.3.
+- [x] Reuse and adapt supplied Modernize public views; preserve required URL compatibility and observable behavior. Reuse Starter Kit Page/content mechanisms, not duplicate legacy Page write paths.
+- [x] Verify public destinations and navigation integration; report results and obtain maintainer approval before 12.3.
 
 ### 12.3 Applicant registration and enrollment
 

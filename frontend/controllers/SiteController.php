@@ -3,7 +3,10 @@
 namespace frontend\controllers;
 
 use cheatsheet\Time;
+use common\models\project\AdmissionPeriod;
 use common\sitemap\UrlsIterator;
+use DateTimeImmutable;
+use DateTimeZone;
 use frontend\models\ContactForm;
 use Sitemaped\Element\Urlset\Urlset;
 use Sitemaped\Sitemap;
@@ -57,7 +60,18 @@ class SiteController extends Controller
      */
     public function actionIndex()
     {
-        return $this->render('index');
+        $period = AdmissionPeriod::find()->where(['is_active' => AdmissionPeriod::ENABLED])->one();
+        $zone = new DateTimeZone('Asia/Jakarta');
+        $now = new DateTimeImmutable('@' . time());
+        $startsAt = $period?->date_start ? new DateTimeImmutable($period->date_start, $zone) : null;
+        $endsAt = $period?->date_end ? new DateTimeImmutable($period->date_end, $zone) : null;
+
+        return $this->render('index', [
+            'now' => $now,
+            'startsAt' => $startsAt,
+            'endsAt' => $endsAt,
+            'registrationWindowOpen' => $period?->isWithinRegistrationWindow($now) ?? false,
+        ]);
     }
 
     /**
