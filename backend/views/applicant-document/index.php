@@ -33,7 +33,10 @@ CSS);
 ?>
 
 <div class="applicant-document-index">
-    <?= Html::a(Yii::t('backend', 'Back to applicant'), ['/applicant/view', 'id' => $this->context->parentApplicant->id]) ?>
+    <?= $this->render('/applicant/_navigation', [
+        'applicant' => $this->context->parentApplicant,
+        'section' => 'document',
+    ]) ?>
     <div class="card">
         <div class="card-header d-flex flex-wrap align-items-center">
             <?php if ($this->context->parentApplicant->isEditable() && Yii::$app->user->can('applicantDocument.create')): ?>

@@ -63,16 +63,7 @@ $this->params['breadcrumbs'][] = $this->title;
             <?php endif; ?>
         </div>
         <div class="card-body">
-            <?php foreach ([
-                'almamater' => ['applicantAlmamater.index', Yii::t('backend', 'Almamater')],
-                'family' => ['applicantFamily.index', Yii::t('backend', 'Family')],
-                'grade' => ['applicantGrade.index', Yii::t('backend', 'Grades')],
-                'document' => ['applicantDocument.index', Yii::t('backend', 'Documents')],
-            ] as $route => [$permission, $label]): ?>
-                <?php if (Yii::$app->user->can($permission)): ?>
-                    <?= Html::a($label, ['/applicant-' . $route . '/index', 'applicantId' => $model->id], ['class' => 'btn btn-outline-primary mb-2']) ?>
-                <?php endif; ?>
-            <?php endforeach; ?>
+            <?= $this->render('_navigation', ['applicant' => $model, 'section' => 'personal']) ?>
             <?php if (Yii::$app->user->can('applicantGrade.index')): ?>
                 <p><?= Html::encode(Yii::t('backend', 'Grade average: {average}', ['average' => $model->sumAverage()])) ?></p>
             <?php endif; ?>
