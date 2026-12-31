@@ -41,6 +41,7 @@ class SignupCest
             Assert::assertInstanceOf(User::class, $account);
             Assert::assertSame(User::STATUS_NOT_ACTIVE, (int) $account->status);
             Assert::assertNotNull($account->userProfile);
+            Assert::assertSame([User::ROLE_USER], array_keys(Yii::$app->authManager->getAssignments($account->id)));
 
             $mailer->off(BaseMailer::EVENT_BEFORE_SEND, $failDelivery);
             $I->amOnRoute('/user/sign-in/resend-email');
@@ -113,7 +114,10 @@ class SignupCest
         Assert::assertSame(User::STATUS_NOT_ACTIVE, (int) $user->status);
         Assert::assertNotNull($user->userProfile);
         $auth = Yii::$app->getAuthManager();
-        Assert::assertSame([], $auth->getAssignments($user->id));
+        $assignment = $auth->getAssignment(User::ROLE_USER, $user->id);
+        Assert::assertNotNull($assignment);
+        Assert::assertSame([User::ROLE_USER], array_keys($auth->getAssignments($user->id)));
+        Assert::assertFalse($auth->checkAccess($user->id, 'loginToBackend'));
 
         $I->amOnRoute('/user/default/index');
         $I->seeElement('#login-form');
@@ -128,28 +132,51 @@ class SignupCest
             'user_id' => $user->id,
             'type' => UserToken::TYPE_ACTIVATION,
         ]);
-        if (!Yii::$app->getModule('user')->enableEmailActivation) {
-            Assert::assertNull($token);
-            $oldToken = UserToken::create($user->id, UserToken::TYPE_ACTIVATION, 300);
-            $I->amOnRoute('/user/sign-in/activation', ['token' => $oldToken->token]);
-            $I->seeResponseCodeIs(404);
-            $I->amOnRoute('/user/sign-in/resend-email');
-            $I->seeResponseCodeIs(404);
-            $I->seeRecord(User::class, ['id' => $user->id, 'status' => User::STATUS_NOT_ACTIVE]);
-            Assert::assertSame([], $auth->getAssignments($user->id));
-            return;
-        }
-
         Assert::assertInstanceOf(UserToken::class, $token);
         $I->amOnRoute('/user/sign-in/activation', ['token' => $token->token]);
 
         $I->seeRecord(User::class, ['id' => $user->id, 'status' => User::STATUS_ACTIVE]);
         $I->dontSeeRecord(UserToken::class, ['token' => $token->token]);
         Assert::assertSame([User::ROLE_USER], array_keys($auth->getAssignments($user->id)));
+        Assert::assertEquals($assignment, $auth->getAssignment(User::ROLE_USER, $user->id));
         Assert::assertFalse($auth->checkAccess($user->id, 'loginToBackend'));
 
         $I->amOnRoute('/user/default/index');
         $I->seeResponseCodeIs(200);
         $I->seeElement('.user-profile-form');
+    }
+
+    public function signupCreatesAnActiveAccountWhenEmailActivationIsDisabled(FunctionalTester $I): void
+    {
+        DisposableDatabase::assertSeparate(Yii::$app->getDb());
+        $module = Yii::$app->getModule('user');
+        $previous = $module->enableEmailActivation;
+        $module->enableEmailActivation = false;
+        $email = 'signup-without-activation@example.test';
+
+        try {
+            SignupPage::openBy($I)->submit([
+                'username' => 'signup-without-activation',
+                'email' => $email,
+                'password' => 'test-signup-password',
+                'password_confirm' => 'test-signup-password',
+            ]);
+
+            $account = User::findOne(['email' => $email]);
+            Assert::assertInstanceOf(User::class, $account);
+            Assert::assertSame(User::STATUS_ACTIVE, (int) $account->status);
+            Assert::assertNotNull($account->userProfile);
+            Assert::assertSame([User::ROLE_USER], array_keys(Yii::$app->authManager->getAssignments($account->id)));
+            $I->dontSeeRecord(UserToken::class, [
+                'user_id' => $account->id,
+                'type' => UserToken::TYPE_ACTIVATION,
+            ]);
+            Assert::assertCount(0, $I->grabSentEmails());
+            $I->amOnRoute('/user/default/index');
+            $I->seeElement('.user-profile-form');
+            $I->dontSeeElement('#login-form');
+        } finally {
+            $module->enableEmailActivation = $previous;
+        }
     }
 }

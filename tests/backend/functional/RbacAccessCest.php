@@ -7,6 +7,7 @@ use common\models\project\Staff;
 use common\models\User;
 use common\models\UserToken;
 use PHPUnit\Framework\Assert;
+use tests\backend\_pages\LoginPage;
 use tests\backend\FunctionalTester;
 use tests\common\_support\DisposableDatabase;
 use Yii;
@@ -44,6 +45,25 @@ class RbacAccessCest
         $I->seeResponseCodeIs(403);
     }
 
+    public function inactiveAccountCannotLogInEvenWithBackendPermission(FunctionalTester $I): void
+    {
+        DisposableDatabase::assertSeparate(Yii::$app->getDb());
+        $account = new User([
+            'username' => 'inactive-backend',
+            'email' => 'inactive-backend@example.test',
+            'status' => User::STATUS_NOT_ACTIVE,
+        ]);
+        $account->setPassword('fixture-inactive-password');
+        Assert::assertTrue($account->save());
+        $account->afterSignup();
+        $auth = Yii::$app->authManager;
+        $auth->assign($auth->getPermission('loginToBackend'), $account->id);
+
+        LoginPage::openBy($I)->login($account->username, 'fixture-inactive-password');
+        $I->see('Incorrect username or password.', '.alert.alert-danger');
+        $I->dontSeeLink('Logout');
+    }
+
     public function administratorActivatesAPendingAccountWithTheDefaultRole(FunctionalTester $I): void
     {
         $I->amLoggedInAs(self::ADMINISTRATOR_ID);
@@ -61,14 +81,15 @@ class RbacAccessCest
         $token = UserToken::create($pending->id, UserToken::TYPE_ACTIVATION, 300);
 
         $auth = Yii::$app->getAuthManager();
-        Assert::assertSame([], $auth->getAssignments($pending->id));
+        Assert::assertSame([User::ROLE_USER], array_keys($auth->getAssignments($pending->id)));
+        $auth->revoke($auth->getRole(User::ROLE_USER), $pending->id);
 
         $I->sendAjaxPostRequest(Url::toRoute(['/user/update', 'id' => $pending->id]), [
             'UserForm' => [
                 'username' => $pending->username,
                 'email' => $pending->email,
                 'status' => User::STATUS_ACTIVE,
-                'roles' => [],
+                'roles' => '',
             ],
         ]);
 
@@ -76,6 +97,47 @@ class RbacAccessCest
         $I->dontSeeRecord(UserToken::class, ['token' => $token->token]);
         Assert::assertSame([User::ROLE_USER], array_keys($auth->getAssignments($pending->id)));
         Assert::assertFalse($auth->checkAccess($pending->id, 'loginToBackend'));
+    }
+
+    public function passwordUpdatesPreserveAssignmentsUnlessTheAdministratorChangesRoles(FunctionalTester $I): void
+    {
+        DisposableDatabase::assertSeparate(Yii::$app->getDb());
+        $I->amLoggedInAs(self::ADMINISTRATOR_ID);
+        $account = new User([
+            'username' => 'password-update',
+            'email' => 'password-update@example.test',
+            'status' => User::STATUS_ACTIVE,
+        ]);
+        $account->setPassword('fixture-original-password');
+        Assert::assertTrue($account->save());
+        $account->afterSignup();
+        $auth = Yii::$app->getAuthManager();
+        $permission = $auth->getPermission('loginToBackend');
+        Assert::assertNotNull($permission);
+        $auth->assign($permission, $account->id);
+
+        $url = Url::toRoute(['/user/update', 'id' => $account->id]);
+        $data = [
+            'username' => $account->username,
+            'email' => $account->email,
+            'status' => $account->status,
+        ];
+        $I->sendAjaxPostRequest($url, ['UserForm' => $data + ['password' => 'fixture-updated-password']]);
+        $account->refresh();
+        Assert::assertTrue($account->validatePassword('fixture-updated-password'));
+        Assert::assertNotNull($auth->getAssignment(User::ROLE_USER, $account->id));
+        Assert::assertNotNull($auth->getAssignment($permission->name, $account->id));
+
+        $I->sendAjaxPostRequest($url, ['UserForm' => $data + ['roles' => '', 'password' => 'fixture-cleared-roles']]);
+        $account->refresh();
+        Assert::assertTrue($account->validatePassword('fixture-cleared-roles'));
+        Assert::assertNull($auth->getAssignment(User::ROLE_USER, $account->id));
+        Assert::assertNotNull($auth->getAssignment($permission->name, $account->id));
+
+        $I->sendAjaxPostRequest($url, ['UserForm' => $data + ['roles' => [User::ROLE_MANAGER]]]);
+        Assert::assertNotNull($auth->getAssignment(User::ROLE_MANAGER, $account->id));
+        Assert::assertNull($auth->getAssignment(User::ROLE_USER, $account->id));
+        Assert::assertNotNull($auth->getAssignment($permission->name, $account->id));
     }
 
     public function administratorCannotDeleteAnAccountLinkedToStaff(FunctionalTester $I): void

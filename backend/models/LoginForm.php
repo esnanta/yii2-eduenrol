@@ -68,9 +68,7 @@ class LoginForm extends Model
     public function getUser()
     {
         if ($this->user === false) {
-            $this->user = User::find()
-                ->andWhere(['or', ['username' => $this->username], ['email' => $this->username]])
-                ->one();
+            $this->user = User::findByLogin($this->username);
         }
 
         return $this->user;

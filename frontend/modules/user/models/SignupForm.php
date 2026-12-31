@@ -83,10 +83,11 @@ class SignupForm extends Model
             return null;
         }
 
+        $requiresEmailActivation = Yii::$app->getModule('user')->enableEmailActivation;
         $user = new User();
         $user->username = $this->username;
         $user->email = $this->email;
-        $user->status = User::STATUS_NOT_ACTIVE;
+        $user->status = $requiresEmailActivation ? User::STATUS_NOT_ACTIVE : User::STATUS_ACTIVE;
         $user->setPassword($this->password);
         User::getDb()->transaction(static function () use ($user): void {
             if (!$user->save()) {
@@ -95,7 +96,7 @@ class SignupForm extends Model
 
             $user->afterSignup();
         });
-        if (Yii::$app->getModule('user')->enableEmailActivation) {
+        if ($requiresEmailActivation) {
             $this->activationEmailFailed = !(new ResendEmailForm(['email' => $user->email]))->sendEmail();
         }
 

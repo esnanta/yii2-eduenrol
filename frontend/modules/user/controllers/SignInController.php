@@ -149,9 +149,16 @@ class SignInController extends Controller
     public function actionSignup(): Response|string
     {
         $model = new SignupForm();
-        if ($model->load(Yii::$app->request->post()) && $model->signup()) {
-            $this->setActivationPendingFlash($model->activationEmailFailed);
-            return $this->goHome();
+        if ($model->load(Yii::$app->request->post())) {
+            $user = $model->signup();
+            if ($user !== null) {
+                if ((int) $user->status === User::STATUS_ACTIVE) {
+                    Yii::$app->user->login($user);
+                } else {
+                    $this->setActivationPendingFlash($model->activationEmailFailed);
+                }
+                return $this->goHome();
+            }
         }
 
         return $this->render('signup', [
@@ -192,7 +199,9 @@ class SignInController extends Controller
             }
 
             $user->refresh();
-            $user->assignDefaultRole();
+            if (Yii::$app->authManager->getRolesByUser($user->id) === []) {
+                $user->assignDefaultRole();
+            }
             UserToken::deleteAll(['user_id' => $user->id, 'type' => UserToken::TYPE_ACTIVATION]);
         });
         Yii::$app->getUser()->login($user);
@@ -326,17 +335,26 @@ class SignInController extends Controller
         $user->email = $email;
         $user->oauth_client = $client->getName();
         $user->oauth_client_user_id = ArrayHelper::getValue($attributes, 'id');
-        $user->status = User::STATUS_NOT_ACTIVE;
+        $requiresEmailActivation = $this->module->enableEmailActivation;
+        $user->status = $requiresEmailActivation ? User::STATUS_NOT_ACTIVE : User::STATUS_ACTIVE;
         $user->setPassword(Yii::$app->security->generateRandomString());
-        if ($user->save()) {
+        $saved = User::getDb()->transaction(static function () use ($user, $attributes, $client): bool {
+            if (!$user->save()) {
+                return false;
+            }
             $profileData = [];
             if ($client->getName() === 'facebook') {
                 $profileData['firstname'] = ArrayHelper::getValue($attributes, 'first_name');
                 $profileData['lastname'] = ArrayHelper::getValue($attributes, 'last_name');
             }
             $user->afterSignup($profileData);
-            $activationEmailFailed = $this->module->enableEmailActivation
-                && !new ResendEmailForm(['email' => $user->email])->sendEmail();
+            return true;
+        });
+        if ($saved) {
+            if (!$requiresEmailActivation) {
+                return Yii::$app->user->login($user, 3600 * 24 * 30);
+            }
+            $activationEmailFailed = !(new ResendEmailForm(['email' => $user->email]))->sendEmail();
             $this->setActivationPendingFlash($activationEmailFailed);
             return false;
         }

@@ -21,6 +21,7 @@ class UserForm extends Model
     public $roles;
 
     private $model;
+    private array $originalRoles = [];
 
     /**
      * @inheritdoc
@@ -80,10 +81,12 @@ class UserForm extends Model
         $this->email = $model->email;
         $this->status = $model->status;
         $this->model = $model;
-        $this->roles = ArrayHelper::getColumn(
-            Yii::$app->authManager->getRolesByUser($model->getId()),
-            'name'
-        );
+        $auth = Yii::$app->authManager;
+        $this->originalRoles = array_keys(array_intersect_key(
+            $auth->getRoles(),
+            $auth->getAssignments($model->getId()),
+        ));
+        $this->roles = $this->originalRoles;
         return $this->model;
     }
 
@@ -117,8 +120,10 @@ class UserForm extends Model
         $activatingAccount = !$isNewRecord
             && (int) $model->status === User::STATUS_NOT_ACTIVE
             && (int) $this->status === User::STATUS_ACTIVE;
+        // Yii submits an empty string for an unchecked checkbox list.
+        $roles = is_array($this->roles) ? array_unique($this->roles) : [];
 
-        return User::getDb()->transaction(function () use ($model, $isNewRecord, $activatingAccount): bool {
+        return User::getDb()->transaction(function () use ($model, $isNewRecord, $activatingAccount, $roles): bool {
             $model->username = $this->username;
             $model->email = $this->email;
             $model->status = $this->status;
@@ -132,14 +137,25 @@ class UserForm extends Model
             if ($isNewRecord) {
                 $model->afterSignup();
             }
-            $auth = Yii::$app->authManager;
-            $auth->revokeAll($model->getId());
-
-            foreach ((array) $this->roles as $role) {
-                $auth->assign($auth->getRole($role), $model->getId());
+            if ($roles !== $this->originalRoles) {
+                $auth = Yii::$app->authManager;
+                $availableRoles = $auth->getRoles();
+                $assignedRoles = array_keys(array_intersect_key(
+                    $availableRoles,
+                    $auth->getAssignments($model->getId()),
+                ));
+                foreach (array_diff($roles, $assignedRoles) as $name) {
+                    if (!isset($availableRoles[$name])) {
+                        throw new Exception('The selected role no longer exists.');
+                    }
+                    $auth->assign($availableRoles[$name], $model->getId());
+                }
+                foreach (array_diff($assignedRoles, $roles) as $name) {
+                    $auth->revoke($availableRoles[$name], $model->getId());
+                }
             }
             if ($activatingAccount) {
-                if (empty($this->roles)) {
+                if ($roles === []) {
                     $model->assignDefaultRole();
                 }
                 UserToken::deleteAll(['user_id' => $model->getId(), 'type' => UserToken::TYPE_ACTIVATION]);

@@ -260,9 +260,7 @@ class User extends ActiveRecord implements IdentityInterface
         $profile->load($profileData, '');
         $this->link('userProfile', $profile);
         $this->trigger(self::EVENT_AFTER_SIGNUP);
-        if ((int) $this->status === self::STATUS_ACTIVE) {
-            $this->assignDefaultRole();
-        }
+        $this->assignDefaultRole();
     }
 
     public function assignDefaultRole(): void
