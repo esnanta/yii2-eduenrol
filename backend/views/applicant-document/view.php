@@ -1,5 +1,6 @@
 <?php
 
+use common\models\project\ApplicantDocument;
 use yii\helpers\Html;
 use yii\widgets\DetailView;
 
@@ -35,6 +36,15 @@ $this->params['breadcrumbs'][] = $this->title;
             <?php endif; ?>
         </div>
         <div class="card-body">
+            <?php if (Yii::$app->user->can('applicantDocument.update', ['model' => $model])): ?>
+                <?= Html::beginForm(['review', 'id' => $model->id, 'applicantId' => $this->context->parentApplicant->id], 'post', ['class' => 'form-inline mb-3']) ?>
+                <?= Html::hiddenInput('verlock', (string) $model->verlock) ?>
+                <?= Html::label(Yii::t('backend', 'Document status'), 'review-document-status', ['class' => 'mr-2']) ?>
+                <?= Html::dropDownList('document_status', $model->document_status, ApplicantDocument::options('document_status'),
+                    ['id' => 'review-document-status', 'class' => 'form-control mr-2']) ?>
+                <?= Html::submitButton(Yii::t('backend', 'Save review'), ['class' => 'btn btn-primary']) ?>
+                <?= Html::endForm() ?>
+            <?php endif; ?>
             <?= DetailView::widget([
                 'model' => $model,
                 'options' => [
@@ -52,7 +62,8 @@ $this->params['breadcrumbs'][] = $this->title;
                         'attribute' => 'file_name',
                         'format' => 'raw',
                         'value' => $model->file_name && preg_match('/\A[a-f0-9]{32}\.pdf\z/', $model->file_name)
-                            ? Html::a(Yii::t('backend', 'Download PDF'), ['file', 'id' => $model->id, 'applicantId' => $this->context->parentApplicant->id])
+                            ? Html::a(Yii::t('backend', 'Preview PDF'), ['file', 'id' => $model->id, 'applicantId' => $this->context->parentApplicant->id, 'disposition' => 'inline'], ['class' => 'mr-2'])
+                                . Html::a(Yii::t('backend', 'Download PDF'), ['file', 'id' => $model->id, 'applicantId' => $this->context->parentApplicant->id])
                             : null,
                     ],
                     ['attribute' => 'document_status', 'value' => $model->enumLabel('document_status')],

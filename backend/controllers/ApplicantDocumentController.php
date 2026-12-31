@@ -10,6 +10,7 @@ use common\models\project\ApplicantDocument;
 use backend\models\search\ApplicantDocumentSearch;
 use yii\db\Exception;
 use yii\db\StaleObjectException;
+use yii\web\BadRequestHttpException;
 use yii\web\ConflictHttpException;
 use yii\web\ForbiddenHttpException;
 use yii\web\NotFoundHttpException;
@@ -33,6 +34,8 @@ class ApplicantDocumentController extends ApplicantRelatedController
                 'class' => VerbFilter::class,
                 'actions' => [
                     'delete' => ['post'],
+                    'review' => ['post'],
+                    'file' => ['get', 'head'],
                 ],
             ],
         ];
@@ -194,7 +197,7 @@ class ApplicantDocumentController extends ApplicantRelatedController
         throw new NotFoundHttpException(Yii::t('app', 'The requested page does not exist.'));
     }
 
-    public function actionFile(int $id): Response
+    public function actionFile(int $id, string $disposition = 'attachment'): Response
     {
         $model = $this->findModel($id);
         $this->checkAccess('applicantDocument.view', $model);
@@ -209,7 +212,32 @@ class ApplicantDocumentController extends ApplicantRelatedController
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         return $response->sendStreamAsFile($this->documentStorage()->readStream($name), 'applicant-document.pdf', [
             'mimeType' => 'application/pdf',
+            'inline' => $disposition === 'inline',
         ]);
+    }
+
+    public function actionReview(int $id): Response
+    {
+        $model = $this->findModel($id);
+        $this->checkAccess('applicantDocument.update', $model);
+        $request = Yii::$app->getRequest();
+        $this->requireExpectedVersion($model, $request->post('verlock'));
+        $status = $request->post('document_status');
+        if ((!is_int($status) && !is_string($status))
+            || !array_key_exists($status, ApplicantDocument::options('document_status'))) {
+            throw new BadRequestHttpException(Yii::t('backend', 'Invalid document status.'));
+        }
+
+        $model->document_status = (int) $status;
+        try {
+            if ($model->update(false, ['document_status']) === false) {
+                throw new ConflictHttpException(Yii::t('common', 'Unable to update the record.'));
+            }
+        } catch (StaleObjectException) {
+            throw new ConflictHttpException(Yii::t('common', 'The record has changed. Reload it before trying again.'));
+        }
+
+        return $this->redirect(['view', 'id' => $id, 'applicantId' => $this->parentApplicant->id]);
     }
 
     private function saveDocument(ApplicantDocument $model): bool
@@ -254,7 +282,10 @@ class ApplicantDocumentController extends ApplicantRelatedController
 
     private function documentStorage(): FilesystemOperator
     {
-        return (new LocalFlysystemBuilder(['path' => '@storage/runtime/applicant-documents']))->build();
+        $builder = new LocalFlysystemBuilder();
+        $builder->path = '@storage/runtime/applicant-documents';
+
+        return $builder->build();
     }
 
     private function referenceOptions(array $attributes): array

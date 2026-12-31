@@ -19,7 +19,12 @@ abstract class ApplicantRelatedController extends BaseController
             return false;
         }
 
-        $this->checkAccess($action->id === 'file' ? $this->permissionPrefix() . '.view' : $this->permissionPrefix() . '.' . $action->id);
+        $operation = match ($action->id) {
+            'file' => 'view',
+            'review' => 'update',
+            default => $action->id,
+        };
+        $this->checkAccess($this->permissionPrefix() . '.' . $operation);
         $this->checkAccess('applicant.view');
         $id = filter_var(Yii::$app->request->get('applicantId'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         $parent = $id === false ? null : Applicant::findOne($id);
