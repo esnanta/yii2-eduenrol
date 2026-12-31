@@ -1,0 +1,2 @@
+# Modernize views render through Yii, never as public files.
+Require all denied
