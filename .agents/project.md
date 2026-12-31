@@ -54,7 +54,7 @@ The existing Yii2 EduEnrol implementation in `main` is the authoritative referen
 - Authentication and authorization requirements from a business perspective.
 - Backend and frontend functionality and user-facing behavior.
 - Existing public URLs and API contracts, where applicable.
-- Existing Modernize Bootstrap 5 visual presentation and layouts.
+- Existing frontend Modernize Bootstrap 5 visual presentation and layouts, using the maintainer-supplied theme in `dev` as the presentation baseline.
 
 The completed implementation in `dev` must preserve functional equivalence with `main`, except for explicitly approved changes. Intermediate stages may be incomplete; record outstanding functionality and do not claim equivalence prematurely.
 
@@ -129,7 +129,7 @@ Use the approved EduEnrol database schema as the source of truth for model gener
 - Generate schema-owned Base Models from the database.
 - Preserve application-specific validation, behaviors, relations, query scopes, constants, scenarios, and business logic in application-owned models.
 - Generate project MVC foundations, including Models, Search Models, Controllers, and Views, through the project generator.
-- Reuse the master-data CRUD, transaction CRUD, and search generation conventions from Yii2 News, adapting templates to the approved Bootstrap 5 integration where necessary.
+- Reuse the master-data CRUD, transaction CRUD, and search generation conventions from Yii2 News, using Starter Kit Bootstrap 4 for backend views and Modernize Bootstrap 5 for frontend views where applicable.
 - For specialized workflows, generate the applicable foundation first, then implement business-specific behavior in application-owned files. If existing generator capabilities cannot support the required foundation, report the limitation and agree on an extension before bypassing generation.
 - Do not manually modify generated Base Models or overwrite application-owned files during routine regeneration.
 - Support dry-run and preserve existing files by default. Review generated changes before integration.
@@ -181,6 +181,8 @@ Place frontend MVC implementations under the corresponding `frontend/` directori
 
 Preserve original starter-kit modules wherever possible. Disable incompatible or unnecessary access paths rather than deleting original modules solely because the project does not use them.
 
+Before relocating, generating, or implementing MVC for each resource, inspect the relevant existing models, search models, controllers, views, routes, validation, permissions and workflows in read-only `main`, then compare the available implementation in `dev`. Reuse compatible code and adapt it to the approved schema, generator and Starter Kit conventions rather than recreating existing behavior. Recommend improvements with their rationale and impact in the response; obtain approval before changing business behavior or expanding scope.
+
 When relocating or implementing MVC files:
 
 - Preserve controller actions, workflows, validation, scenarios, and business rules.
@@ -194,18 +196,15 @@ Use services or shared components only when justified by existing business respo
 
 ## 9. Theme and Frontend Compatibility
 
-Preserve the existing Modernize Bootstrap 5 theme used by Yii2 EduEnrol in both backend and frontend. Standardize theme organization separately from application MVC using the following target locations:
-
-- `backend/web/themes/modernize/`
-- `frontend/web/themes/modernize/`
+Preserve the original Starter Kit backend, including AdminLTE, Bootstrap 4, layouts, assets, widgets and controller behavior. Integrate Modernize Bootstrap 5 exclusively into the frontend. Reuse the maintainer-supplied theme under `frontend/web/themes/modernize/`, especially its existing `views/` and `assets/` directories; adapt existing layouts and partials rather than redesigning them. Use `main` as the functional reference, not as a reason to overwrite the supplied theme.
 
 Use native Yii2 theme management, including `yii\base\Theme`, `pathMap`, `basePath`, `baseUrl`, layouts, and `yii\web\AssetBundle`.
 
-Keep application and CRUD views in their normal MVC directories. Keep theme-specific layouts, navigation, headers, footers, presentation assets, and necessary view overrides in the theme structure. Do not move all business views into the theme or place business logic in layouts or asset bundles.
+Keep application and CRUD views in their normal MVC directories. Keep theme-specific layouts, navigation, headers, footers, presentation assets, and necessary view overrides in the theme structure. Preserve the supplied legacy applicant theme views as presentation references until their approved functional stages; adapt them as needed without duplicating canonical MVC or activating incomplete workflows. Do not move all business views into the theme or place business logic, persistence writes, redirects or authorization enforcement in layouts or asset bundles.
 
 Preserve upstream Starter Kit controllers when integrating or changing themes. Use native Yii2 theme configuration, layout mapping, view overrides, widgets, and asset bundles to implement presentation changes. Any modification to upstream controller logic must be justified by a functional requirement and explicitly approved by the maintainer.
 
-Establish Bootstrap 5 compatibility before extensive CRUD view generation. Review ActiveForm, GridView, pagination, navigation, modal, and third-party widget compatibility. Prevent incompatible or duplicate Bootstrap CSS and JavaScript from loading on the same page. Do not globally replace starter-kit assets without evaluating the impact and obtaining required approval.
+Establish frontend Bootstrap 5 compatibility while retaining backend Bootstrap 4. Prefer the existing frontend `frontend/assets/B5AdminModernizeAsset.php` for Modernize; review its paths, dependencies and overlap with existing bundle configuration before consolidating assets. Keep Bootstrap and widget overrides application-local; do not introduce another Modernize bundle. Review ActiveForm, GridView, pagination, navigation, modal, and third-party widget compatibility. Prevent incompatible or duplicate Bootstrap CSS and JavaScript from loading on the same page. Do not globally replace starter-kit assets without evaluating the impact and obtaining required approval.
 
 Preserve existing visual presentation, layouts, navigation, public functionality, enrollment forms, and application workflows. Remove obsolete Dektrium-specific view mappings and adapt authentication views to the starter kit without reintroducing Dektrium.
 
@@ -283,7 +282,7 @@ The initial roadmap is:
 | 04 | Project Generator Integration |
 | 04.1 | Project Standardization Alignment |
 | 05 | Model Generation |
-| 06 | Modernize Theme and Bootstrap 5 Integration |
+| 06 | Frontend Modernize Theme and Bootstrap 5 Integration |
 | 07 | User and RBAC Integration |
 | 08 | Master Data Implementation |
 | 09 | Applicant Management |
@@ -378,13 +377,13 @@ Verification must prioritize:
 - Authentication and authorization compatibility.
 - Model, relationship, and persistence compatibility.
 - MVC functionality and generator consistency.
-- Modernize Bootstrap 5 presentation and asset compatibility.
+- Frontend Modernize Bootstrap 5 presentation and asset compatibility, and backend Starter Kit Bootstrap 4 preservation.
 - Starter-kit preservation.
 - Fresh-install compatibility and legacy upgrade compatibility if approved and applicable.
 
 ## Core Rule
 
-Preserve the business rules, data relationships, application workflows, and functional behavior of Yii2 EduEnrol. Standardize the database and MVC implementation, replace obsolete dependencies, preserve the Modernize Bootstrap 5 theme, and minimize modifications to the upstream Yii2 Starter Kit. Implement all changes incrementally.
+Preserve the business rules, data relationships, application workflows, and functional behavior of Yii2 EduEnrol. Standardize the database and MVC implementation, replace obsolete dependencies, preserve the frontend Modernize Bootstrap 5 theme and original Bootstrap 4 backend, and minimize modifications to the upstream Yii2 Starter Kit. Implement all changes incrementally.
 
 ## Approved Technical Changes
 
@@ -395,7 +394,7 @@ The following project-level decisions are approved:
 - Standardize legacy logical names `event` to `admission_period`, `asset` to `digital_asset`, and `asset_category` to `digital_asset_category` through the approved Stage 04 additive migration. Align their foreign-key columns (`event_id`, `asset_category_id`) with the new names. Preserve existing data, relationships, migration history and business semantics; do not rewrite applied Stage 03 migrations.
 - Remove Dektrium User and RBAC from the new implementation and adopt starter-kit authentication and native Yii2 RBAC.
 - Standardize MVC generation through `project/modules/generator/`, using Yii2 News as the engineering reference.
-- Preserve Modernize Bootstrap 5 and separate its theme management from application MVC using native Yii2 mechanisms.
+- Preserve Modernize Bootstrap 5 exclusively in the frontend using native Yii2 theme mechanisms; retain the original Starter Kit backend with AdminLTE and Bootstrap 4.
 - Implement existing business rules incrementally from `main`.
 - Use `sql/zttrhcuc_psb.sql` in `dev` as the authoritative legacy schema reference, with the approved technical adaptations described in this document.
 - Reuse the starter-kit Content Module instead of porting the overlapping legacy `Page` implementation. Adapt legacy content data to the starter-kit schema, preserving required content, business semantics, and public routes. Use Yii2 News `common/migrations/` as an engineering reference for the database adaptation. Do not introduce a duplicate Page write path; use the existing starter-kit content logical tables with the configured global prefix. Detailed data mappings and migration changes require maintainer approval.
