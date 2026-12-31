@@ -47,12 +47,13 @@ class UploadHelper extends Module
     /**
      * Casts `size` and `error` entries back to integers, including nested (multiple) uploads.
      */
-    private static function castFileInfo(array $files): array
+    private static function castFileInfo(array $files, bool $integerValues = false): array
     {
         foreach ($files as $key => $value) {
+            $cast = $integerValues || $key === 'size' || $key === 'error';
             if (is_array($value)) {
-                $files[$key] = self::castFileInfo($value);
-            } elseif (($key === 'size' || $key === 'error') && is_numeric($value)) {
+                $files[$key] = self::castFileInfo($value, $cast);
+            } elseif ($cast && is_numeric($value)) {
                 $files[$key] = (int) $value;
             }
         }

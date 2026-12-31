@@ -133,6 +133,7 @@ final class ApplicantManagementCest
         $I->amOnRoute('/applicant-grade/index', ['applicantId' => $parent->id]);
         $I->seeResponseCodeIs(200);
         $I->dontSeeRecord(ApplicantGrade::class, ['applicant_id' => $parent->id]);
+        Assert::assertSame(Yii::$app->formatter->asDecimal(0), $parent->sumAverage());
         $url = Url::toRoute(['/applicant-grade/create', 'applicantId' => $parent->id]);
         $data = ['semester_id' => $semester->id, 'course_id' => $course->id, 'grade' => '83.5'];
         $I->sendAjaxPostRequest($url, ['ApplicantGrade' => $data + ['applicant_id' => $other->id]]);
@@ -144,6 +145,17 @@ final class ApplicantManagementCest
         Assert::assertInstanceOf(ApplicantGrade::class, $grade);
         Assert::assertSame((int) $period->id, (int) $grade->admission_period_id);
         Assert::assertSame(Yii::$app->formatter->asDecimal(83.5), $parent->sumAverage());
+
+        $I->sendAjaxPostRequest($url, ['ApplicantGrade' => $data]);
+        Assert::assertSame(1, (int) ApplicantGrade::find()->andWhere(['applicant_id' => $parent->id])->count());
+        $zeroCourse = new Course(['title' => 'Zero grade course']);
+        Assert::assertTrue($zeroCourse->save());
+        $I->sendAjaxPostRequest($url, ['ApplicantGrade' => [
+            'semester_id' => $semester->id,
+            'course_id' => $zeroCourse->id,
+            'grade' => 0,
+        ]]);
+        Assert::assertSame(Yii::$app->formatter->asDecimal(41.75), $parent->sumAverage());
 
         $I->amOnRoute('/applicant-grade/view', ['applicantId' => $other->id, 'id' => $grade->id]);
         $I->seeResponseCodeIs(404);
@@ -168,7 +180,7 @@ final class ApplicantManagementCest
         $I->sendAjaxPostRequest($url, $data);
         $I->dontSeeRecord(ApplicantDocument::class, ['applicant_id' => $parent->id]);
         $file = $I->makeUploadFile('synthetic.pdf', "%PDF-1.4\n%%EOF\n", 'application/pdf');
-        $I->sendMultipartPost($url, $data, ['ApplicantDocument[file]' => $file]);
+        $I->sendMultipartPost($url, $data, ['ApplicantDocument' => ['file' => $file]]);
         $saved = $I->grabRecord(ApplicantDocument::class, ['applicant_id' => $parent->id]);
         Assert::assertInstanceOf(ApplicantDocument::class, $saved);
         Assert::assertMatchesRegularExpression('/\A[a-f0-9]{32}\.pdf\z/', $saved->file_name);
@@ -185,9 +197,45 @@ final class ApplicantManagementCest
             $I->sendMultipartPost(Url::toRoute(['/applicant-document/update', 'applicantId' => $parent->id, 'id' => $saved->id]), [
                 'ApplicantDocument' => ['document_id' => $document->id],
                 'verlock' => $saved->verlock,
-            ], ['ApplicantDocument[file]' => $invalid]);
+            ], ['ApplicantDocument' => ['file' => $invalid]]);
             $I->seeRecord(ApplicantDocument::class, ['id' => $saved->id, 'file_name' => $saved->file_name]);
             Assert::assertFileExists($path);
+
+            $route = '/applicant-document/review';
+            $params = ['applicantId' => $parent->id, 'id' => $saved->id];
+            $review = Url::toRoute([$route] + $params);
+            $I->amOnRoute($route, $params);
+            $I->seeResponseCodeIs(405);
+            $I->sendAjaxPostRequest($review, ['verlock' => $saved->verlock, 'document_status' => 99]);
+            $I->seeResponseCodeIs(400);
+            $I->sendAjaxPostRequest($review, ['verlock' => $saved->verlock, 'document_status' => ApplicantDocument::DOCUMENT_STATUS_APPROVED]);
+            $I->seeRecord(ApplicantDocument::class, ['id' => $saved->id, 'document_status' => ApplicantDocument::DOCUMENT_STATUS_APPROVED]);
+            $I->sendAjaxPostRequest($review, ['verlock' => $saved->verlock, 'document_status' => ApplicantDocument::DOCUMENT_STATUS_REJECTED]);
+            $I->seeResponseCodeIs(409);
+            $nextVersion = (int) $saved->verlock + 1;
+            $I->sendAjaxPostRequest($review, ['verlock' => $nextVersion, 'document_status' => ApplicantDocument::DOCUMENT_STATUS_REJECTED]);
+            $I->seeRecord(ApplicantDocument::class, ['id' => $saved->id, 'document_status' => ApplicantDocument::DOCUMENT_STATUS_REJECTED]);
+
+            $preview = ['applicantId' => $parent->id, 'id' => $saved->id, 'disposition' => 'inline'];
+            $I->amOnRoute('/applicant-document/file', $preview);
+            $I->seeResponseCodeIs(200);
+            Assert::assertStringStartsWith('inline;', Yii::$app->getResponse()->headers->get('Content-Disposition') ?? '');
+
+            $I->amLoggedInAs(2);
+            $I->sendAjaxPostRequest($review, ['verlock' => $nextVersion + 1, 'document_status' => ApplicantDocument::DOCUMENT_STATUS_PENDING]);
+            $I->seeResponseCodeIs(403);
+            $I->amOnRoute('/applicant-document/file', $preview);
+            $I->seeResponseCodeIs(403);
+
+            $I->amLoggedInAs(1);
+            $I->sendAjaxPostRequest(Url::toRoute(['/applicant-document/delete'] + $params), [
+                'verlock' => $nextVersion + 1,
+            ]);
+            $I->dontSeeRecord(ApplicantDocument::class, ['id' => $saved->id]);
+            Assert::assertTrue(ApplicantDocument::find()->deleted()->andWhere(['id' => $saved->id])->exists());
+            Assert::assertFileExists($path);
+            $I->amOnRoute('/applicant-document/file', $preview);
+            $I->seeResponseCodeIs(404);
         } finally {
             if (is_file($path)) {
                 unlink($path);
