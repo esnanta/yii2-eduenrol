@@ -20,7 +20,7 @@ Prerequisite: [preceding stage](09-applicant-management.md) completed with requi
 - [x] Prepare tests for parent ownership, cross-applicant access rejection, validation, file handling and atomicity where applicable.
 - [x] Run focused syntax-only lint, review source/diff, and report actual results and blockers.
 - [x] Provide all ready-to-run relevant tests in one fenced code block; separate configuration, setup, migration, generator and build commands by purpose and wait only for genuine dependencies. Review maintainer results.
-- [ ] Confirm acceptance criteria and stop; do not start the next stage.
+- [x] Confirm acceptance criteria and stop; do not start the next stage.
 
 ## Acceptance criteria
 
