@@ -13,6 +13,5 @@ class RbacAuthAssignmentFixture extends ActiveFixture
     public $dataFile = __DIR__ . '/data/rbac_auth_assignment.php';
     public $depends = [
         UserFixture::class,
-        RbacAuthItemFixture::class,
     ];
 }

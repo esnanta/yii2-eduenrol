@@ -8,9 +8,6 @@ use tests\common\fixtures\ArticleCategoryFixture;
 use tests\common\fixtures\ArticleFixture;
 use tests\common\fixtures\PageFixture;
 use tests\common\fixtures\RbacAuthAssignmentFixture;
-use tests\common\fixtures\RbacAuthItemChildFixture;
-use tests\common\fixtures\RbacAuthItemFixture;
-use tests\common\fixtures\RbacAuthRuleFixture;
 use tests\common\fixtures\UserFixture;
 use tests\common\fixtures\UserProfileFixture;
 use tests\common\fixtures\WidgetCarouselFixture;
@@ -102,18 +99,7 @@ class FixtureHelper extends Module
                 'class' => UserProfileFixture::class,
                 'dataFile' => '@tests/common/fixtures/data/user_profile.php',
             ],
-            'rbac_auth_rule' => [
-                'class' => RbacAuthRuleFixture::class,
-                'dataFile' => '@tests/common/fixtures/data/rbac_auth_rule.php',
-            ],
-            'rbac_auth_item' => [
-                'class' => RbacAuthItemFixture::class,
-                'dataFile' => '@tests/common/fixtures/data/rbac_auth_item.php',
-            ],
-            'rbac_auth_item_child' => [
-                'class' => RbacAuthItemChildFixture::class,
-                'dataFile' => '@tests/common/fixtures/data/rbac_auth_item_child.php',
-            ],
+            // Roles, rules and permissions come from migrations. Fixtures only assign them to test users.
             'rbac_auth_assignment' => [
                 'class' => RbacAuthAssignmentFixture::class,
                 'dataFile' => '@tests/common/fixtures/data/rbac_auth_assignment.php',
