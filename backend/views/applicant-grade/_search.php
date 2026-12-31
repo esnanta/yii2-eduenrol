@@ -1,0 +1,40 @@
+<?php
+
+use yii\bootstrap4\ActiveForm;
+use yii\helpers\Html;
+
+/**
+ * @var yii\web\View $this
+ * @var backend\models\search\ApplicantGradeSearch $model
+ * @var array $options
+ */
+
+$advancedValues = $model->getAttributes(['semester_id', 'grade', 'description']);
+$open = array_filter($advancedValues, static fn ($value): bool => $value !== null && $value !== '') !== [];
+?>
+
+<details class="p-3" <?= $open ? 'open' : '' ?>>
+    <summary><?= Html::encode(Yii::t('backend', 'Advanced search')) ?></summary>
+
+    <?php $form = ActiveForm::begin(['action' => ['index'], 'method' => 'get', 'options' => ['class' => 'mt-3']]); ?>
+    <?php foreach (['office_id', 'applicant_id', 'admission_period_id', 'course_id', 'title'] as $attribute): ?>
+        <?php if (is_scalar($model->$attribute) && $model->$attribute !== ''): ?>
+            <?= Html::activeHiddenInput($model, $attribute, ['id' => null]) ?>
+        <?php endif; ?>
+    <?php endforeach; ?>
+    <div class="row">
+        <div class="col-12 col-md-6 col-xl-4">
+            <?= $form->field($model, 'semester_id')->dropDownList($options['semester_id'], ['prompt' => '']) ?>
+        </div>
+        <div class="col-12 col-md-6 col-xl-4">
+            <?= $form->field($model, 'grade')->input('number', ['step' => '0.01']) ?>
+        </div>
+        <div class="col-12 col-md-6 col-xl-4">
+            <?= $form->field($model, 'description') ?>
+        </div>
+    </div>
+    <div class="d-flex flex-wrap align-items-center">
+        <?= Html::submitButton(Yii::t('backend', 'Search'), ['class' => 'btn btn-primary my-1 text-wrap']) ?>
+    </div>
+    <?php ActiveForm::end(); ?>
+</details>
