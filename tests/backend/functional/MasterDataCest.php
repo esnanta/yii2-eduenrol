@@ -2,6 +2,12 @@
 
 namespace tests\backend\functional;
 
+use common\models\project\ApplicantDocument;
+use common\models\project\ApplicantGrade;
+use common\models\project\Course;
+use common\models\project\DigitalAsset;
+use common\models\project\DigitalAssetCategory;
+use common\models\project\Document;
 use common\models\project\Employment;
 use common\models\project\Office;
 use common\models\project\Staff;
@@ -132,5 +138,29 @@ final class MasterDataCest
         $I->seeResponseCodeIs(409);
         $I->seeRecord(Employment::class, ['id' => $employment->id]);
         $I->seeRecord(Office::class, ['id' => $office->id]);
+    }
+
+    public function administratorCannotDeleteCatalogEntriesReferencedByHistoricalRows(FunctionalTester $I): void
+    {
+        $I->amLoggedInAs(self::ADMINISTRATOR_ID);
+        $I->amOnRoute('/course/index');
+        DisposableDatabase::assertSeparate(Yii::$app->getDb());
+
+        foreach ([
+            ['course', new Course(['title' => 'Stage 08 referenced course']), ApplicantGrade::class, 'course_id'],
+            ['document', new Document(['title' => 'Stage 08 referenced document']), ApplicantDocument::class, 'document_id'],
+            ['digital-asset-category', new DigitalAssetCategory(['title' => 'Stage 08 referenced category']), DigitalAsset::class, 'digital_asset_category_id'],
+        ] as [$route, $master, $referenceClass, $foreignKey]) {
+            Assert::assertTrue($master->save(), implode(', ', $master->getFirstErrors()));
+            $reference = new $referenceClass([$foreignKey => $master->id]);
+            Assert::assertTrue($reference->save(), implode(', ', $reference->getFirstErrors()));
+            Assert::assertSame(1, $reference->delete());
+
+            $I->sendAjaxPostRequest(Url::toRoute(["/$route/delete", 'id' => $master->id]), [
+                'verlock' => $master->verlock,
+            ]);
+            $I->seeResponseCodeIs(409);
+            $I->seeRecord($master::class, ['id' => $master->id]);
+        }
     }
 }

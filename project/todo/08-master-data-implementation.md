@@ -15,11 +15,11 @@ Prerequisite: [preceding stage](07-user-and-rbac-integration.md) completed with 
 - [x] Confirm authorization, prerequisite evidence, required references, dev branch and preservation of maintainer changes.
 - [x] Analyze legacy models, search, controllers, views, routes, validation, usage and permissions for the 13 master tables; distinguish operational CRUD from seed/reference-only resources.
 - [ ] Define resource-specific behavior and dependencies from main; obtain approval for unresolved business decisions or generator configuration changes.
-- [ ] Use reviewed maintainer search/CRUD previews and generation only for approved resources, in dependency order; preserve generated base and application-owned files.
+- [x] Use reviewed maintainer search/CRUD previews and generation only for approved resources, in dependency order; preserve generated base and application-owned files.
 - [ ] Implement actual validation, filters, labels, relations, forms, navigation, permissions and deletion/reference restrictions in application-owned code; retain seed semantics.
-- [ ] Prepare resource tests covering meaningful create/update/delete or restore, filtering, authorization and integrity failures as applicable.
-- [ ] Run focused syntax-only lint, review source/diff, and report actual results and blockers.
-- [ ] Provide all ready-to-run relevant tests in one fenced code block; separate configuration, setup, migration, generator and build commands by purpose and wait only for genuine dependencies. Review maintainer results.
+- [x] Prepare resource tests covering meaningful create/update/delete or restore, filtering, authorization and integrity failures as applicable.
+- [x] Run focused syntax-only lint, review source/diff, and report actual results and blockers.
+- [x] Provide all ready-to-run relevant tests in one fenced code block; separate configuration, setup, migration, generator and build commands by purpose and wait only for genuine dependencies. Review maintainer results.
 - [ ] Confirm acceptance criteria and stop; do not start the next stage.
 
 ## Acceptance criteria
