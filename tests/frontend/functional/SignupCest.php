@@ -81,7 +81,7 @@ class SignupCest
             'user_id' => $user->id,
             'type' => UserToken::TYPE_ACTIVATION,
         ]);
-        if (!Yii::$app->getModule('user')->shouldBeActivated) {
+        if (!Yii::$app->getModule('user')->enableEmailActivation) {
             Assert::assertNull($token);
             $oldToken = UserToken::create($user->id, UserToken::TYPE_ACTIVATION, 300);
             $I->amOnRoute('/user/sign-in/activation', ['token' => $oldToken->token]);
