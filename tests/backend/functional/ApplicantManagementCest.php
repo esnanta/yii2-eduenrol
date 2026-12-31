@@ -5,6 +5,9 @@ namespace tests\backend\functional;
 use common\models\project\AdmissionPeriod;
 use common\models\project\Applicant;
 use common\models\project\ApplicantGrade;
+use common\models\project\ApplicantAlmamater;
+use common\models\project\ApplicantFamily;
+use yii\base\Event;
 use common\models\project\ApplicantDocument;
 use common\models\project\Document;
 use common\models\project\Office;
@@ -88,18 +91,7 @@ final class ApplicantManagementCest
         Assert::assertTrue($period->save());
         $applicant = new Applicant(['office_id' => $office->id, 'admission_period_id' => $period->id]);
         Assert::assertTrue($applicant->save());
-        $course = new Course(['title' => 'Stage 10 fixture course']);
-        $semester = new Semester(['title' => 'Stage 10 fixture semester']);
-        Assert::assertTrue($course->save());
-        Assert::assertTrue($semester->save());
-        $grade = new ApplicantGrade([
-            'course_id' => $course->id,
-            'semester_id' => $semester->id,
-            'applicant_id' => $applicant->id,
-            'office_id' => $office->id,
-            'admission_period_id' => $period->id,
-        ]);
-        Assert::assertTrue($grade->save());
+        Assert::assertTrue($applicant->getApplicantGrades()->exists());
 
         $I->sendAjaxPostRequest(Url::toRoute(['/applicant/update', 'id' => $applicant->id]), [
             'verlock' => $applicant->verlock,
@@ -123,16 +115,18 @@ final class ApplicantManagementCest
         $course = new Course(['title' => 'Related grade course']);
         $semester = new Semester(['title' => 'Related grade semester']);
         Assert::assertTrue($period->save());
-        Assert::assertTrue($course->save());
         Assert::assertTrue($semester->save());
         $parent = new Applicant(['admission_period_id' => $period->id]);
         $other = new Applicant(['admission_period_id' => $period->id]);
         Assert::assertTrue($parent->save());
         Assert::assertTrue($other->save());
 
+        Assert::assertTrue($course->save());
+        $initialCount = (int) $parent->getApplicantGrades()->count();
+
         $I->amOnRoute('/applicant-grade/index', ['applicantId' => $parent->id]);
         $I->seeResponseCodeIs(200);
-        $I->dontSeeRecord(ApplicantGrade::class, ['applicant_id' => $parent->id]);
+        $I->dontSeeRecord(ApplicantGrade::class, ['applicant_id' => $parent->id, 'course_id' => $course->id]);
         Assert::assertSame(Yii::$app->formatter->asDecimal(0), $parent->sumAverage());
         $url = Url::toRoute(['/applicant-grade/create', 'applicantId' => $parent->id]);
         $data = ['semester_id' => $semester->id, 'course_id' => $course->id, 'grade' => '83.5'];
@@ -141,13 +135,13 @@ final class ApplicantManagementCest
         $I->sendAjaxPostRequest($url, ['ApplicantGrade' => $data + ['admission_period_id' => $period->id + 1]]);
         $I->seeResponseCodeIs(400);
         $I->sendAjaxPostRequest($url, ['ApplicantGrade' => $data]);
-        $grade = $I->grabRecord(ApplicantGrade::class, ['applicant_id' => $parent->id]);
+        $grade = $I->grabRecord(ApplicantGrade::class, ['applicant_id' => $parent->id, 'course_id' => $course->id]);
         Assert::assertInstanceOf(ApplicantGrade::class, $grade);
         Assert::assertSame((int) $period->id, (int) $grade->admission_period_id);
-        Assert::assertSame(Yii::$app->formatter->asDecimal(83.5), $parent->sumAverage());
+        Assert::assertSame(Yii::$app->formatter->asDecimal(round(83.5 / ($initialCount + 1), 2, PHP_ROUND_HALF_UP)), $parent->sumAverage());
 
         $I->sendAjaxPostRequest($url, ['ApplicantGrade' => $data]);
-        Assert::assertSame(1, (int) ApplicantGrade::find()->andWhere(['applicant_id' => $parent->id])->count());
+        Assert::assertSame($initialCount + 1, (int) $parent->getApplicantGrades()->count());
         $zeroCourse = new Course(['title' => 'Zero grade course']);
         Assert::assertTrue($zeroCourse->save());
         $I->sendAjaxPostRequest($url, ['ApplicantGrade' => [
@@ -155,7 +149,7 @@ final class ApplicantManagementCest
             'course_id' => $zeroCourse->id,
             'grade' => 0,
         ]]);
-        Assert::assertSame(Yii::$app->formatter->asDecimal(41.75), $parent->sumAverage());
+        Assert::assertSame(Yii::$app->formatter->asDecimal(round(83.5 / ($initialCount + 2), 2, PHP_ROUND_HALF_UP)), $parent->sumAverage());
 
         $I->amOnRoute('/applicant-grade/view', ['applicantId' => $other->id, 'id' => $grade->id]);
         $I->seeResponseCodeIs(404);
@@ -241,5 +235,86 @@ final class ApplicantManagementCest
                 unlink($path);
             }
         }
+    }
+
+    public function initializationPreservesExistingRowsAndDoesNotRunOnUpdate(FunctionalTester $I): void
+    {
+        DisposableDatabase::assertSeparate(Yii::$app->getDb());
+        $office = new Office(['title' => 'Applicant initialization office']);
+        $period = new AdmissionPeriod(['title' => 'Applicant initialization period']);
+        Assert::assertTrue($office->save());
+        Assert::assertTrue($period->save());
+        $applicant = new Applicant(['office_id' => $office->id, 'admission_period_id' => $period->id]);
+        Assert::assertTrue($applicant->save());
+        Assert::assertEqualsCanonicalizing([3, 4], $applicant->getApplicantAlmamaters()->select('educational_stage_id')->column());
+        Assert::assertEqualsCanonicalizing([1, 2, 3], $applicant->getApplicantFamilies()->select('family_type')->column());
+        Assert::assertFalse($applicant->getApplicantDocuments()->exists());
+
+        $courses = Course::find()->indexBy('id')->all();
+        $semesterIds = Semester::find()->select('id')->column();
+        $grades = $applicant->getApplicantGrades()->all();
+        Assert::assertCount(count($courses) * count($semesterIds), $grades);
+        $keys = [];
+        foreach ($grades as $grade) {
+            Assert::assertContains($grade->semester_id, $semesterIds);
+            Assert::assertArrayHasKey($grade->course_id, $courses);
+            Assert::assertArrayNotHasKey("$grade->course_id:$grade->semester_id", $keys);
+            $keys["$grade->course_id:$grade->semester_id"] = true;
+            Assert::assertSame($courses[$grade->course_id]->title, $grade->title);
+            Assert::assertSame(0.0, (float) $grade->grade);
+        }
+        foreach (array_merge($grades, $applicant->getApplicantFamilies()->all(), $applicant->getApplicantAlmamaters()->all()) as $child) {
+            Assert::assertSame((int) $applicant->id, (int) $child->applicant_id);
+            Assert::assertSame((int) $office->id, (int) $child->office_id);
+            Assert::assertSame((int) $period->id, (int) $child->admission_period_id);
+        }
+
+        $family = $applicant->getApplicantFamilies()->andWhere(['family_type' => ApplicantFamily::FAMILY_TYPE_FATHER])->one();
+        $family->title = 'Edited family member';
+        Assert::assertTrue($family->save());
+        $school = $applicant->getApplicantAlmamaters()->andWhere(['educational_stage_id' => 3])->one();
+        Assert::assertSame(1, $school->delete());
+        $applicant->addChildData();
+        Assert::assertSame(2, (int) $applicant->getApplicantAlmamaters()->withDeleted()->count());
+        Assert::assertSame(1, (int) $applicant->getApplicantAlmamaters()->count());
+        Assert::assertSame(3, (int) $applicant->getApplicantFamilies()->count());
+        Assert::assertSame(count($grades), (int) $applicant->getApplicantGrades()->count());
+        Assert::assertSame('Edited family member', ApplicantFamily::findOne($family->id)->title);
+
+        $newCourse = new Course(['title' => 'Added after applicant creation']);
+        Assert::assertTrue($newCourse->save());
+        $applicant->title = 'Updated applicant';
+        Assert::assertTrue($applicant->save());
+        Assert::assertFalse($applicant->getApplicantGrades()->andWhere(['course_id' => $newCourse->id])->exists());
+    }
+
+    public function creationRollsBackWhenAChildCannotBeSaved(FunctionalTester $I): void
+    {
+        DisposableDatabase::assertSeparate(Yii::$app->getDb());
+        $period = new AdmissionPeriod(['title' => 'Rollback test period']);
+        Assert::assertTrue($period->save());
+        $schoolCount = (int) ApplicantAlmamater::find()->withDeleted()->count();
+        $cancel = static function ($event): void {
+            $event->isValid = false;
+        };
+        Event::on(ApplicantFamily::class, ApplicantFamily::EVENT_BEFORE_INSERT, $cancel);
+        try {
+            $this->expectInitializationFailure($period->id);
+        } finally {
+            Event::off(ApplicantFamily::class, ApplicantFamily::EVENT_BEFORE_INSERT, $cancel);
+        }
+        $I->dontSeeRecord(Applicant::class, ['title' => 'Applicant rolled back']);
+        Assert::assertSame($schoolCount, (int) ApplicantAlmamater::find()->withDeleted()->count());
+    }
+
+    private function expectInitializationFailure(int $periodId): void
+    {
+        try {
+            (new Applicant(['title' => 'Applicant rolled back', 'admission_period_id' => $periodId]))->save();
+        } catch (\RuntimeException $exception) {
+            Assert::assertStringStartsWith('Unable to initialize ApplicantFamily:', $exception->getMessage());
+            return;
+        }
+        Assert::fail('Expected the child insert cancellation to roll back applicant creation.');
     }
 }
