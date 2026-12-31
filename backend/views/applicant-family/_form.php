@@ -1,7 +1,7 @@
 <?php
 
 use common\models\project\ApplicantFamily;
-
+use kartik\datetime\DateTimePicker;
 use yii\bootstrap4\ActiveForm;
 use yii\helpers\Html;
 
@@ -26,7 +26,9 @@ use yii\helpers\Html;
             <?= $form->field($model, 'title')->textInput(['maxlength' => true]) ?>
             <?= $form->field($model, 'identity_number')->textInput(['maxlength' => true]) ?>
             <?= $form->field($model, 'birth_place')->textInput(['maxlength' => true]) ?>
-            <?= $form->field($model, 'date_birth')->textInput(['placeholder' => 'YYYY-MM-DD HH:MM:SS']) ?>
+            <?= $form->field($model, 'date_birth')->widget(DateTimePicker::class, [
+                'pluginOptions' => ['format' => 'yyyy-mm-dd hh:ii:ss', 'autoclose' => true, 'minuteStep' => 1],
+            ]) ?>
             <?= $form->field($model, 'religion_id')->dropDownList($options['religion_id'], ['prompt' => '']) ?>
             <?= $form->field($model, 'educational_stage_id')->dropDownList($options['educational_stage_id'], ['prompt' => '']) ?>
             <?= $form->field($model, 'occupation_id')->dropDownList($options['occupation_id'], ['prompt' => '']) ?>

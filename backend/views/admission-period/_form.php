@@ -1,7 +1,7 @@
 <?php
 
 use common\models\project\AdmissionPeriod;
-
+use kartik\datetime\DateTimePicker;
 use yii\bootstrap4\ActiveForm;
 use yii\helpers\Html;
 
@@ -22,8 +22,12 @@ use yii\helpers\Html;
             <?php endif; ?>
 
             <?= $form->field($model, 'title')->textInput(['maxlength' => true]) ?>
-            <?= $form->field($model, 'date_start')->textInput(['placeholder' => 'YYYY-MM-DD HH:MM:SS']) ?>
-            <?= $form->field($model, 'date_end')->textInput(['placeholder' => 'YYYY-MM-DD HH:MM:SS']) ?>
+            <?= $form->field($model, 'date_start')->widget(DateTimePicker::class, [
+                'pluginOptions' => ['format' => 'yyyy-mm-dd hh:ii:ss', 'autoclose' => true, 'minuteStep' => 1],
+            ]) ?>
+            <?= $form->field($model, 'date_end')->widget(DateTimePicker::class, [
+                'pluginOptions' => ['format' => 'yyyy-mm-dd hh:ii:ss', 'autoclose' => true, 'minuteStep' => 1],
+            ]) ?>
             <?= $form->field($model, 'location')->textarea(['rows' => 6]) ?>
             <?= $form->field($model, 'content')->textarea(['rows' => 6]) ?>
             <?= $form->field($model, 'description')->textarea(['rows' => 6]) ?>

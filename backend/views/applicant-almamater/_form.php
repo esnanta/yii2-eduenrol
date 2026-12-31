@@ -1,7 +1,7 @@
 <?php
 
 use common\models\project\ApplicantAlmamater;
-
+use kartik\datetime\DateTimePicker;
 use yii\bootstrap4\ActiveForm;
 use yii\helpers\Html;
 
@@ -29,7 +29,9 @@ use yii\helpers\Html;
             <?= $form->field($model, 'educational_stage_id')->dropDownList($options['educational_stage_id'], ['prompt' => '']) ?>
             <?= $form->field($model, 'school_status')->dropDownList(ApplicantAlmamater::options('school_status'), ['prompt' => '']) ?>
             <?= $form->field($model, 'phone_number')->textInput(['maxlength' => true]) ?>
-            <?= $form->field($model, 'date_graduation')->textInput(['placeholder' => 'YYYY-MM-DD HH:MM:SS']) ?>
+            <?= $form->field($model, 'date_graduation')->widget(DateTimePicker::class, [
+                'pluginOptions' => ['format' => 'yyyy-mm-dd hh:ii:ss', 'autoclose' => true, 'minuteStep' => 1],
+            ]) ?>
             <?= $form->field($model, 'study_time_length')->input('number', ['step' => '1']) ?>
             <?= $form->field($model, 'tuition_payer')->dropDownList(ApplicantAlmamater::options('tuition_payer'), ['prompt' => '']) ?>
             <?= $form->field($model, 'certificate_serial_number')->textInput(['maxlength' => true]) ?>
