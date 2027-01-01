@@ -1,37 +1,19 @@
 <?php
 
-use common\models\Applicant;
-use kartik\widgets\ActiveForm;
-use kartik\widgets\FileInput;
+use common\models\project\Applicant;
+use yii\helpers\Html;
 
-/**
- * @var yii\web\View $this
- * @var Applicant $model
- * @var yii\widgets\ActiveForm $form
- */
+/** @var Applicant $model */
+/** @var bool $editable */
 ?>
-
-<div class="applicant-form">
-
-    <?php $form = ActiveForm::begin([
-        'type' => ActiveForm::TYPE_HORIZONTAL,
-        'options'=>['enctype'=>'multipart/form-data']
-    ]);
-
-    // your fileinput widget for single file upload
-    echo $form->field($model, 'image')->widget(FileInput::class, [
-        'options'=>['accept'=>'image/*'],
-        'pluginOptions'=>['allowedFileExtensions'=>['jpg','gif','png','jpeg']
-        ]]);
-
-    // render a delete image button
-    //    if (!$model->isNewRecord) {
-    //        echo Html::a('Delete', ['/product-image/delete'], ['class'=>'btn btn-danger']);
-    //    }
-    //
-    //    echo Html::submitButton($model->isNewRecord ? Yii::t('app', 'Create') : Yii::t('app', 'Update'),
-    //        ['class' => $model->isNewRecord ? 'btn btn-success' : 'btn btn-primary']
-    //    );
-    ActiveForm::end(); ?>
-
-</div>
+<?php if ($editable): ?>
+    <?= Html::beginForm(['photo-upload'], 'post', ['enctype' => 'multipart/form-data', 'id' => 'applicant-photo-form', 'class' => 'mt-3']) ?>
+    <?= Html::hiddenInput('verlock', $model->verlock) ?>
+    <?= Html::label(Yii::t('frontend', 'Change Photo'), 'applicant-photo', ['class' => 'form-label']) ?>
+    <?= Html::fileInput('photo', null, ['id' => 'applicant-photo', 'accept' => 'image/jpeg,image/png', 'required' => true, 'class' => 'form-control form-control-sm']) ?>
+    <small class="text-muted">JPG / PNG · 2 MB</small>
+    <?= Html::submitButton(Yii::t('frontend', 'Save Photo'), ['class' => 'btn btn-outline-primary btn-sm mt-2']) ?>
+    <?= Html::endForm() ?>
+<?php else: ?>
+    <?= Html::button(Yii::t('frontend', 'Change Photo'), ['class' => 'btn btn-outline-primary btn-sm mt-3', 'disabled' => true]) ?>
+<?php endif ?>

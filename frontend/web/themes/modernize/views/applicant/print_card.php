@@ -56,7 +56,11 @@ use yii\helpers\Html;
     <div class="row mb-4">
         <div class="col-3">
             <div class="border p-3">
-                <div class="text-center text-muted" style="min-height: 150px">Pasfoto</div>
+                <?php if ($applicant->hasPhoto()): ?>
+                    <?= Html::img(['/applicant/photo'], ['alt' => 'Pasfoto', 'class' => 'img-fluid', 'style' => 'width:112px;aspect-ratio:3/4;object-fit:cover']) ?>
+                <?php else: ?>
+                    <div class="text-center text-muted" style="min-height:150px">Pasfoto</div>
+                <?php endif ?>
             </div>
         </div>
         <div class="col-9">

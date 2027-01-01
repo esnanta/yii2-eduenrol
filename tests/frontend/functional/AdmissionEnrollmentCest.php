@@ -122,6 +122,13 @@ final class AdmissionEnrollmentCest
         $I->amOnRoute('/applicant/summary', ['id' => $otherApplicant->id]);
         $I->see($applicant->record_number);
         $I->dontSee($otherApplicant->record_number);
+        $I->amOnRoute('/applicant/view');
+        $I->seeElement('a#edit-applicant');
+        $I->seeElement('#applicant-photo-form');
+        $I->dontSeeElement('#applicant-edit-form');
+        $I->amOnRoute('/applicant/update');
+        $I->seeElement('#applicant-edit-form');
+        $I->amOnRoute('/applicant/summary');
         $printRoutes = ['print-card', 'print-card-achievement', 'print-document'];
         foreach ($printRoutes as $route) {
             $I->seeElement('button#' . $route . '[disabled]');
@@ -194,6 +201,13 @@ final class AdmissionEnrollmentCest
             $I->dontSeeElement('.left-sidebar');
             $I->dontSeeElement('form');
         }
+        $I->amOnRoute('/applicant/view');
+        $I->seeElement('button#edit-applicant[disabled]');
+        $I->dontSeeElement('#applicant-photo-form');
+        $I->amOnRoute('/applicant/update');
+        $I->seeResponseCodeIs(409);
+        $I->sendAjaxPostRequest(Url::toRoute(['/applicant/photo-upload']), ['verlock' => $applicant->verlock]);
+        $I->seeResponseCodeIs(409);
         $I->amOnRoute('/user/default/index');
         $I->seeLink('Summary');
         $I->dontSeeLink('Admission registration');

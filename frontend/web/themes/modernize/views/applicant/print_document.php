@@ -16,7 +16,11 @@ $this->title = 'Cetak Berkas - ' . $applicant->title;
         <?= Html::encode($applicant->admissionPeriod?->title) ?></h2>
     <div class="row my-3">
         <div class="col-3">
-            <div class="border p-3 text-center text-muted" style="min-height: 150px">Pasfoto</div>
+            <?php if ($applicant->hasPhoto()): ?>
+                    <?= Html::img(['/applicant/photo'], ['alt' => 'Pasfoto', 'class' => 'img-fluid', 'style' => 'width:112px;aspect-ratio:3/4;object-fit:cover']) ?>
+                <?php else: ?>
+                    <div class="text-center text-muted" style="min-height:150px">Pasfoto</div>
+                <?php endif ?>
         </div>
         <div class="col-9">
             <h3 class="h5">Reg: <?= Html::encode($applicant->record_number) ?> - <?= Html::encode($applicant->title) ?></h3>

@@ -47,6 +47,9 @@ class ApplicantController extends Controller
                     'enroll' => ['POST'],
                     'summary' => ['GET', 'HEAD'],
                     'view' => ['GET', 'HEAD', 'POST'],
+                    'update' => ['GET', 'HEAD', 'POST'],
+                    'photo' => ['GET', 'HEAD'],
+                    'photo-upload' => ['POST'],
                     'almamater' => ['GET', 'HEAD', 'POST'],
                     'family' => ['GET', 'HEAD', 'POST'],
                     'grades' => ['GET', 'HEAD'],
@@ -131,7 +134,33 @@ class ApplicantController extends Controller
     public function actionView(): Response|string
     {
         $applicant = $this->ownedApplicant();
-        return $this->editProfile($applicant, $applicant, 'applicant/view', Yii::t('frontend', 'Profile'), [
+        if (Yii::$app->request->isPost) {
+            return $this->updateApplicant($applicant);
+        }
+
+        return $this->render(self::VIEWS . 'applicant/view', [
+            'model' => $applicant,
+            'fields' => $this->profileFields(),
+            'editable' => $applicant->isEditable(),
+        ]);
+    }
+
+    public function actionUpdate(): Response|string
+    {
+        return $this->updateApplicant($this->ownedApplicant());
+    }
+
+    private function updateApplicant(Applicant $applicant): Response|string
+    {
+        $this->requireEditable($applicant);
+
+        return $this->editProfile($applicant, $applicant, 'applicant/update',
+            Yii::t('frontend', 'Profile'), $this->profileFields(), ['view']);
+    }
+
+    private function profileFields(): array
+    {
+        return [
             'title' => 'text', 'nick_name' => 'text', 'identity_number' => 'text',
             'family_card_number' => 'text', 'birth_certificate_number' => 'text',
             'birth_place' => 'text', 'date_birth' => 'date',
@@ -146,7 +175,86 @@ class ApplicantController extends Controller
             'number_of_sibling' => 'text', 'number_of_step_sibling' => 'text', 'number_of_dependent' => 'text',
             'native_language' => 'text', 'hobby' => 'text', 'illness' => 'text', 'disability' => 'text',
             'description' => 'textarea',
-        ], ['view']);
+        ];
+    }
+
+    public function actionPhoto(): Response
+    {
+        $applicant = $this->ownedApplicant();
+        $name = $applicant->file_name;
+        if (!Applicant::isPhotoName($name) || !Applicant::photoStorage()->fileExists($name)) {
+            throw new NotFoundHttpException();
+        }
+
+        $response = Yii::$app->response;
+        $response->headers->set('X-Content-Type-Options', 'nosniff');
+        return $response->sendStreamAsFile(Applicant::photoStorage()->readStream($name), $name, [
+            'mimeType' => str_ends_with($name, '.png') ? 'image/png' : 'image/jpeg',
+            'inline' => true,
+        ]);
+    }
+
+    public function actionPhotoUpload(): Response
+    {
+        $name = null;
+        $oldName = null;
+        $storage = Applicant::photoStorage();
+        try {
+            Applicant::getDb()->transaction(function () use (&$name, &$oldName, $storage): void {
+                $applicant = $this->ownedApplicant(true);
+                $this->requireEditable($applicant);
+                $this->requireVersion($applicant, Yii::$app->request->post('verlock'));
+                $file = UploadedFile::getInstanceByName('photo');
+                $validator = new \\yii\\validators\\ImageValidator([
+                    'extensions' => ['jpg', 'jpeg', 'png'],
+                    'mimeTypes' => ['image/jpeg', 'image/png'],
+                    'maxSize' => 2097152,
+                    'maxWidth' => 4096,
+                    'maxHeight' => 4096,
+                    'skipOnEmpty' => false,
+                ]);
+                if (!$validator->validate($file, $error)) {
+                    throw new BadRequestHttpException($error);
+                }
+                $extension = strtolower($file->extension) === 'png' ? 'png' : 'jpg';
+                $name = bin2hex(random_bytes(16)) . '.' . $extension;
+                $oldName = $applicant->file_name;
+                $stream = fopen($file->tempName, 'rb');
+                if ($stream === false) {
+                    throw new BadRequestHttpException(Yii::t('frontend', 'Unable to read photo.'));
+                }
+                try {
+                    $storage->writeStream($name, $stream);
+                } finally {
+                    fclose($stream);
+                }
+                $applicant->file_name = $name;
+                if (!$applicant->save(false, ['file_name'])) {
+                    throw new ConflictHttpException(Yii::t('frontend', 'Unable to save photo.'));
+                }
+            });
+        } catch (\\Throwable $exception) {
+            if ($name !== null) {
+                try {
+                    $storage->delete($name);
+                } catch (\\Throwable $cleanupError) {
+                    Yii::error($cleanupError, __METHOD__);
+                }
+            }
+            if ($exception instanceof StaleObjectException) {
+                throw new ConflictHttpException(Yii::t('frontend', 'The record has changed. Reload it before trying again.'));
+            }
+            throw $exception;
+        }
+        if (Applicant::isPhotoName($oldName)) {
+            try {
+                $storage->delete($oldName);
+            } catch (\\Throwable $exception) {
+                Yii::error($exception, __METHOD__);
+            }
+        }
+        $this->flashSuccess(Yii::t('frontend', 'Photo saved successfully.'));
+        return $this->redirect(['view'], 303);
     }
 
     public function actionAlmamater(int $edu): Response|string

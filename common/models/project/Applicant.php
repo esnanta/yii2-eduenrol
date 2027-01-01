@@ -249,6 +249,24 @@ class Applicant extends BaseApplicant
         });
     }
 
+    public static function photoStorage(): \\League\\Flysystem\\FilesystemOperator
+    {
+        $builder = new \\common\\components\\filesystem\\LocalFlysystemBuilder();
+        $builder->path = '@storage/runtime/applicant-photos';
+
+        return $builder->build();
+    }
+
+    public static function isPhotoName(?string $name): bool
+    {
+        return $name !== null && preg_match('/\\A[a-f0-9]{32}\\.(?:jpg|png)\\z/', $name) === 1;
+    }
+
+    public function hasPhoto(): bool
+    {
+        return self::isPhotoName($this->file_name) && self::photoStorage()->fileExists($this->file_name);
+    }
+
     public function isEditable(): bool
     {
         return (int) $this->final_status === self::FINAL_STATUS_OPEN
