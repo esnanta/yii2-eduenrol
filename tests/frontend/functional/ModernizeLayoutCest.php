@@ -2,7 +2,6 @@
 
 namespace tests\frontend\functional;
 
-use common\models\WidgetCarouselItem;
 use PHPUnit\Framework\Assert;
 use tests\frontend\FunctionalTester;
 use Yii;
@@ -11,19 +10,12 @@ final class ModernizeLayoutCest
 {
     public function homeLoadsOneBootstrapSetAndKeepsPublicNavigation(FunctionalTester $I): void
     {
-        $carouselItem = ['id' => 1];
-        $assetUrl = $I->grabRecord(WidgetCarouselItem::class, $carouselItem)->asset_url;
-
         $I->amOnRoute('/site/index');
         $I->seeResponseCodeIs(200);
         $I->seeElement('#main-wrapper .left-sidebar');
-        $I->seeLink('About');
-        $I->seeLink('Articles');
-        $I->seeLink('Contact');
+        $I->seeLink('Rumah');
         $I->seeLink('Login');
-        $I->seeLink('Signup');
-        $I->seeElement('.carousel .carousel-item.active img');
-        Assert::assertSame($assetUrl, $I->grabRecord(WidgetCarouselItem::class, $carouselItem)->asset_url);
+        $I->dontSeeLink('Pendaftaran PSB');
         $this->seeModernizeAssets($I);
     }
 
@@ -80,7 +72,7 @@ final class ModernizeLayoutCest
         $I->dontSeeLink('Signup');
         $I->dontSeeLink('Backend');
         $I->dontSeeElement('#sidebarnav a[href*="applicant"]');
-        $I->click('Settings', '#sidebarnav');
+        $I->click('Settings', '.app-header');
         $I->seeResponseCodeIs(200);
         $I->seeElement('#main-wrapper .user-profile-form');
         $this->seeModernizeAssets($I);

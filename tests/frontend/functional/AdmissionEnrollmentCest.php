@@ -43,6 +43,11 @@ final class AdmissionEnrollmentCest
         Assert::assertFalse(Applicant::find()->where(['user_id' => $user->id])->exists());
 
         $I->amLoggedInAs((int) $user->id);
+        $I->amOnRoute('/user/default/index');
+        $I->seeLink('Pendaftaran PSB');
+        $I->dontSeeLink('Register');
+        $I->click('Pendaftaran PSB', '#sidebarnav');
+        $I->seeElement('#admission-enrollment-form');
         $I->amOnRoute('/applicant/enroll');
         $I->seeResponseCodeIs(405);
         $I->amOnRoute('/site/index');
@@ -63,6 +68,7 @@ final class AdmissionEnrollmentCest
 
         $I->amOnRoute('/site/index');
         $I->seeLink('PSB');
+        $I->dontSeeLink('Pendaftaran PSB');
         $I->see($applicant->record_number, '#psb');
         $I->dontSeeElement('#admission-enrollment-form');
         $this->createPeriod('-2 hours', '+2 hours');
@@ -80,6 +86,8 @@ final class AdmissionEnrollmentCest
 
         foreach ([['+1 day', '+2 days'], ['-2 days', '-1 day']] as [$start, $end]) {
             $this->createPeriod($start, $end);
+            $I->amOnRoute('/user/default/index');
+            $I->dontSeeLink('Pendaftaran PSB');
             $I->amOnRoute('/site/index');
             $I->dontSeeElement('#admission-enrollment-form');
             $I->sendAjaxPostRequest($url);
@@ -152,6 +160,16 @@ final class AdmissionEnrollmentCest
         $I->sendAjaxPostRequest(Url::toRoute(['/applicant/final']), ['verlock' => $version]);
         Assert::assertTrue($applicant->refresh());
         Assert::assertSame(Applicant::FINAL_STATUS_FINALIZED, (int) $applicant->final_status);
+        $I->amOnRoute('/user/default/index');
+        $I->seeLink('PSB');
+        $I->dontSeeLink('Pendaftaran PSB');
+        foreach ([Applicant::APPROVAL_STATUS_APPROVED, Applicant::APPROVAL_STATUS_REJECTED] as $status) {
+            Assert::assertTrue($applicant->changeApprovalStatus($status, (int) $other->id));
+            $I->amOnRoute('/user/default/index');
+            $I->seeLink('PSB');
+            $I->dontSeeLink('Pendaftaran PSB');
+            Assert::assertTrue($applicant->changeApprovalStatus(Applicant::APPROVAL_STATUS_PENDING, (int) $other->id));
+        }
         $I->sendAjaxPostRequest(Url::toRoute(['/applicant/final']), ['verlock' => $applicant->verlock]);
         $I->seeResponseCodeIs(409);
         $I->amOnRoute('/applicant/document-create');
