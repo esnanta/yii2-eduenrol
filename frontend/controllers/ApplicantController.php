@@ -220,6 +220,9 @@ class ApplicantController extends Controller
 
     public function beforeAction($action): bool
     {
+        if ($action->id === 'photo-upload') {
+            Yii::$app->response->format = Response::FORMAT_HTML;
+        }
         if (!parent::beforeAction($action)) {
             return false;
         }
@@ -237,6 +240,7 @@ class ApplicantController extends Controller
                 if (count($files) !== 1 || UploadRules::isExecutableName($files[0]->name)) {
                     throw new BadRequestHttpException();
                 }
+                Yii::$app->response->format = Response::FORMAT_JSON;
             } else {
                 $path = Yii::$app->request->get('path');
                 if (!is_string($path) || !Applicant::isPhotoName($path) || $path === $applicant->file_name) {

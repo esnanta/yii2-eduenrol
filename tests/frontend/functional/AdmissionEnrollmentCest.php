@@ -209,6 +209,7 @@ final class AdmissionEnrollmentCest
         $I->sendAjaxPostRequest(Url::toRoute(['/applicant/photo-save']), ['verlock' => $applicant->verlock]);
         $I->seeResponseCodeIs(409);
         $I->amOnRoute('/user/default/index');
+        $I->seeResponseCodeIs(200);
         $I->seeLink('Summary');
         $I->dontSeeLink('Admission registration');
         foreach ([Applicant::APPROVAL_STATUS_APPROVED, Applicant::APPROVAL_STATUS_REJECTED] as $status) {
@@ -370,6 +371,7 @@ final class AdmissionEnrollmentCest
             Assert::assertTrue($applicant->refresh());
             Assert::assertSame($name, $applicant->file_name);
             $I->amOnRoute('/applicant/print-card');
+            $I->seeResponseCodeIs(200);
             $I->seeElement('img[src*="applicant/photo"]');
         } finally {
             if (Applicant::isPhotoName($name)) {

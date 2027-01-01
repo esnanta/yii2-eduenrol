@@ -13,7 +13,9 @@ use yii\helpers\Html;
 $asset = B5AdminModernizeAsset::register($this);
 $flash = Yii::$app->session->getFlash('alert');
 $user = Yii::$app->user;
-$applicantPrint = $this->params['applicantPrint'] ?? false;
+$applicantPrint = Yii::$app->controller->id === 'applicant'
+    && in_array(Yii::$app->controller->action->id, ['print-card', 'print-card-achievement', 'print-document'], true)
+    && ($this->params['applicantPrint'] ?? false);
 if (!$applicantPrint && Yii::$app->response->statusCode < 400) {
     $applicant = $user->isGuest ? null : Applicant::find()->withDeleted()
         ->where(['user_id' => $user->id])->orderBy(['id' => SORT_ASC])->one();
