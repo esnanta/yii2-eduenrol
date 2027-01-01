@@ -13,9 +13,9 @@ final class ModernizeLayoutCest
         $I->amOnRoute('/site/index');
         $I->seeResponseCodeIs(200);
         $I->seeElement('#main-wrapper .left-sidebar');
-        $I->seeLink('Rumah');
+        $I->seeLink('Home');
         $I->seeLink('Login');
-        $I->dontSeeLink('Pendaftaran PSB');
+        $I->dontSeeLink('Admission registration');
         $this->seeModernizeAssets($I);
     }
 
