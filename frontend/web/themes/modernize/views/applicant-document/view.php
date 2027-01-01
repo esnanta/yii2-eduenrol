@@ -1,81 +1,42 @@
 <?php
 
-use kartik\select2\Select2;
+use yii\bootstrap5\ActiveForm;
 use yii\helpers\Html;
-use kartik\detail\DetailView;
-use kartik\datecontrol\DateControl;
 
-/**
- * @var yii\web\View $this
- * @var common\models\ApplicantDocument $model
- */
+/** @var yii\web\View $this */
+/** @var common\models\project\ApplicantDocument $model */
+/** @var string $title */
+/** @var bool $editable */
 
-$this->title = $model->title;
-$this->params['breadcrumbs'][] = ['label' => Yii::t('app', 'Applicant Documents'), 'url' => ['index']];
+$this->title = $title;
+$this->params['breadcrumbs'][] = ['label' => 'PSB', 'url' => ['/applicant/summary']];
+$this->params['breadcrumbs'][] = ['label' => 'Dokumen', 'url' => ['documents']];
 $this->params['breadcrumbs'][] = $this->title;
-$create = Html::a('<i class="fas fa-plus"></i>', ['create'], ['class' => 'button pull-right', 'style' => 'color:#333333;padding:0 5px']);
-
 ?>
-<div class="applicant-document-view">
-
-    <?= DetailView::widget([
-            'model' => $model,
-            'condensed' => false,
-            'hover' => true,
-            'mode' => Yii::$app->request->get('edit') == 't' ? DetailView::MODE_EDIT : DetailView::MODE_VIEW,
-            'panel' => [
-                    'heading' => $this->title . $create,
-                    'type' => DetailView::TYPE_DEFAULT,
-            ],
-            'attributes' => [
-                    [
-                            'attribute' => 'event_id',
-                            'label' => 'Kegiatan',
-                            'value' => ($model->event_id != null) ? $model->event->title : '',
-                            'type' => DetailView::INPUT_SELECT2,
-                            'options' => ['id' => 'event_id', 'prompt' => '', 'disabled' => true],
-                            'items' => $eventList,
-                            'widgetOptions' => [
-                                    'class' => Select2::class,
-                                    'data' => $eventList,
-                            ],
-                        //'valueColOptions'=>['style'=>'width:30%']
-                    ],
-                    [
-                            'attribute' => 'applicant_id',
-                            'value' => ($model->applicant_id != null) ? $model->applicant->title : '',
-                            'type' => DetailView::INPUT_SELECT2,
-                            'options' => ['id' => 'applicant_id', 'prompt' => '', 'disabled' => true],
-                            'items' => $applicantList,
-                            'widgetOptions' => [
-                                    'class' => Select2::class,
-                                    'data' => $applicantList,
-                            ],
-                        //'valueColOptions'=>['style'=>'width:30%']
-                    ],
-                    'title',
-                    [
-                            'attribute' => 'file_name',
-                            'displayOnly' => true,
-                    ],
-                    [
-                            'label' => 'Dokumen',
-                            'format' => 'raw',
-                            'value' => $model->file_name ?
-                                    Html::a(
-                                            '<i class="fas fa-download"></i> Download',
-                                            $model->fileUrl,
-                                            ['target' => '_blank', 'class' => 'btn btn-sm btn-primary']
-                                    )
-                                    . '<br><br>'
-                                    . '<iframe src="' . $model->fileUrl . '" width="100%" height="500px"></iframe>'
-                                    : '-',
-                    ],
-            ],
-            'deleteOptions' => [
-                    'url' => ['delete', 'id' => $model->id],
-            ],
-            'enableEditMode' => true,
-    ]) ?>
-
+<div class="card">
+    <div class="card-body">
+        <h1 class="h4"><?= Html::encode($title) ?></h1>
+        <p><?= Html::encode($model->enumLabel('document_status')) ?></p>
+        <?php if ($model->file_name): ?>
+            <?= Html::a('Unduh PDF', ['document-file', 'id' => $model->id], ['class' => 'btn btn-outline-primary mb-3']) ?>
+        <?php endif ?>
+        <?php if ($editable): ?>
+            <?php $form = ActiveForm::begin(['id' => 'applicant-document-details-form']); ?>
+            <?= Html::hiddenInput('verlock', $model->verlock) ?>
+            <?= $form->errorSummary($model) ?>
+            <?= $form->field($model, 'title')->textInput() ?>
+            <?= $form->field($model, 'description')->textarea(['rows' => 3]) ?>
+            <?= Html::submitButton('Simpan', ['class' => 'btn btn-primary']) ?>
+            <?php ActiveForm::end() ?>
+            <?= Html::a('Hapus dokumen', ['document-delete', 'id' => $model->id], [
+                'class' => 'btn btn-outline-danger mt-3',
+                'data-method' => 'post',
+                'data-params' => ['verlock' => $model->verlock],
+                'data-confirm' => 'Hapus dokumen ini?',
+            ]) ?>
+        <?php else: ?>
+            <p><?= Html::encode($model->title) ?></p>
+            <p><?= Html::encode($model->description) ?></p>
+        <?php endif ?>
+    </div>
 </div>

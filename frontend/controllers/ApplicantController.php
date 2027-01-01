@@ -2,27 +2,60 @@
 
 namespace frontend\controllers;
 
+use common\base\BaseActiveRecord;
 use common\models\project\AdmissionPeriod;
 use common\models\project\Applicant;
+use common\models\project\ApplicantAlmamater;
+use common\models\project\ApplicantDocument;
+use common\models\project\ApplicantFamily;
+use common\models\project\Document;
+use common\models\project\EducationalStage;
+use common\models\project\Income;
+use common\models\project\Occupation;
+use common\models\project\Religion;
+use common\models\project\Residence;
+use common\models\project\Semester;
+use common\models\project\Transportation;
 use common\models\User;
 use DateTimeImmutable;
 use Yii;
+use yii\db\StaleObjectException;
 use yii\filters\AccessControl;
 use yii\filters\VerbFilter;
+use yii\validators\DateValidator;
+use yii\web\BadRequestHttpException;
 use yii\web\ConflictHttpException;
 use yii\web\Controller;
 use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
 use yii\web\Response;
 use yii\web\ServerErrorHttpException;
+use yii\web\UploadedFile;
 
 class ApplicantController extends Controller
 {
+    private const VIEWS = '@frontend/web/themes/modernize/views/';
+
     public function behaviors(): array
     {
         return [
             'verbs' => [
                 'class' => VerbFilter::class,
-                'actions' => ['enroll' => ['POST']],
+                'actions' => [
+                    'enroll' => ['POST'],
+                    'summary' => ['GET', 'HEAD'],
+                    'view' => ['GET', 'HEAD', 'POST'],
+                    'almamater' => ['GET', 'HEAD', 'POST'],
+                    'family' => ['GET', 'HEAD', 'POST'],
+                    'grades' => ['GET', 'HEAD'],
+                    'grade' => ['GET', 'HEAD', 'POST'],
+                    'documents' => ['GET', 'HEAD'],
+                    'document' => ['GET', 'HEAD', 'POST'],
+                    'document-create' => ['GET', 'HEAD', 'POST'],
+                    'document-delete' => ['POST'],
+                    'document-file' => ['GET', 'HEAD'],
+                    'final' => ['POST'],
+                ],
             ],
             'access' => [
                 'class' => AccessControl::class,
@@ -72,5 +105,361 @@ class ApplicantController extends Controller
         });
 
         return $this->redirect(['/site/index', '#' => 'psb'], 303);
+    }
+
+    public function actionSummary(): string
+    {
+        $applicant = $this->ownedApplicant();
+        return $this->render(self::VIEWS . 'applicant/summary', [
+            'applicant' => $applicant,
+            'schools' => $applicant->getApplicantAlmamaters()->indexBy('educational_stage_id')->all(),
+            'family' => $applicant->getApplicantFamilies()->indexBy('family_type')->all(),
+            'gradeCount' => (int) $applicant->getApplicantGrades()->count(),
+            'filledGrades' => (int) $applicant->getApplicantGrades()->andWhere(['>', 'grade', 0])->count(),
+            'documentCount' => (int) $applicant->getApplicantDocuments()->andWhere(['<>', 'file_name', ''])->count(),
+        ]);
+    }
+
+    public function actionView(): Response|string
+    {
+        $applicant = $this->ownedApplicant();
+        return $this->editProfile($applicant, $applicant, 'applicant/view', Yii::t('frontend', 'Profile'), [
+            'title' => 'text', 'nick_name' => 'text', 'identity_number' => 'text',
+            'family_card_number' => 'text', 'birth_certificate_number' => 'text',
+            'birth_place' => 'text', 'date_birth' => 'date',
+            'religion_id' => $this->referenceOptions(Religion::class),
+            'citizenship_status' => Applicant::options('citizenship_status'),
+            'gender_status' => Applicant::options('gender_status'),
+            'blood_type' => Applicant::options('blood_type'),
+            'height' => 'text', 'weight' => 'text', 'address_street' => 'text',
+            'address_village' => 'text', 'address_sub_district' => 'text', 'address_city' => 'text',
+            'address_province' => 'text', 'phone_number' => 'text', 'birth_order' => 'text',
+            'child_status' => Applicant::options('child_status'),
+            'number_of_sibling' => 'text', 'number_of_step_sibling' => 'text', 'number_of_dependent' => 'text',
+            'native_language' => 'text', 'hobby' => 'text', 'illness' => 'text', 'disability' => 'text',
+            'description' => 'textarea',
+        ], ['view']);
+    }
+
+    public function actionAlmamater(int $edu): Response|string
+    {
+        $applicant = $this->ownedApplicant();
+        $model = $applicant->getApplicantAlmamaters()->andWhere(['educational_stage_id' => $edu])->one();
+        if (!$model instanceof ApplicantAlmamater) {
+            throw new NotFoundHttpException();
+        }
+        return $this->editProfile($applicant, $model, 'applicant-almamater/view', $model->educationalStage?->title
+            ?? Yii::t('frontend', 'Almamater'), [
+            'title' => 'text', 'national_school_principal_number' => 'text',
+            'school_status' => ApplicantAlmamater::options('school_status'),
+            'national_registration_number' => 'text', 'school_registration_number' => 'text',
+            'tuition_payer' => ApplicantAlmamater::options('tuition_payer'),
+            'study_time_length' => 'text', 'date_graduation' => 'date',
+            'address_street' => 'text', 'address_village' => 'text', 'address_sub_district' => 'text',
+            'address_city' => 'text', 'address_province' => 'text',
+            'residence_id' => $this->referenceOptions(Residence::class),
+            'transportation_id' => $this->referenceOptions(Transportation::class),
+            'distance' => 'text', 'description' => 'textarea',
+        ], ['almamater', 'edu' => $edu]);
+    }
+
+    public function actionFamily(int $type): Response|string
+    {
+        $applicant = $this->ownedApplicant();
+        $model = $applicant->getApplicantFamilies()->andWhere(['family_type' => $type])->one();
+        if (!$model instanceof ApplicantFamily) {
+            throw new NotFoundHttpException();
+        }
+        return $this->editProfile($applicant, $model, 'applicant-family/view', $model->enumLabel('family_type')
+            ?? Yii::t('frontend', 'Family'), [
+            'title' => 'text', 'identity_number' => 'text', 'birth_place' => 'text', 'date_birth' => 'date',
+            'religion_id' => $this->referenceOptions(Religion::class),
+            'citizenship_status' => ApplicantFamily::options('citizenship_status'),
+            'educational_stage_id' => $this->referenceOptions(EducationalStage::class),
+            'occupation_id' => $this->referenceOptions(Occupation::class),
+            'income_id' => $this->referenceOptions(Income::class),
+            'address_street' => 'text', 'address_village' => 'text', 'address_sub_district' => 'text',
+            'address_city' => 'text', 'address_province' => 'text', 'phone_number' => 'text',
+        ], ['family', 'type' => $type]);
+    }
+
+    public function actionGrades(?int $sem = null): string
+    {
+        $applicant = $this->ownedApplicant();
+        $semesters = $this->view->params['admissionSemesters'];
+        if ($sem !== null && !isset($semesters[$sem])) {
+            throw new NotFoundHttpException();
+        }
+        $grades = $applicant->getApplicantGrades()->andFilterWhere(['semester_id' => $sem])
+            ->with(['course', 'semester'])->orderBy(['semester_id' => SORT_ASC, 'course_id' => SORT_ASC])->all();
+        return $this->render(self::VIEWS . 'applicant-grade/index', [
+            'grades' => $grades, 'semesters' => $semesters, 'semesterId' => $sem,
+        ]);
+    }
+
+    public function actionGrade(int $id): Response|string
+    {
+        $applicant = $this->ownedApplicant();
+        $model = $applicant->getApplicantGrades()->andWhere(['id' => $id])->one();
+        if ($model === null) {
+            throw new NotFoundHttpException();
+        }
+        return $this->editProfile($applicant, $model, 'applicant-grade/view',
+            $model->course?->title ?? Yii::t('frontend', 'Grade'), ['grade' => 'text'],
+            ['grades', 'sem' => $model->semester_id]);
+    }
+
+    public function actionDocuments(): string
+    {
+        $applicant = $this->ownedApplicant();
+        return $this->render(self::VIEWS . 'applicant-document/index', [
+            'applicant' => $applicant,
+            'documents' => $applicant->getApplicantDocuments()->with('document')->orderBy(['id' => SORT_ASC])->all(),
+        ]);
+    }
+
+    public function actionDocument(int $id): Response|string
+    {
+        $applicant = $this->ownedApplicant();
+        $model = $this->ownedDocument($applicant, $id);
+        if (Yii::$app->request->isPost && UploadedFile::getInstance($model, 'file') !== null) {
+            throw new BadRequestHttpException(Yii::t('frontend', 'Replacing a PDF is unavailable.'));
+        }
+        return $this->editProfile($applicant, $model, 'applicant-document/view',
+            $model->document?->title ?? Yii::t('frontend', 'Document'),
+            ['title' => 'text', 'description' => 'textarea'], ['document', 'id' => $id]);
+    }
+
+    public function actionDocumentCreate(): Response|string
+    {
+        $applicant = $this->ownedApplicant();
+        $this->requireEditable($applicant);
+        $model = new ApplicantDocument([
+            'applicant_id' => $applicant->id,
+            'office_id' => $applicant->office_id,
+            'admission_period_id' => $applicant->admission_period_id,
+        ]);
+
+        if (Yii::$app->request->isPost) {
+            $saved = Applicant::getDb()->transaction(function () use ($applicant, $model): bool {
+                $current = $this->ownedApplicant(true);
+                $this->requireEditable($current);
+                if ((int) $current->id !== (int) $applicant->id) {
+                    throw new NotFoundHttpException();
+                }
+                $model->office_id = $current->office_id;
+                $model->admission_period_id = $current->admission_period_id;
+                $this->loadFields($model, ['document_id' => true, 'title' => true, 'description' => true]);
+                $model->file = UploadedFile::getInstance($model, 'file');
+                if (!$model->validate()) {
+                    return false;
+                }
+                if ($this->hasIdenticalDocument($current, $model)) {
+                    $model->addError('file', Yii::t('frontend', 'This PDF has already been uploaded for this document type.'));
+                    return false;
+                }
+                return $model->saveWithUpload();
+            });
+            if ($saved) {
+                return $this->redirect(['document', 'id' => $model->id], 303);
+            }
+        }
+
+        return $this->render(self::VIEWS . 'applicant-document/create', [
+            'model' => $model, 'documentList' => $this->referenceOptions(Document::class),
+        ]);
+    }
+
+    public function actionDocumentDelete(int $id): Response
+    {
+        try {
+            Applicant::getDb()->transaction(function () use ($id): void {
+                $applicant = $this->ownedApplicant(true);
+                $this->requireEditable($applicant);
+                $model = $this->ownedDocument($applicant, $id);
+                $this->requirePendingDocument($model);
+                $this->requireVersion($model, Yii::$app->request->post('verlock'));
+                if ($model->delete() !== 1) {
+                    throw new ConflictHttpException(Yii::t('frontend', 'Unable to delete the document.'));
+                }
+            });
+        } catch (StaleObjectException) {
+            throw new ConflictHttpException(Yii::t('frontend', 'The record has changed. Reload it before trying again.'));
+        }
+        return $this->redirect(['documents'], 303);
+    }
+
+    public function actionDocumentFile(int $id): Response
+    {
+        $model = $this->ownedDocument($this->ownedApplicant(), $id);
+        $name = $model->file_name;
+        $storage = ApplicantDocument::storage();
+        if ($name === null || !preg_match('/\A[a-f0-9]{32}\.pdf\z/', $name) || !$storage->fileExists($name)) {
+            throw new NotFoundHttpException();
+        }
+        $response = Yii::$app->response;
+        $response->headers->set('X-Content-Type-Options', 'nosniff');
+        $response->headers->set('Pragma', 'no-cache');
+        return $response->sendStreamAsFile($storage->readStream($name), 'applicant-document.pdf', [
+            'mimeType' => 'application/pdf',
+        ]);
+    }
+
+    public function actionFinal(): Response
+    {
+        try {
+            Applicant::getDb()->transaction(function (): void {
+                $applicant = $this->ownedApplicant(true);
+                $this->requireVersion($applicant, Yii::$app->request->post('verlock'));
+                if (!$applicant->changeFinalStatus(true)) {
+                    throw new ConflictHttpException(Yii::t('frontend', 'This applicant record cannot be finalized.'));
+                }
+            });
+        } catch (StaleObjectException) {
+            throw new ConflictHttpException(Yii::t('frontend', 'The record has changed. Reload it before trying again.'));
+        }
+        return $this->redirect(['summary'], 303);
+    }
+
+    private function ownedDocument(Applicant $applicant, int $id): ApplicantDocument
+    {
+        $model = $applicant->getApplicantDocuments()->andWhere(['id' => $id])->one();
+        if (!$model instanceof ApplicantDocument) {
+            throw new NotFoundHttpException();
+        }
+        return $model;
+    }
+
+    private function hasIdenticalDocument(Applicant $applicant, ApplicantDocument $model): bool
+    {
+        $hash = hash_file('sha256', $model->file->tempName);
+        if ($hash === false) {
+            throw new ServerErrorHttpException(Yii::t('frontend', 'Unable to read the uploaded PDF.'));
+        }
+        $storage = ApplicantDocument::storage();
+        $names = $applicant->getApplicantDocuments()->andWhere(['document_id' => $model->document_id])
+            ->select('file_name')->column();
+        foreach ($names as $name) {
+            if ($name === null || !preg_match('/\A[a-f0-9]{32}\.pdf\z/', $name) || !$storage->fileExists($name)) {
+                continue;
+            }
+            $stream = $storage->readStream($name);
+            try {
+                $context = hash_init('sha256');
+                hash_update_stream($context, $stream);
+                if (hash_final($context) === $hash) {
+                    return true;
+                }
+            } finally {
+                fclose($stream);
+            }
+        }
+        return false;
+    }
+
+    private function ownedApplicant(bool $lock = false): Applicant
+    {
+        $userId = Yii::$app->user->id;
+        if ($lock) {
+            $model = Applicant::findBySql(
+                'SELECT * FROM {{%applicant}} WHERE [[user_id]] = :user AND [[is_deleted]] = 0 ORDER BY [[id]] LIMIT 1 FOR UPDATE',
+                [':user' => $userId],
+            )->one();
+        } else {
+            $model = Applicant::find()->where(['user_id' => $userId])->orderBy(['id' => SORT_ASC])->one();
+        }
+        if (!$model instanceof Applicant) {
+            throw new NotFoundHttpException();
+        }
+        if (!$lock) {
+            Yii::$app->response->headers->set('Cache-Control', 'private, no-store');
+            $this->view->params['showApplicantNavigation'] = true;
+            $this->view->params['admissionSemesters'] = Semester::find()
+                ->select(['title', 'id'])->orderBy(['sequence' => SORT_ASC, 'id' => SORT_ASC])->indexBy('id')->column();
+        }
+        return $model;
+    }
+
+    private function editProfile(
+        Applicant $applicant,
+        BaseActiveRecord $model,
+        string $view,
+        string $title,
+        array $fields,
+        array $destination,
+    ): Response|string {
+        $request = Yii::$app->request;
+        if ($request->isPost) {
+            try {
+                $saved = Applicant::getDb()->transaction(function () use ($applicant, $model, $fields, $request): bool {
+                    $current = $this->ownedApplicant(true);
+                    $this->requireEditable($current);
+                    if ((int) $current->id !== (int) $applicant->id || !$model->refresh()
+                        || (int) ($model instanceof Applicant ? $model->id : $model->applicant_id) !== (int) $current->id) {
+                        throw new NotFoundHttpException();
+                    }
+                    $this->requireVersion($model, $request->post('verlock'));
+                    if ($model instanceof ApplicantDocument) {
+                        $this->requirePendingDocument($model);
+                    }
+                    $this->loadFields($model, $fields);
+                    return !$model->hasErrors() && $model->save();
+                });
+            } catch (StaleObjectException) {
+                throw new ConflictHttpException(Yii::t('frontend', 'The record has changed. Reload it before trying again.'));
+            }
+            if ($saved) {
+                return $this->redirect($destination, 303);
+            }
+        }
+        return $this->render(self::VIEWS . $view, [
+            'model' => $model, 'title' => $title, 'fields' => $fields,
+            'editable' => (int) $applicant->final_status === Applicant::FINAL_STATUS_OPEN
+                && (!$model instanceof ApplicantDocument || (int) $model->document_status === ApplicantDocument::DOCUMENT_STATUS_PENDING),
+        ]);
+    }
+
+    private function requireEditable(Applicant $applicant): void
+    {
+        if ((int) $applicant->final_status !== Applicant::FINAL_STATUS_OPEN) {
+            throw new ConflictHttpException(Yii::t('frontend', 'The applicant record is finalized.'));
+        }
+    }
+
+    private function requirePendingDocument(ApplicantDocument $model): void
+    {
+        if ((int) $model->document_status !== ApplicantDocument::DOCUMENT_STATUS_PENDING) {
+            throw new ConflictHttpException(Yii::t('frontend', 'A reviewed document can no longer be changed.'));
+        }
+    }
+
+    private function loadFields(BaseActiveRecord $model, array $fields): void
+    {
+        $data = Yii::$app->request->post($model->formName());
+        if (!is_array($data)) {
+            throw new BadRequestHttpException();
+        }
+        $data = array_intersect_key($data, $fields);
+        $model->setAttributes($data);
+        foreach ($data as $attribute => $value) {
+            if ($fields[$attribute] !== 'date' || $value === '' || $value === null) {
+                continue;
+            }
+            $validator = new DateValidator(['format' => 'php:Y-m-d', 'strictDateFormat' => true]);
+            $validator->validateAttribute($model, $attribute);
+        }
+    }
+
+    private function requireVersion(BaseActiveRecord $model, mixed $version): void
+    {
+        if (!$model->matchesLockVersion($version)) {
+            throw new StaleObjectException('The record version has changed.');
+        }
+    }
+
+    private function referenceOptions(string $class): array
+    {
+        return $class::find()->select(['title', 'id'])->orderBy(['title' => SORT_ASC, 'id' => SORT_ASC])
+            ->indexBy('id')->column();
     }
 }

@@ -1,125 +1,42 @@
 <?php
 
-use common\models\ApplicantDocument;
+use common\models\project\Applicant;
 use yii\helpers\Html;
-use kartik\grid\GridView;
-use yii\widgets\Pjax;
 
-/**
- * @var yii\web\View $this
- * @var yii\data\ActiveDataProvider $dataProvider
- * @var common\models\ApplicantDocumentSearch $searchModel
- */
+/** @var yii\web\View $this */
+/** @var Applicant $applicant */
+/** @var common\models\project\ApplicantDocument[] $documents */
 
-$this->title = Yii::t('app', 'Applicant Documents');
+$this->title = 'Dokumen';
+$this->params['breadcrumbs'][] = ['label' => 'PSB', 'url' => ['/applicant/summary']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
-<div class="applicant-document-index">
-
-        <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
-
-    <p>
-        <?php /* echo Html::a(Yii::t('app', 'Create {modelClass}', [
-    'modelClass' => 'Applicant Document',
-]),
-        ['create'], ['class' => 'btn btn-success'])*/  ?>
-    </p>
-
-    <?php Pjax::begin(); echo GridView::widget([
-        'dataProvider' => $dataProvider,
-        
-        'toolbar' => [
-            [
-                'content'=>
-                    Html::a('<i class="fas fa-plus"></i> Add New', ['create'], ['class' => 'btn btn-success'])
-                    . ' ' .
-                    Html::a('<i class="fas fa-redo"></i> Reset List', ['index'], ['class' => 'btn btn-info']),
-                'options' => ['class' => 'btn-group-md']
-            ]
-            //'{export}',
-            //'{toggleData}'
-        ],
-        
-        'filterModel' => $searchModel,
-        'columns' => [
-            ['class' => 'yii\grid\SerialColumn'],
-                [
-                        'attribute'=>'document_id',
-                        'vAlign'=>'middle',
-                        'width'=>'180px',
-                        'value'=>function ($model, $key, $index, $widget) {
-                            return ($model->document_id!=null) ? $model->document->title:'';
-                        },
-                        'filterType'=>GridView::FILTER_SELECT2,
-                        'filter'=>$documentList,
-                        'filterWidgetOptions'=>[
-                                'pluginOptions'=>['allowClear'=>true],
-                        ],
-                        'filterInputOptions'=>['placeholder'=>''],
-                        'format'=>'raw'
-                ],
-            'title',
-            'description:ntext',
-                [
-                        'attribute' => 'document_status',
-                        'vAlign' => 'middle',
-                        'width' => '180px',
-                        'value' => function ($model) {
-                            return ApplicantDocument::getOneDocumentStatus($model->document_status);
-                        },
-                        'filterType' => GridView::FILTER_SELECT2,
-                        'filter' => ApplicantDocument::getArrayDocumentStatus(),
-                        'filterWidgetOptions' => [
-                                'pluginOptions' => ['allowClear' => true],
-                        ],
-                        'filterInputOptions' => ['placeholder' => ''],
-                        'format' => 'raw'
-                ],
-            [
-                'class' => 'common\widgets\ActionColumn',
-                'contentOptions' => ['style' => 'white-space:nowrap;'],
-                'template'=>'{update} {view}',
-                'buttons' => [
-                    'update' => function ($url, $model) {
-                        return Html::a(
-                            '<i class="fas fa-pencil-alt"></i>',
-                            Yii::$app->urlManager->createUrl(['applicant-document/view', 'id' => $model->id, 'edit' => 't']),
-                            [
-                                'title' => Yii::t('yii', 'Edit'),
-                                'class'=>'btn btn-sm btn-info',
-                            ]
-                        );
-                    },
-                    'view' => function ($url, $model) {
-                        return Html::a(
-                            '<i class="fas fa-eye"></i>',
-                            Yii::$app->urlManager->createUrl(['applicant-document/view', 'id' => $model->id]),
-                            [
-                                'title' => Yii::t('yii', 'View'),
-                                'class'=>'btn btn-sm btn-info',
-                            ]
-                        );
-                    },
-                ],
-            ],
-        ],
-        'responsive' => true,
-        'hover' => true,
-        'condensed' => true,
-        'floatHeader' => false,
-                        
-        'bordered' => true,
-        'striped' => false,
-        'responsiveWrap' => false,
-
-        'panel' => [
-            'heading' => '<h3 class="panel-title"><i class="glyphicon glyphicon-th-list"></i> '.Html::encode($this->title).' </h3>',
-            'type' => 'default',
-            //'before' => Html::a('<i class="glyphicon glyphicon-plus"></i> Add', ['create'], ['class' => 'btn btn-success']),
-            //'after' => Html::a('<i class="glyphicon glyphicon-repeat"></i> Reset List', ['index'], ['class' => 'btn btn-info']),
-            'showFooter' => false
-        ],
-    ]); Pjax::end(); ?>
-    
-
+<div class="card">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <h1 class="h4 mb-0"><?= Html::encode($this->title) ?></h1>
+            <?php if ((int) $applicant->final_status === Applicant::FINAL_STATUS_OPEN): ?>
+                <?= Html::a('Unggah PDF', ['document-create'], ['class' => 'btn btn-primary']) ?>
+            <?php endif ?>
+        </div>
+        <?php if ($documents === []): ?>
+            <p class="mb-0">Belum ada dokumen.</p>
+        <?php else: ?>
+            <div class="table-responsive">
+                <table class="table table-striped align-middle">
+                    <thead><tr><th scope="col">Jenis</th><th scope="col">Judul</th><th scope="col">Status</th></tr></thead>
+                    <tbody>
+                        <?php foreach ($documents as $document): ?>
+                            <tr>
+                                <th scope="row"><?= Html::a(Html::encode($document->document?->title ?? 'Dokumen'),
+                                    ['document', 'id' => $document->id]) ?></th>
+                                <td><?= Html::encode($document->title) ?></td>
+                                <td><?= Html::encode($document->enumLabel('document_status')) ?></td>
+                            </tr>
+                        <?php endforeach ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php endif ?>
+    </div>
 </div>

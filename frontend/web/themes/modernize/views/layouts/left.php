@@ -1,6 +1,7 @@
 <?php
 
 use yii\helpers\Html;
+use common\models\project\ApplicantFamily;
 
 /** @var string $assetBaseUrl */
 
@@ -23,7 +24,30 @@ $sections = [
 if ($this->params['showAdmissionRegister'] ?? false) {
     $sections[1][1][] = [Yii::t('frontend', 'Register'), ['/user/sign-in/signup'], 'ti-user-plus', []];
 }
-if ($this->params['showAdmissionPsb'] ?? false) {
+if ($this->params['showApplicantNavigation'] ?? false) {
+    $sections[0][1][] = [Yii::t('frontend', 'PSB'), ['/applicant/summary'], 'ti-file-text', []];
+    $family = [];
+    foreach (ApplicantFamily::options('family_type') as $type => $label) {
+        $family[] = [$label, ['/applicant/family', 'type' => $type]];
+    }
+    $grades = [];
+    foreach ($this->params['admissionSemesters'] ?? [] as $id => $label) {
+        $grades[] = [$label, ['/applicant/grades', 'sem' => $id]];
+    }
+    $auth = array_pop($sections);
+    $sections[] = [Yii::t('frontend', 'Data'), [
+        [Yii::t('frontend', 'Profile'), ['/applicant/view'], 'ti-user', []],
+        [Yii::t('frontend', 'Almamater'), null, 'ti-school', [
+            ['Sekolah Dasar', ['/applicant/almamater', 'edu' => 3]],
+            ['Sekolah Menengah Pertama', ['/applicant/almamater', 'edu' => 4]],
+        ]],
+        [Yii::t('frontend', 'Family'), null, 'ti-users', $family],
+        [Yii::t('frontend', 'Grade'), $grades === [] ? ['/applicant/grades'] : null, 'ti-file-text', $grades],
+        ['Dokumen', ['/applicant/documents'], 'ti-files', []],
+        [Yii::t('frontend', 'Summary'), ['/applicant/summary'], 'ti-checklist', []],
+    ]];
+    $sections[] = $auth;
+} elseif ($this->params['showAdmissionPsb'] ?? false) {
     $sections[0][1][] = [Yii::t('frontend', 'PSB'), ['/site/index', '#' => 'psb'], 'ti-file-text', []];
 }
 ?>
@@ -47,12 +71,22 @@ if ($this->params['showAdmissionPsb'] ?? false) {
                     </li>
                     <?php foreach ($links as [$label, $route, $icon, $options]): ?>
                         <li class="sidebar-item">
-                            <?= Html::a(
+                            <?php $linkContent =
                                 Html::tag('span', Html::tag('i', '', ['class' => 'ti ' . $icon, 'aria-hidden' => 'true']))
-                                . Html::tag('span', Html::encode($label), ['class' => 'hide-menu']),
-                                $route,
-                                ['class' => 'sidebar-link'] + $options
-                            ) ?>
+                                . Html::tag('span', Html::encode($label), ['class' => 'hide-menu']);
+                            ?>
+                            <?php if ($route === null): ?>
+                                <details>
+                                    <summary class="sidebar-link"><?= $linkContent ?></summary>
+                                    <ul class="list-unstyled ms-3">
+                                        <?php foreach ($options as [$childLabel, $childRoute]): ?>
+                                            <li><?= Html::a(Html::encode($childLabel), $childRoute, ['class' => 'sidebar-link']) ?></li>
+                                        <?php endforeach ?>
+                                    </ul>
+                                </details>
+                            <?php else: ?>
+                                <?= Html::a($linkContent, $route, ['class' => 'sidebar-link'] + $options) ?>
+                            <?php endif ?>
                         </li>
                     <?php endforeach ?>
                 <?php endforeach ?>

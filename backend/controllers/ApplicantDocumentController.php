@@ -2,8 +2,6 @@
 
 namespace backend\controllers;
 
-use common\components\filesystem\LocalFlysystemBuilder;
-use League\Flysystem\FilesystemOperator;
 use Yii;
 use yii\web\UploadedFile;
 use common\models\project\ApplicantDocument;
@@ -203,14 +201,14 @@ class ApplicantDocumentController extends ApplicantRelatedController
         $this->checkAccess('applicantDocument.view', $model);
         $name = $model->file_name;
         if ($name === null || !preg_match('/\A[a-f0-9]{32}\.pdf\z/', $name)
-            || !$this->documentStorage()->fileExists($name)) {
+            || !ApplicantDocument::storage()->fileExists($name)) {
             throw new NotFoundHttpException();
         }
 
         $response = Yii::$app->getResponse();
         $response->headers->set('Cache-Control', 'private, no-store');
         $response->headers->set('X-Content-Type-Options', 'nosniff');
-        return $response->sendStreamAsFile($this->documentStorage()->readStream($name), 'applicant-document.pdf', [
+        return $response->sendStreamAsFile(ApplicantDocument::storage()->readStream($name), 'applicant-document.pdf', [
             'mimeType' => 'application/pdf',
             'inline' => $disposition === 'inline',
         ]);
@@ -243,49 +241,7 @@ class ApplicantDocumentController extends ApplicantRelatedController
     private function saveDocument(ApplicantDocument $model): bool
     {
         $model->file = UploadedFile::getInstance($model, 'file');
-        if (!$model->validate()) {
-            return false;
-        }
-        if ($model->file === null) {
-            return $model->save(false);
-        }
-
-        $stream = fopen($model->file->tempName, 'rb');
-        if ($stream === false) {
-            $model->addError('file', Yii::t('backend', 'Could not read the uploaded PDF.'));
-            return false;
-        }
-
-        $storage = $this->documentStorage();
-        $oldName = $model->file_name;
-        $name = bin2hex(random_bytes(16)) . '.pdf';
-        $saved = false;
-        try {
-            $storage->writeStream($name, $stream);
-            $model->file_name = $name;
-            $saved = $model->save(false);
-            return $saved;
-        } finally {
-            if (is_resource($stream)) {
-                fclose($stream);
-            }
-            if (!$saved) {
-                $model->file_name = $oldName;
-                try {
-                    $storage->delete($name);
-                } catch (\Throwable $exception) {
-                    Yii::error($exception, __METHOD__);
-                }
-            }
-        }
-    }
-
-    private function documentStorage(): FilesystemOperator
-    {
-        $builder = new LocalFlysystemBuilder();
-        $builder->path = '@storage/runtime/applicant-documents';
-
-        return $builder->build();
+        return $model->saveWithUpload();
     }
 
     private function referenceOptions(array $attributes): array

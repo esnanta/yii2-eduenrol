@@ -2,7 +2,9 @@
 
 namespace common\models\project;
 
+use common\components\filesystem\LocalFlysystemBuilder;
 use common\models\project\base\ApplicantDocument as BaseApplicantDocument;
+use League\Flysystem\FilesystemOperator;
 use Yii;
 
 /**
@@ -55,6 +57,53 @@ class ApplicantDocument extends BaseApplicantDocument
     }
 
     public ?\yii\web\UploadedFile $file = null;
+
+    public static function storage(): FilesystemOperator
+    {
+        $builder = new LocalFlysystemBuilder();
+        $builder->path = '@storage/runtime/applicant-documents';
+
+        return $builder->build();
+    }
+
+    public function saveWithUpload(): bool
+    {
+        if (!$this->validate()) {
+            return false;
+        }
+        if ($this->file === null) {
+            return $this->save(false);
+        }
+
+        $storage = self::storage();
+        $oldName = $this->file_name;
+        $name = bin2hex(random_bytes(16)) . '.pdf';
+        $stream = fopen($this->file->tempName, 'rb');
+        if ($stream === false) {
+            $this->addError('file', Yii::t('backend', 'Could not read the uploaded PDF.'));
+            return false;
+        }
+
+        $saved = false;
+        try {
+            $storage->writeStream($name, $stream);
+            $this->file_name = $name;
+            $saved = $this->save(false);
+            return $saved;
+        } finally {
+            if (is_resource($stream)) {
+                fclose($stream);
+            }
+            if (!$saved) {
+                $this->file_name = $oldName;
+                try {
+                    $storage->delete($name);
+                } catch (\Throwable $exception) {
+                    Yii::error($exception, __METHOD__);
+                }
+            }
+        }
+    }
 
     public function scenarios(): array
     {

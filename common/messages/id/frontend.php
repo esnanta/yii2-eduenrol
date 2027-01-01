@@ -33,6 +33,7 @@ return [
     'Female' => 'Wanita',
     'Home' => 'Beranda',
     'Incorrect username or password.' => 'Username atau password salah.',
+    'Your account is not active yet. Activate your account before signing in.' => 'Akun Anda belum aktif. Aktifkan akun sebelum masuk.',
     'Language' => 'Bahasa',
     'Log in with' => 'Masuk dengan',
     'Login' => 'Masuk',

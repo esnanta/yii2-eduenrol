@@ -29,7 +29,7 @@ class LoginForm extends Model
             // rememberMe must be a boolean value
             ['rememberMe', 'boolean'],
             // password is validated by validatePassword()
-            ['password', 'validatePassword'],
+            ['password', 'validatePassword', 'skipOnEmpty' => false, 'skipOnError' => false],
         ];
     }
 
@@ -49,11 +49,19 @@ class LoginForm extends Model
      */
     public function validatePassword()
     {
-        if (!$this->hasErrors()) {
-            $user = $this->getUser();
-            if (!$user || !$user->validatePassword($this->password)) {
-                $this->addError('password', Yii::t('frontend', 'Incorrect username or password.'));
-            }
+        if ($this->hasErrors('identity')) {
+            return;
+        }
+
+        $user = $this->getUser();
+        if ($user === null && User::find()->where(['status' => User::STATUS_NOT_ACTIVE])
+            ->andWhere(['or', ['username' => $this->identity], ['email' => $this->identity]])->exists()) {
+            $this->addError('identity', Yii::t('frontend', 'Your account is not active yet. Activate your account before signing in.'));
+            return;
+        }
+
+        if (!$this->hasErrors() && (!$user || !$user->validatePassword($this->password))) {
+            $this->addError('password', Yii::t('frontend', 'Incorrect username or password.'));
         }
     }
 

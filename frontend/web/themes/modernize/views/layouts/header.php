@@ -39,6 +39,11 @@ $avatar = $user->identity?->userProfile?->getAvatar($defaultAvatar) ?? $defaultA
                         ]) ?>
                         <div class="dropdown-menu dropdown-menu-end dropdown-menu-animate-up" aria-labelledby="drop2">
                             <div class="message-body">
+                                <?php if ($this->params['showApplicantNavigation'] ?? false): ?>
+                                    <?= Html::a(Html::encode(Yii::t('frontend', 'My Profile')), ['/applicant/view'], [
+                                        'class' => 'd-flex align-items-center gap-2 dropdown-item',
+                                    ]) ?>
+                                <?php endif ?>
                                 <?= Html::a(Html::encode(Yii::t('frontend', 'Settings')), ['/user/default/index'], [
                                     'class' => 'd-flex align-items-center gap-2 dropdown-item',
                                 ]) ?>

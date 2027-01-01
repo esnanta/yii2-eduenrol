@@ -7,6 +7,9 @@ use yii\helpers\Html;
 /** @var \common\models\project\Applicant|null $applicant */
 
 $user = Yii::$app->user;
+if ($applicant !== null && !$applicant->is_deleted) {
+    $this->params['showApplicantNavigation'] = true;
+}
 ?>
 <section id="psb" aria-label="<?= Html::encode(Yii::t('frontend', 'PSB')) ?>">
     <ul class="nav nav-tabs mb-3" role="tablist">
@@ -43,6 +46,7 @@ $user = Yii::$app->user;
                     <p><?= Html::encode(Yii::t('frontend', 'Registration number: {number}', [
                         'number' => $applicant->record_number,
                     ])) ?></p>
+                    <?= Html::a('Buka ringkasan PSB', ['/applicant/summary'], ['class' => 'btn btn-primary']) ?>
                 <?php endif ?>
             <?php elseif ($registrationAvailable): ?>
                 <?= Html::beginForm(['/applicant/enroll'], 'post', ['id' => 'admission-enrollment-form']) ?>
