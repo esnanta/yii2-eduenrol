@@ -107,6 +107,7 @@ class ApplicantController extends Controller
             }
         });
 
+        $this->flashSuccess(Yii::t('frontend', 'Registration completed successfully.'));
         return $this->redirect(['/site/index', '#' => 'psb'], 303);
     }
 
@@ -197,6 +198,7 @@ class ApplicantController extends Controller
             ->with(['course', 'semester'])->orderBy(['semester_id' => SORT_ASC, 'course_id' => SORT_ASC])->all();
         return $this->render(self::VIEWS . 'applicant-grade/index', [
             'grades' => $grades, 'semesters' => $semesters, 'semesterId' => $sem,
+            'editable' => $applicant->isEditable(),
         ]);
     }
 
@@ -244,26 +246,33 @@ class ApplicantController extends Controller
         ]);
 
         if (Yii::$app->request->isPost) {
-            $saved = Applicant::getDb()->transaction(function () use ($applicant, $model): bool {
-                $current = $this->ownedApplicant(true);
-                $this->requireEditable($current);
-                if ((int) $current->id !== (int) $applicant->id) {
-                    throw new NotFoundHttpException();
-                }
-                $model->office_id = $current->office_id;
-                $model->admission_period_id = $current->admission_period_id;
-                $this->loadFields($model, ['document_id' => true, 'title' => true, 'description' => true]);
-                $model->file = UploadedFile::getInstance($model, 'file');
-                if (!$model->validate()) {
-                    return false;
-                }
-                if ($this->hasIdenticalDocument($current, $model)) {
-                    $model->addError('file', Yii::t('frontend', 'This PDF has already been uploaded for this document type.'));
-                    return false;
-                }
-                return $model->saveWithUpload();
-            });
+            try {
+                $saved = Applicant::getDb()->transaction(function () use ($applicant, $model): bool {
+                    $current = $this->ownedApplicant(true);
+                    $this->requireEditable($current);
+                    if ((int) $current->id !== (int) $applicant->id) {
+                        throw new NotFoundHttpException();
+                    }
+                    $model->office_id = $current->office_id;
+                    $model->admission_period_id = $current->admission_period_id;
+                    $this->loadFields($model, ['document_id' => true, 'title' => true, 'description' => true]);
+                    $model->file = UploadedFile::getInstance($model, 'file');
+                    if (!$model->validate()) {
+                        return false;
+                    }
+                    if ($this->hasIdenticalDocument($current, $model)) {
+                        $model->addError('file', Yii::t('frontend', 'This PDF has already been uploaded for this document type.'));
+                        return false;
+                    }
+                    return $model->saveWithUpload();
+                });
+            } catch (\League\Flysystem\FilesystemException $exception) {
+                Yii::error($exception, __METHOD__);
+                $model->addError('file', Yii::t('frontend', 'Unable to store the uploaded PDF. Please contact the administrator.'));
+                $saved = false;
+            }
             if ($saved) {
+                $this->flashSuccess(Yii::t('frontend', 'Document uploaded successfully.'));
                 return $this->redirect(['document', 'id' => $model->id], 303);
             }
         }
@@ -289,10 +298,11 @@ class ApplicantController extends Controller
         } catch (StaleObjectException) {
             throw new ConflictHttpException(Yii::t('frontend', 'The record has changed. Reload it before trying again.'));
         }
+        $this->flashSuccess(Yii::t('frontend', 'Document deleted successfully.'));
         return $this->redirect(['documents'], 303);
     }
 
-    public function actionDocumentFile(int $id): Response
+    public function actionDocumentFile(int $id, string $disposition = 'attachment'): Response
     {
         $model = $this->ownedDocument($this->ownedApplicant(), $id);
         $name = $model->file_name;
@@ -305,6 +315,7 @@ class ApplicantController extends Controller
         $response->headers->set('Pragma', 'no-cache');
         return $response->sendStreamAsFile($storage->readStream($name), 'applicant-document.pdf', [
             'mimeType' => 'application/pdf',
+            'inline' => $disposition === 'inline',
         ]);
     }
 
@@ -321,6 +332,7 @@ class ApplicantController extends Controller
         } catch (StaleObjectException) {
             throw new ConflictHttpException(Yii::t('frontend', 'The record has changed. Reload it before trying again.'));
         }
+        $this->flashSuccess(Yii::t('frontend', 'Applicant data finalized successfully.'));
         return $this->redirect(['summary'], 303);
     }
 
@@ -412,6 +424,7 @@ class ApplicantController extends Controller
                 throw new ConflictHttpException(Yii::t('frontend', 'The record has changed. Reload it before trying again.'));
             }
             if ($saved) {
+                $this->flashSuccess(Yii::t('frontend', 'Changes saved successfully.'));
                 return $this->redirect($destination, 303);
             }
         }
@@ -419,6 +432,14 @@ class ApplicantController extends Controller
             'model' => $model, 'title' => $title, 'fields' => $fields,
             'editable' => $applicant->isEditable()
                 && (!$model instanceof ApplicantDocument || (int) $model->document_status === ApplicantDocument::DOCUMENT_STATUS_PENDING),
+        ]);
+    }
+
+    private function flashSuccess(string $message): void
+    {
+        Yii::$app->session->setFlash('alert', [
+            'body' => \yii\helpers\Html::encode($message),
+            'options' => ['class' => 'alert-success'],
         ]);
     }
 

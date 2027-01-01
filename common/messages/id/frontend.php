@@ -17,6 +17,14 @@
  * NOTE: this file must be saved in UTF-8 encoding.
  */
 return [
+    'Actions' => 'Aksi',
+    'Edit grade' => 'Edit nilai',
+    'Edit grade for {subject}' => 'Edit nilai {subject}',
+    'Applicant data finalized successfully.' => 'Data peserta berhasil difinalisasi.',
+    'Changes saved successfully.' => 'Perubahan berhasil disimpan.',
+    'Document deleted successfully.' => 'Dokumen berhasil dihapus.',
+    'Document uploaded successfully.' => 'Dokumen berhasil diunggah.',
+    'Registration completed successfully.' => 'Pendaftaran berhasil diselesaikan.',
     'About' => 'Tentang',
     'Account Settings' => 'Pengaturan Akun',
     'Activation email' => 'Aktivasi Surel',
@@ -106,6 +114,7 @@ return [
     'Document' => 'Dokumen',
     'Documents' => 'Dokumen',
     'Download PDF' => 'Unduh PDF',
+    'Preview PDF' => 'Pratinjau PDF',
     'Elementary School' => 'Sekolah Dasar',
     'Family' => 'Keluarga',
     'Finalization status' => 'Status finalisasi',
@@ -163,6 +172,7 @@ return [
     'Type' => 'Jenis',
     'Unable to complete admission registration.' => 'Pendaftaran PSB gagal diselesaikan.',
     'Unable to delete the document.' => 'Dokumen gagal dihapus.',
+    'Unable to store the uploaded PDF. Please contact the administrator.' => 'PDF tidak dapat disimpan. Silakan hubungi administrator.',
     'Unable to read the uploaded PDF.' => 'PDF yang diunggah tidak dapat dibaca.',
     'Upload PDF' => 'Unggah PDF',
     'Use a working email address to register.' => 'Gunakan alamat surel yang aktif untuk mendaftar.',
