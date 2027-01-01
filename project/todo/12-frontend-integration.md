@@ -28,12 +28,12 @@ Prerequisite: [preceding stage](11-enrollment-business-workflow.md) completed wi
 
 - [x] Reuse and adapt supplied Modernize applicant views after reviewing corresponding MVC and workflows in main. Implement registration and enrollment interactions using canonical models and approved workflow rules, including admission-period eligibility, registration allocation and Applicant::addChildData() during applicant creation.
 - [x] Preserve legacy business rules and approved dev semantics. Improve validation, authorization, transactions and MVC implementation using Yii 2 conventions; avoid recreating compatible views or duplicating domain logic in controllers. Report conflicting rules or proposed changes to business behavior for maintainer decisions before implementation.
-- [ ] Review registration and enrollment source/diff and obtain maintainer approval before 12.4.
+- [x] Review registration and enrollment source/diff and obtain maintainer approval before 12.4.
 
 ### 12.4 Applicant access and related data
 
-- [ ] Integrate applicant authentication, ownership-scoped access and related-data interactions using existing models, relations and approved workflows. Complete navigation destinations and visibility conditions introduced in 12.1.
-- [ ] Review form validation, CSRF, upload/access control, privacy and applicable rate/abuse safeguards; maintain Modernize presentation.
+- [x] Integrate applicant authentication, ownership-scoped access and related-data interactions using existing models, relations and approved workflows. Complete navigation destinations and visibility conditions introduced in 12.1.
+- [x] Review form validation, CSRF, upload/access control, privacy and applicable rate/abuse safeguards; maintain Modernize presentation.
 - [ ] Review source/diff and obtain maintainer approval before 12.5.
 
 ### 12.5 Functional verification
