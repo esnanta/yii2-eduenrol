@@ -34,7 +34,7 @@ Prerequisite: [preceding stage](11-enrollment-business-workflow.md) completed wi
 
 - [x] Integrate applicant authentication, ownership-scoped access and related-data interactions using existing models, relations and approved workflows. Complete navigation destinations and visibility conditions introduced in 12.1.
 - [x] Review form validation, CSRF, upload/access control, privacy and applicable rate/abuse safeguards; maintain Modernize presentation.
-- [ ] Review source/diff and obtain maintainer approval before 12.5.
+- [x] Review source/diff and obtain maintainer approval before 12.5.
 
 ### 12.5 Functional verification
 
