@@ -297,6 +297,65 @@ final class AdmissionEnrollmentCest
         }
     }
 
+    public function applicantPhotoIsPrivateAndLockedAfterFinalization(FunctionalTester $I): void
+    {
+        DisposableDatabase::assertSeparate(Yii::$app->getDb());
+        $period = $this->createPeriod('-1 day', '+1 day');
+        $user = $this->createUser();
+        $other = $this->createUser('other-photo-test');
+        $applicant = $this->createApplicant($user, $period);
+        $this->createApplicant($other, $period);
+        $I->amLoggedInAs((int) $user->id);
+        $url = Url::toRoute(['/applicant/photo-upload']);
+        $name = null;
+        try {
+            $I->sendMultipartPost($url, ['verlock' => $applicant->verlock], [
+                'photo' => $I->makeUploadFile('fake.png', 'Not an image', 'image/png'),
+            ]);
+            $I->seeResponseCodeIs(400);
+            Assert::assertTrue($applicant->refresh());
+            Assert::assertEmpty($applicant->file_name);
+
+            $image = imagecreatetruecolor(3, 4);
+            ob_start();
+            imagepng($image);
+            $content = (string) ob_get_clean();
+            $I->sendMultipartPost($url, ['verlock' => $applicant->verlock], [
+                'photo' => $I->makeUploadFile('portrait.png', $content, 'image/png'),
+            ]);
+            Assert::assertTrue($applicant->refresh());
+            $name = $applicant->file_name;
+            Assert::assertTrue(Applicant::isPhotoName($name));
+            Assert::assertTrue($applicant->hasPhoto());
+
+            $I->amOnRoute('/applicant/view');
+            $I->seeElement('img[src*="applicant/photo"]');
+            $I->amLoggedInAs((int) $other->id);
+            $I->amOnRoute('/applicant/photo', ['id' => $applicant->id]);
+            $I->seeResponseCodeIs(404);
+            $I->amLoggedInAs((int) $user->id);
+            $I->amOnRoute('/applicant/photo');
+            $I->seeResponseCodeIs(200);
+            Assert::assertSame('private, no-store', Yii::$app->response->headers->get('Cache-Control'));
+
+            $I->sendAjaxPostRequest(Url::toRoute(['/applicant/final']), ['verlock' => $applicant->verlock]);
+            Assert::assertTrue($applicant->refresh());
+            Assert::assertSame(Applicant::FINAL_STATUS_FINALIZED, (int) $applicant->final_status);
+            $I->sendMultipartPost($url, ['verlock' => $applicant->verlock], [
+                'photo' => $I->makeUploadFile('portrait.png', $content, 'image/png'),
+            ]);
+            $I->seeResponseCodeIs(409);
+            Assert::assertTrue($applicant->refresh());
+            Assert::assertSame($name, $applicant->file_name);
+            $I->amOnRoute('/applicant/print-card');
+            $I->seeElement('img[src*="applicant/photo"]');
+        } finally {
+            if (Applicant::isPhotoName($name)) {
+                Applicant::photoStorage()->delete($name);
+            }
+        }
+    }
+
     private function createApplicant(User $user, AdmissionPeriod $period): Applicant
     {
         $applicant = new Applicant(['user_id' => $user->id, 'admission_period_id' => $period->id]);
