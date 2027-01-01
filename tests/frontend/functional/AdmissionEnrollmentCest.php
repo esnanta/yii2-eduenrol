@@ -4,7 +4,11 @@ namespace tests\frontend\functional;
 
 use common\models\project\AdmissionPeriod;
 use common\models\project\Applicant;
+use common\models\project\ApplicantDocument;
+use common\models\project\Course;
+use common\models\project\Document;
 use common\models\project\Office;
+use common\models\project\Semester;
 use common\models\User;
 use common\models\UserProfile;
 use DateTimeImmutable;
@@ -84,6 +88,156 @@ final class AdmissionEnrollmentCest
         }
     }
 
+    public function applicantCanEditOnlyOwnDataUntilFinalization(FunctionalTester $I): void
+    {
+        DisposableDatabase::assertSeparate(Yii::$app->getDb());
+        foreach ([Semester::class, Course::class] as $referenceClass) {
+            if (!$referenceClass::find()->exists()) {
+                Assert::assertTrue((new $referenceClass(['title' => 'PSB test reference', 'sequence' => 1]))->save());
+            }
+        }
+        $period = $this->createPeriod('-1 day', '+1 day');
+        $user = $this->createUser();
+        $other = $this->createUser('other-enrollment-test');
+        $applicant = $this->createApplicant($user, $period);
+        $otherApplicant = $this->createApplicant($other, $period);
+        $school = $applicant->getApplicantAlmamaters()->andWhere(['educational_stage_id' => 3])->one();
+        $family = $applicant->getApplicantFamilies()->andWhere(['family_type' => 1])->one();
+        $grade = $applicant->getApplicantGrades()->one();
+        $otherGrade = $otherApplicant->getApplicantGrades()->one();
+        Assert::assertNotNull($grade);
+        Assert::assertNotNull($otherGrade);
+
+        $I->amOnRoute('/applicant/summary');
+        $I->seeElement('#login-form');
+        $I->amLoggedInAs((int) $user->id);
+        $I->amOnRoute('/applicant/summary', ['id' => $otherApplicant->id]);
+        $I->see($applicant->record_number);
+        $I->dontSee($otherApplicant->record_number);
+        $I->amOnRoute('/applicant/grade', ['id' => $otherGrade->id]);
+        $I->seeResponseCodeIs(404);
+
+        $updates = [
+            [['/applicant/view'], $applicant, ['title' => 'Synthetic profile', 'user_id' => $other->id, 'final_status' => 2]],
+            [['/applicant/almamater', 'edu' => 3], $school, ['title' => 'Synthetic school', 'educational_stage_id' => 4]],
+            [['/applicant/family', 'type' => 1], $family, ['title' => 'Synthetic relative', 'family_type' => 2]],
+            [['/applicant/grade', 'id' => $grade->id], $grade, ['grade' => '87.50', 'applicant_id' => $otherApplicant->id]],
+        ];
+        foreach ($updates as [$route, $model, $data]) {
+            $I->sendAjaxPostRequest(Url::toRoute($route), [
+                $model->formName() => $data,
+                'verlock' => $model->verlock,
+            ]);
+            Assert::assertTrue($model->refresh());
+        }
+        Assert::assertSame('Synthetic profile', $applicant->title);
+        Assert::assertSame((int) $user->id, (int) $applicant->user_id);
+        Assert::assertSame(Applicant::FINAL_STATUS_OPEN, (int) $applicant->final_status);
+        Assert::assertSame('Synthetic school', $school->title);
+        Assert::assertSame(3, (int) $school->educational_stage_id);
+        Assert::assertSame('Synthetic relative', $family->title);
+        Assert::assertSame(1, (int) $family->family_type);
+        Assert::assertSame(87.5, (float) $grade->grade);
+        Assert::assertSame((int) $applicant->id, (int) $grade->applicant_id);
+        Assert::assertSame(2, (int) $applicant->getApplicantAlmamaters()->count());
+        Assert::assertSame(3, (int) $applicant->getApplicantFamilies()->count());
+
+        $I->sendAjaxPostRequest(Url::toRoute(['/applicant/view']), [
+            'Applicant' => ['title' => 'Stale edit'], 'verlock' => (int) $applicant->verlock - 1,
+        ]);
+        $I->seeResponseCodeIs(409);
+        $I->amOnRoute('/applicant/final');
+        $I->seeResponseCodeIs(405);
+        $version = $applicant->verlock;
+        $I->sendAjaxPostRequest(Url::toRoute(['/applicant/final']), ['verlock' => $version]);
+        Assert::assertTrue($applicant->refresh());
+        Assert::assertSame(Applicant::FINAL_STATUS_FINALIZED, (int) $applicant->final_status);
+        $I->sendAjaxPostRequest(Url::toRoute(['/applicant/final']), ['verlock' => $applicant->verlock]);
+        $I->seeResponseCodeIs(409);
+        $I->amOnRoute('/applicant/document-create');
+        $I->seeResponseCodeIs(409);
+        foreach ($updates as [$route, $model, $data]) {
+            $I->sendAjaxPostRequest(Url::toRoute($route), [
+                $model->formName() => $data, 'verlock' => $model->verlock,
+            ]);
+            $I->seeResponseCodeIs(409);
+        }
+    }
+
+    public function documentsArePrivateAndOnlyPendingDocumentsCanChange(FunctionalTester $I): void
+    {
+        DisposableDatabase::assertSeparate(Yii::$app->getDb());
+        $period = $this->createPeriod('-1 day', '+1 day');
+        $user = $this->createUser();
+        $other = $this->createUser('other-document-test');
+        $applicant = $this->createApplicant($user, $period);
+        $this->createApplicant($other, $period);
+        $type = new Document(['title' => 'Synthetic applicant PDF']);
+        Assert::assertTrue($type->save());
+        $I->amLoggedInAs((int) $user->id);
+        $url = Url::toRoute(['/applicant/document-create']);
+        $data = ['ApplicantDocument' => [
+            'document_id' => $type->id, 'title' => 'Synthetic upload',
+            'document_status' => ApplicantDocument::DOCUMENT_STATUS_APPROVED, 'file_name' => 'forged.pdf',
+        ]];
+        try {
+            $I->sendMultipartPost($url, $data, ['ApplicantDocument' => [
+                'file' => $I->makeUploadFile('fake.pdf', 'Not a PDF', 'application/pdf'),
+            ]]);
+            Assert::assertFalse($applicant->getApplicantDocuments()->exists());
+
+            for ($submission = 0; $submission < 2; ++$submission) {
+                $I->sendMultipartPost($url, $data, ['ApplicantDocument' => [
+                    'file' => $I->makeUploadFile('synthetic.pdf', "%PDF-1.4\n%%EOF\n", 'application/pdf'),
+                ]]);
+            }
+            $I->see('This PDF has already been uploaded for this document type.');
+            Assert::assertSame(1, (int) $applicant->getApplicantDocuments()->count());
+            $document = $applicant->getApplicantDocuments()->one();
+            Assert::assertInstanceOf(ApplicantDocument::class, $document);
+            Assert::assertSame(ApplicantDocument::DOCUMENT_STATUS_PENDING, (int) $document->document_status);
+            Assert::assertMatchesRegularExpression('/\A[a-f0-9]{32}\.pdf\z/', $document->file_name);
+
+            $I->amLoggedInAs((int) $other->id);
+            $I->amOnRoute('/applicant/document-file', ['id' => $document->id]);
+            $I->seeResponseCodeIs(404);
+            $I->amOnRoute('/applicant/document', ['id' => $document->id]);
+            $I->seeResponseCodeIs(404);
+            $I->amLoggedInAs((int) $user->id);
+            $I->amOnRoute('/applicant/document-file', ['id' => $document->id]);
+            $I->seeResponseCodeIs(200);
+            Assert::assertSame('private, no-store', Yii::$app->response->headers->get('Cache-Control'));
+
+            foreach ([ApplicantDocument::DOCUMENT_STATUS_APPROVED, ApplicantDocument::DOCUMENT_STATUS_REJECTED] as $status) {
+                $document->document_status = $status;
+                Assert::assertNotFalse($document->update(false, ['document_status']));
+                $I->sendAjaxPostRequest(Url::toRoute(['/applicant/document', 'id' => $document->id]), [
+                    'ApplicantDocument' => ['title' => 'Tampered title'], 'verlock' => $document->verlock,
+                ]);
+                $I->seeResponseCodeIs(409);
+                $I->sendAjaxPostRequest(Url::toRoute(['/applicant/document-delete', 'id' => $document->id]), [
+                    'verlock' => $document->verlock,
+                ]);
+                $I->seeResponseCodeIs(409);
+            }
+            Assert::assertTrue($document->refresh());
+            Assert::assertSame('Synthetic upload', $document->title);
+        } finally {
+            foreach ($applicant->getApplicantDocuments()->withDeleted()->select('file_name')->column() as $name) {
+                if ($name !== null && preg_match('/\A[a-f0-9]{32}\.pdf\z/', $name)) {
+                    ApplicantDocument::storage()->delete($name);
+                }
+            }
+        }
+    }
+
+    private function createApplicant(User $user, AdmissionPeriod $period): Applicant
+    {
+        $applicant = new Applicant(['user_id' => $user->id, 'admission_period_id' => $period->id]);
+        Assert::assertTrue($applicant->save(), json_encode($applicant->getErrors()));
+        return $applicant;
+    }
+
     private function createPeriod(string $start, string $end): AdmissionPeriod
     {
         $now = new DateTimeImmutable('now', new DateTimeZone('Asia/Jakarta'));
@@ -100,11 +254,11 @@ final class AdmissionEnrollmentCest
         return $period;
     }
 
-    private function createUser(): User
+    private function createUser(string $username = 'enrollment-test'): User
     {
         $user = new User([
-            'username' => 'enrollment-test',
-            'email' => 'enrollment-test@example.test',
+            'username' => $username,
+            'email' => $username . '@example.test',
             'status' => User::STATUS_ACTIVE,
         ]);
         $user->setPassword('test-enrollment-password');

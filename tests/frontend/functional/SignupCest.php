@@ -121,12 +121,14 @@ class SignupCest
 
         $I->amOnRoute('/user/default/index');
         $I->seeElement('#login-form');
-        $I->submitForm('#login-form', [
-            'LoginForm[identity]' => $user->username,
-            'LoginForm[password]' => 'tester_password',
-        ]);
-        $I->see('Incorrect username or password.', '#login-form .alert-danger');
-        $I->dontSeeLink('Logout');
+        foreach (['tester_password', 'wrong-password', ''] as $password) {
+            $I->submitForm('#login-form', [
+                'LoginForm[identity]' => $user->username,
+                'LoginForm[password]' => $password,
+            ]);
+            $I->see('Your account is not active yet.', '#login-form .alert-danger');
+            $I->dontSeeLink('Logout');
+        }
 
         $token = $I->grabRecord(UserToken::class, [
             'user_id' => $user->id,
