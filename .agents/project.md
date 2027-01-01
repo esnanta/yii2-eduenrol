@@ -13,11 +13,15 @@ Before starting any project task, read and follow:
 
 These project-specific instructions complement the upstream starter-kit instructions. Do not duplicate or unnecessarily modify upstream instructions. If a required reference is missing, report it to the maintainer rather than inventing its contents or creating a task.
 
-### Instruction Ownership and Execution-Only Agent
+### Instruction Ownership and Responsibilities
 
-The maintainer owns project rules, technical decisions, task scope and authorization. Planning and broader technical discussion are separate from Codex execution. Codex implements the approved task; it does not author or revise governance or plans.
+The maintainer owns project rules, technical decisions, task scope and authorization. ChatGPT is the primary technical reviewer, planner and implementation agent for focused changes that can be safely inspected and verified with its available tools. Codex is a selective execution-only agent for changes requiring local repository tooling or more extensive implementation. The maintainer retains runtime and operational responsibilities under Section 14.
+
+ChatGPT may prepare and revise governance, plans, prompts and checklists with maintainer approval, and implement approved source and documentation changes directly on `dev` under Section 4. Codex must not author or revise governance or plans.
 
 Treat `/project/` as protected reusable infrastructure. Except for existing checkbox markers in the active task under `/project/todo/`, any change within `/project/` requires explicit maintainer authorization identifying the affected file and scope. An approved task does not implicitly authorize changes to protected files. Follow [the toolkit installation and deployment guide](../project/README.md) and [console commands](../project/console.md); use the managed console hooks rather than duplicating integration.
+
+For Codex only:
 
 - Treat AGENTS.md, .agents/ instructions, project/todo/README.md, execution prompts, completed tasks, historical findings and all approved task requirements as read-only. Do not create, delete, rename, rewrite or restore these documents from an older revision.
 - In the active task document, the only permitted edits are existing checkbox markers: `[ ]` to `[x]`, or `[x]` to `[ ]` when evidence invalidates completion. Preserve every other character, checklist item, section, instruction, scope, decision and acceptance criterion. Do not add context, findings, logs, summaries, recommendations, new checklist items or status prose.
@@ -72,7 +76,7 @@ All implementation changes, including code, migrations, configuration, tests, an
 - Port functionality selectively from `main` to `dev`; do not blindly merge or copy legacy implementations.
 - Preserve unrelated working-tree changes.
 - Do not modify `main`.
-- Do not commit or push changes; these operations belong to the maintainer.
+- Codex must not commit or push. ChatGPT may commit approved changes directly to remote `dev` only when the maintainer explicitly authorizes remote changes. Check the current branch head and affected files, preserve concurrent changes, and use a non-forced update. Report the resulting commit and verification status. All other commits, pushes and merges belong to the maintainer.
 
 Verify the working branch before modifying files. Avoid repetitive or unnecessary Git verification procedures. Integration into `main` requires explicit maintainer approval.
 
@@ -251,19 +255,26 @@ Maintain the project README to reflect the current implementation while preservi
 
 ### Task Documentation
 
-The maintainer maintains implementation plans and their context under `/project/todo/`. Codex may update only existing checkbox markers in the active task document. All findings, results, outstanding issues and recommendations must be reported in the response to the maintainer, not written into repository documentation.
+The maintainer controls implementation plans and their context under `/project/todo/`. ChatGPT may maintain approved plans, prompts and evidence-based checklists on the maintainer's behalf. Codex follows the documentation restrictions in Section 1. Report findings, results, outstanding issues and recommendations in the response; do not create separate task reports.
 
 Do not create task-related notes, analysis reports, progress reports or temporary implementation documentation under `/docs/` or elsewhere. Create or update permanent application documentation under `/docs/` only when explicitly included in the approved task scope; document implemented behavior only.
 
 ## 13. Implementation Workflow
 
-Follow `/project/todo/README.md`. The maintainer supplies an approved implementation plan before non-trivial changes. Codex follows its scope, checklists, acceptance criteria and dependencies without editing them.
+Follow `/project/todo/README.md`. The maintainer approves scope before implementation. Non-trivial work requires an approved implementation plan; a focused correction within an existing approved task does not require a new plan.
+
+### Executor Selection
+
+- Prefer ChatGPT for branch comparison, legacy analysis, planning, documentation, focused code/configuration/view changes, and focused test authoring when the necessary context and verification tools are available.
+- Delegate to Codex only when local tooling, broad dependency inspection or complex multi-file implementation makes direct ChatGPT execution unsuitable. Provide a concise prompt referencing the approved task, relevant verified findings and unresolved work; do not ask Codex to repeat completed analysis or implementation.
+- Assign generator, bulk mechanical and runtime operations to the maintainer as specified in Section 14. Do not manually reproduce generated output.
+- Select the executor per coherent work item, avoid overlapping edits, and review the resulting diff before handoff. If direct execution is blocked, report the limitation and delegate only the remaining work.
 
 ### Task-driven Development
 
 The sole task management directory is `/project/todo/`.
 
-- Only an explicitly approved implementation plan in this directory authorizes development work.
+- Non-trivial development requires an explicitly approved implementation plan in this directory; focused corrections may use the existing approved scope.
 - The roadmap is informational and does not authorize implementation of subsequent stages. README files, findings, and execution prompts are not independent implementation tasks.
 - Work only on the currently authorized task and its approved scope. If no approved task is available, stop and report the current project status. If the intended task is ambiguous, request maintainer direction.
 - Do not automatically create, start, or continue subsequent tasks. After completing the current task, update existing checkbox markers based on evidence, report outstanding decisions and verification requirements in the response, and wait for further maintainer instructions.
@@ -307,7 +318,7 @@ For each functional group:
 
 Analyze master data, applicants, related applicant records, enrollment workflows, and supporting features according to the actual legacy implementation. Do not infer business rules merely from model names.
 
-Keep execution prompts concise and focused on the corresponding implementation plan. Do not repeat general project instructions in every prompt. Avoid unnecessary verification steps, redundant approval requests, and repetitive reports.
+Create execution prompts only for work delegated to Codex. Keep them concise and focused on the corresponding implementation plan. Do not repeat general project instructions in every prompt. Avoid unnecessary verification steps, redundant approval requests, and repetitive reports.
 
 Do not expand approved scope without maintainer approval. Report unrelated improvement opportunities rather than implementing them automatically.
 
@@ -315,7 +326,7 @@ Do not expand approved scope without maintainer approval. Report unrelated impro
 
 ### Agent-Executed Operations
 
-The agent may use terminal commands and development tools for ordinary source-code development, including:
+ChatGPT and Codex may use available repository and development tools for ordinary source-code development within their assigned scope, including:
 
 - Reading and searching repository files.
 - Inspecting Git history and comparing branches.
@@ -330,9 +341,9 @@ Perform these operations directly when needed. Do not delegate routine source-co
 
 ### Maintainer-Executed Operations
 
-The maintainer is responsible for bulk generation, large mechanical changes, application commands, all test execution, commits, pushes, merges and deployment. Codex handles focused source changes only; for large or repetitive work, provide the shortest verified command sequence or a concise handoff and wait for the required output. Do not manually reproduce work that existing generators or maintenance commands can perform.
+The maintainer is responsible for bulk generation, large mechanical changes, application commands, all test execution and deployment, as well as Git operations reserved under Section 4. For large or repetitive work, provide the shortest verified command sequence or a concise handoff and wait for the required output. Do not manually reproduce work that existing generators or maintenance commands can perform.
 
-The agent must not execute the following operations, directly or indirectly:
+Neither ChatGPT nor Codex may execute the following operations, directly or indirectly:
 
 - Yii console commands.
 - Database migrations and SQL operations.
@@ -356,13 +367,13 @@ Group maintainer-executed commands by purpose: one command category, one fenced 
 - Provide all relevant independent commands for the current verification step. Wait for results only when a subsequent operation depends on them; resolve failures before dependent operations.
 - Do not provide application migration commands before required tests pass. Where tests need migrated schema, prepare a separate disposable test database and provide the necessary preparation commands separately. Never migrate the application database merely to prepare tests.
 - Do not repeat setup or migration commands unnecessarily. Clearly identify alternatives and any real dependencies.
-- Syntax-only lint remains agent-executed; tests and other restricted runtime operations remain maintainer-executed.
+- Syntax-only lint is agent-executed when tooling is available; otherwise report it as pending. Tests and other restricted runtime operations remain maintainer-executed.
 
 ### Verification Results
 
 When manual verification is required:
 
-1. Complete the approved source-code implementation and prepare the required test scripts to the extent possible. Run focused syntax-only lint on affected scripts, resolve syntax errors, and perform a proportional read-only source-code and diff review. Report actual lint results in the response to the maintainer.
+1. Complete the approved source-code implementation and prepare the required test scripts to the extent possible. Run focused syntax-only lint on affected scripts when the necessary tooling is available, resolve detected syntax errors, and perform a proportional read-only source-code and diff review. If lint is unavailable, report it as pending and provide the exact command for maintainer execution. Report actual lint results in the response to the maintainer.
 2. Provide all relevant ready-to-run tests in one fenced code block. Group other necessary commands separately by category; identify genuine prerequisites and mutually exclusive alternatives.
 3. Wait for the maintainer to report the execution results before providing dependent commands or proceeding with dependent work. Do not start the next task until required verification and explicit maintainer approval are complete.
 4. Analyze the reported results and correct implementation issues where necessary.
