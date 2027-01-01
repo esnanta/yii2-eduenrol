@@ -10,6 +10,7 @@ use common\models\project\ApplicantDocument;
 use common\models\project\ApplicantFamily;
 use common\models\project\ApplicantGrade;
 use common\models\project\Document;
+use common\models\project\Course;
 use common\models\project\EducationalStage;
 use common\models\project\Income;
 use common\models\project\Occupation;
@@ -56,6 +57,9 @@ class ApplicantController extends Controller
                     'document-delete' => ['POST'],
                     'document-file' => ['GET', 'HEAD'],
                     'final' => ['POST'],
+                    'print-card' => ['GET', 'HEAD'],
+                    'print-card-achievement' => ['GET', 'HEAD'],
+                    'print-document' => ['GET', 'HEAD'],
                 ],
             ],
             'access' => [
@@ -334,6 +338,62 @@ class ApplicantController extends Controller
         }
         $this->flashSuccess(Yii::t('frontend', 'Applicant data finalized successfully.'));
         return $this->redirect(['summary'], 303);
+    }
+
+    public function actionPrintCard(): string
+    {
+        return $this->renderPrintCard('print_card');
+    }
+
+    public function actionPrintCardAchievement(): string
+    {
+        return $this->renderPrintCard('print_card_achievement');
+    }
+
+    public function actionPrintDocument(): string
+    {
+        $applicant = $this->finalizedApplicant();
+        $schools = $applicant->getApplicantAlmamaters()
+            ->with(['educationalStage', 'residence', 'transportation'])->indexBy('educational_stage_id')->all();
+        $family = $applicant->getApplicantFamilies()
+            ->with(['religion', 'educationalStage', 'occupation', 'income'])->indexBy('family_type')->all();
+        $grades = [];
+        foreach ($applicant->getApplicantGrades()->all() as $grade) {
+            $grades[$grade->course_id][$grade->semester_id] = $grade->grade;
+        }
+
+        return $this->render(self::VIEWS . 'applicant/print_document', [
+            'applicant' => $applicant,
+            'schools' => $schools,
+            'family' => $family,
+            'documents' => $applicant->getApplicantDocuments()->with('document')->orderBy(['id' => SORT_ASC])->all(),
+            'courses' => Course::find()->orderBy(['sequence' => SORT_ASC, 'id' => SORT_ASC])->all(),
+            'semesters' => Semester::find()->orderBy(['sequence' => SORT_ASC, 'id' => SORT_ASC])->all(),
+            'grades' => $grades,
+            'average' => $applicant->sumAverage(),
+        ]);
+    }
+
+    private function renderPrintCard(string $view): string
+    {
+        $applicant = $this->finalizedApplicant();
+
+        return $this->render(self::VIEWS . 'applicant/' . $view, [
+            'applicant' => $applicant,
+            'applicantAlmamaterJunior' => $applicant->getApplicantAlmamaters()
+                ->andWhere(['educational_stage_id' => 4])->one(),
+        ]);
+    }
+
+    private function finalizedApplicant(): Applicant
+    {
+        $applicant = $this->ownedApplicant();
+        if ((int) $applicant->final_status !== Applicant::FINAL_STATUS_FINALIZED) {
+            throw new ForbiddenHttpException(Yii::t('frontend', 'Finalize your applicant data before printing.'));
+        }
+        $this->view->params['applicantPrint'] = true;
+
+        return $applicant;
     }
 
     private function ownedDocument(Applicant $applicant, int $id): ApplicantDocument

@@ -1,7 +1,5 @@
 <?php
 use yii\helpers\Html;
-use kartik\grid\GridView;
-use yii\widgets\Pjax;
 
 ?>
 
@@ -35,17 +33,17 @@ use yii\widgets\Pjax;
         <!-- Invoice Header -->
         <div class="row my-4 align-items-center">
             <div class="col-3 text-center">
-                <?= $logoLeft; ?>
+                
             </div>
             <div class="col-6 text-center">
                 <h3>
                     Kartu Peserta Ujian PPDB<br/>
                     SMAN Modal Bangsa Arun<br/>
-                    Tahun Ajaran 2026/2027
+                    <?= Html::encode($applicant->admissionPeriod?->title) ?>
                 </h3>
             </div>
             <div class="col-3 text-center">
-                <?= $logoRight; ?>
+                
             </div>
         </div>
 
@@ -53,14 +51,14 @@ use yii\widgets\Pjax;
         <div class="row mb-4">
             <div class="col-3">
                 <div class="border p-3">
-                    <?= Html::img(str_replace('frontend', 'backend', $applicant->getImageUrl()), ['class'=>'img-fluid','style'=>'max-height:150px; object-fit: contain;'])?>
+                    <div class="text-center text-muted" style="min-height: 150px">Pasfoto</div>
                 </div>
             </div>
             <div class="col-9">
                 <div class="border p-3">
                     <div class="d-flex justify-content-between align-items-start">
                         <h4>
-                            Nomor Peserta : <?= $applicant->record_number; ?>
+                            Nomor Peserta : <?= Html::encode($applicant->record_number) ?>
                         </h4>
                         <small class="text-muted"><i class="fas fa-print"></i> <?= Yii::$app->formatter->format(time(), 'date'); ?></small>
                     </div>
@@ -70,15 +68,15 @@ use yii\widgets\Pjax;
                                 <tbody>
                                 <tr>
                                     <td style="width: 80px">Nama</td>
-                                    <td>: <?= $applicant->title; ?></td>
+                                    <td>: <?= Html::encode($applicant->title) ?></td>
                                 </tr>
                                 <tr>
                                     <td>NISN</td>
-                                    <td>: <?= $applicantAlmamaterJunior->national_registration_number; ?></td>
+                                    <td>: <?= Html::encode($applicantAlmamaterJunior?->national_registration_number ?? "-") ?></td>
                                 </tr>
                                 <tr>
                                     <td>Almamater</td>
-                                    <td>: <?= $applicantAlmamaterJunior->title; ?></td>
+                                    <td>: <?= Html::encode($applicantAlmamaterJunior?->title ?? "-") ?></td>
                                 </tr>
                                 </tbody>
                             </table>
@@ -93,6 +91,7 @@ use yii\widgets\Pjax;
             <div class="col-7">
                 <div class="border p-3 mb-3">
                     <p class="mb-2"><strong>SPMB 2026 Jalur Prestasi Minggu, 8 Februari 2026</strong></p>
+                <p class="small text-muted">Informasi jadwal lama (2026); bukan konfirmasi jadwal periode saat ini.</p>
                     <ul class="list-unstyled mb-2">
                         <li class="mt-2">
                             <span class="fw-semibold">Materi Wawancara:</span>
@@ -171,6 +170,4 @@ use yii\widgets\Pjax;
         </button>
     </div>
 
-<?php
-$this->title = 'Print '.$applicant->title;
-?>
+<?php $this->title = 'Cetak Kartu - ' . $applicant->title; ?>

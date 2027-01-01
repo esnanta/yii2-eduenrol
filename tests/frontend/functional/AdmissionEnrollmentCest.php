@@ -122,6 +122,14 @@ final class AdmissionEnrollmentCest
         $I->amOnRoute('/applicant/summary', ['id' => $otherApplicant->id]);
         $I->see($applicant->record_number);
         $I->dontSee($otherApplicant->record_number);
+        $printRoutes = ['print-card', 'print-card-achievement', 'print-document'];
+        foreach ($printRoutes as $route) {
+            $I->seeElement('button#' . $route . '[disabled]');
+        }
+        foreach ($printRoutes as $route) {
+            $I->amOnRoute('/applicant/' . $route);
+            $I->seeResponseCodeIs(403);
+        }
         $I->amOnRoute('/applicant/grade', ['id' => $otherGrade->id]);
         $I->seeResponseCodeIs(404);
 
@@ -160,6 +168,18 @@ final class AdmissionEnrollmentCest
         $I->sendAjaxPostRequest(Url::toRoute(['/applicant/final']), ['verlock' => $version]);
         Assert::assertTrue($applicant->refresh());
         Assert::assertSame(Applicant::FINAL_STATUS_FINALIZED, (int) $applicant->final_status);
+        $I->amOnRoute('/applicant/summary');
+        foreach ($printRoutes as $route) {
+            $I->seeElement('a#' . $route . '[href]');
+        }
+        foreach ($printRoutes as $route) {
+            $I->amOnRoute('/applicant/' . $route, ['id' => $otherApplicant->id, 'edit' => 't']);
+            $I->seeResponseCodeIs(200);
+            $I->see($applicant->record_number);
+            $I->dontSee($otherApplicant->record_number);
+            $I->dontSeeElement('.left-sidebar');
+            $I->dontSeeElement('form');
+        }
         $I->amOnRoute('/user/default/index');
         $I->seeLink('Summary');
         $I->dontSeeLink('Admission registration');

@@ -60,6 +60,18 @@ foreach ($family as $type => $member) {
                 <p class="mb-0"><?= Html::encode(Yii::t('frontend', 'Finalized on {date}', ['date' => Yii::$app->formatter->asDatetime($applicant->date_final)])) ?></p>
             <?php endif ?>
         </div>
+        <div class="d-flex flex-wrap gap-2 mb-3" id="applicant-print-actions">
+            <?php foreach ([
+                'print-card' => 'Cetak Kartu',
+                'print-card-achievement' => 'Cetak Kartu (Jalur Prestasi)',
+                'print-document' => 'Cetak Berkas',
+            ] as $route => $label): ?>
+                <?php $options = ['id' => $route, 'class' => 'btn btn-success']; ?>
+                <?= (int) $applicant->final_status === Applicant::FINAL_STATUS_FINALIZED
+                    ? Html::a(Html::encode($label), [$route], $options)
+                    : Html::button(Html::encode($label), $options + ['disabled' => true]) ?>
+            <?php endforeach ?>
+        </div>
         <p class="bg-light rounded p-3 mb-3"><?= Html::encode(Yii::t('frontend', 'Use the completion indicators as a guide before finalizing.')) ?></p>
         <ul class="list-group list-group-flush">
             <?php foreach ($sections as [$label, $route, $record, $columns]): ?>

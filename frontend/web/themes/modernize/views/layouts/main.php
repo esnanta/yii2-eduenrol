@@ -13,7 +13,8 @@ use yii\helpers\Html;
 $asset = B5AdminModernizeAsset::register($this);
 $flash = Yii::$app->session->getFlash('alert');
 $user = Yii::$app->user;
-if (Yii::$app->response->statusCode < 400) {
+$applicantPrint = $this->params['applicantPrint'] ?? false;
+if (!$applicantPrint && Yii::$app->response->statusCode < 400) {
     $applicant = $user->isGuest ? null : Applicant::find()->withDeleted()
         ->where(['user_id' => $user->id])->orderBy(['id' => SORT_ASC])->one();
     $this->params['showApplicantNavigation'] = $applicant !== null && !$applicant->is_deleted;
@@ -47,6 +48,9 @@ if (Yii::$app->response->statusCode < 400) {
     </head>
     <body class="">
         <?php $this->beginBody() ?>
+        <?php if ($applicantPrint): ?>
+            <main class="container-fluid py-3"><?= $content ?></main>
+        <?php else: ?>
         <div class="page-wrapper" id="main-wrapper" data-layout="vertical" data-navbarbg="skin6" data-sidebartype="full"
              data-sidebar-position="fixed" data-header-position="fixed">
 
@@ -90,6 +94,7 @@ if (Yii::$app->response->statusCode < 400) {
                 'route' => ['/user/sign-in/logout'],
                 'fields' => [],
             ]) ?>
+        <?php endif ?>
         <?php endif ?>
         <?php $this->endBody() ?>
 

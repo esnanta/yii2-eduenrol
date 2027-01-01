@@ -1,270 +1,59 @@
 <?php
 
-use kartik\datecontrol\DateControl;
-use kartik\detail\DetailView;
+use common\models\project\ApplicantAlmamater;
+use yii\helpers\Html;
+use yii\widgets\DetailView;
 
-/**
- * @var yii\web\View $this
- * @var \common\models\ApplicantAlmamater $model
- * @var \common\models\ApplicantAlmamater $schoolStatusList
- * @var \common\models\ApplicantAlmamater $tuitionPayerList
- * @var \common\models\EducationalStage $educationalStageList
- * @var \common\models\Residence $residenceList
- * @var \common\models\Transportation $transportationList
- */
+/** @var ApplicantAlmamater $model */
 ?>
-<div class="applicant-almamater-view">
-
-    <?= DetailView::widget([
-        'model' => $model,
-        'condensed' => false,
-        'hover' => true,
-        'mode' => Yii::$app->request->get('edit') == 't' ? DetailView::MODE_EDIT : DetailView::MODE_VIEW,
-        'panel' => [
-            'heading' => $this->title,
-            'type' => DetailView::TYPE_DEFAULT,
-        ],
-        'buttons1' => '{update}',
-        'attributes' => [
-
-            [
-                'group'=>true,
-                'label' => '<i class="fa fa-info-circle"></i> Mohon diisi sesuai dengan dokumen yang sah/berlaku.<br>'
-                    . '<i class="fa fa-info-circle"></i> Mohon diperhatikan penggunaan huruf besar dan kecil sesuai Ejaan Bahasa Indonesia.',
-                'rowOptions'=>['class'=>'default']
+<section class="card mt-3">
+    <div class="card-body">
+        <h3 class="h5"><?= Html::encode($model->educationalStage?->title ?? 'Almamater') ?></h3>
+        <h4 class="h6 mt-3">Sekolah</h4>
+        <?= DetailView::widget([
+            'model' => $model,
+            'options' => ['class' => 'table table-sm table-bordered'],
+            'attributes' => [
+                'title',
+                'national_school_principal_number',
+                ['attribute' => 'educational_stage_id', 'value' => $model->educationalStage?->title],
+                ['attribute' => 'school_status', 'value' => $model->enumLabel('school_status')],
             ],
-
-            [
-                'group'=>true,
-                'label'=>'',
-                'rowOptions'=>['class'=>'default']
+        ]) ?>
+        <h4 class="h6 mt-3">Siswa</h4>
+        <?= DetailView::widget([
+            'model' => $model,
+            'options' => ['class' => 'table table-sm table-bordered'],
+            'attributes' => [
+                'national_registration_number',
+                'school_registration_number',
+                ['attribute' => 'tuition_payer', 'value' => $model->enumLabel('tuition_payer')],
+                'study_time_length',
+                'date_graduation:date',
             ],
-
-            [
-                'group'=>true,
-                'label'=>'1 : '.$model->educationalStage->title,
-                'rowOptions'=>['class'=>'default']
+        ]) ?>
+        <h4 class="h6 mt-3">Alamat Sekolah</h4>
+        <?= DetailView::widget([
+            'model' => $model,
+            'options' => ['class' => 'table table-sm table-bordered'],
+            'attributes' => [
+                'address_street',
+                'address_village',
+                'address_sub_district',
+                'address_city',
+                'address_province',
             ],
-
-            [
-                'columns' => [
-                    [
-                        'attribute'=>'title',
-                        'valueColOptions'=>['style'=>'width:30%']
-                    ],
-                    [
-                        'attribute'=>'national_school_principal_number',
-                        'valueColOptions'=>['style'=>'width:30%']
-                    ],
-                ],
+        ]) ?>
+        <h4 class="h6 mt-3">Rumah ke Sekolah</h4>
+        <?= DetailView::widget([
+            'model' => $model,
+            'options' => ['class' => 'table table-sm table-bordered'],
+            'attributes' => [
+                ['attribute' => 'residence_id', 'value' => $model->residence?->title],
+                ['attribute' => 'transportation_id', 'value' => $model->transportation?->title],
+                'distance',
+                'phone_number',
             ],
-
-            [
-                'columns' => [
-                    [
-                        'attribute' => 'educational_stage_id',
-                        'format' => 'html',
-                        'value' => (empty($model->educational_stage_id)) ? '-' : $model->educationalStage->title,
-                        'type' => DetailView::INPUT_DROPDOWN_LIST,
-                        'items' => $educationalStageList,
-                        'widgetOptions' => [
-                            'data' => $educationalStageList,
-                            'options' => ['disabled' => true], // Move 'disabled' here
-                        ],
-                        'valueColOptions' => ['style' => 'width:30%']
-                    ],
-                    [
-                        'attribute'=>'school_status',
-                        'format'=>'html',
-                        'value'=> (empty($model->school_status)) ? '-' : $model->getOneSchoolStatus($model->school_status),
-                        'type'=>DetailView::INPUT_DROPDOWN_LIST,
-                        'options' => ['id' => 'school_status', 'prompt' => '', 'disabled'=>false],
-                        'items' => $schoolStatusList,
-                        'widgetOptions'=>[
-                            'data'=>$schoolStatusList,
-                        ],
-                        'valueColOptions'=>['style'=>'width:30%']
-                    ],
-                ],
-            ],
-
-
-            [
-                'group'=>true,
-                'label'=>'2 : Siswa',
-                'rowOptions'=>['class'=>'default']
-            ],
-
-            [
-                'columns' => [
-                    [
-                        'attribute'=>'national_registration_number',
-                        'valueColOptions'=>['style'=>'width:30%']
-                    ],
-                    [
-                        'attribute'=>'school_registration_number',
-                        'valueColOptions'=>['style'=>'width:30%']
-                    ],
-                ],
-            ],
-            [
-                'columns' => [
-                    [
-                        'attribute'=>'tuition_payer',
-                        'format'=>'html',
-                        'value'=> (empty($model->tuition_payer)) ? '-' : $model->getOneTuitionPayer($model->tuition_payer),
-                        'type'=>DetailView::INPUT_DROPDOWN_LIST,
-                        'options' => ['id' => 'tuition_payer', 'prompt' => '', 'disabled'=>false],
-                        'items' => $tuitionPayerList,
-                        'widgetOptions'=>[
-                            'data'=>$tuitionPayerList,
-                        ],
-                        'valueColOptions'=>['style'=>'width:30%']
-                    ],
-                    [
-                        'attribute'=>'study_time_length',
-                        'valueColOptions'=>['style'=>'width:30%']
-                    ],
-                ],
-            ],
-
-            [
-                'attribute'=>'date_graduation',
-                'format'=>'date',
-                'type'=>DetailView::INPUT_HIDDEN,
-                'widgetOptions'=>[
-                    'class'=>DateControl::classname(),
-                    'type'=>DateControl::FORMAT_DATE,
-                ],
-                'valueColOptions'=>['class'=>'pull-left','style'=>'width:38%']
-            ],
-
-//            [
-//                'group'=>true,
-//                'label'=>'3. Kelulusan',
-//                'rowOptions'=>['class'=>'default']
-//            ],
-//
-//            [
-//                'columns' => [
-//                    [
-//                        'attribute'=>'certificate_serial_number',
-//                        'options' => ['disabled'=>true],
-//                        'valueColOptions'=>['style'=>'width:30%']
-//                    ],
-//                    [
-//                        'attribute'=>'examination_serial_number',
-//                        'options' => ['disabled'=>true],
-//                        'valueColOptions'=>['style'=>'width:30%']
-//                    ],
-//                ],
-//            ],
-//
-//            [
-//                'columns' => [
-//                    [
-//                        'attribute'=>'examination_card_number',
-//                        'options' => ['disabled'=>true],
-//                        'valueColOptions'=>['class'=>'pull-left','style'=>'width:38%']
-//                    ],
-//                ],
-//            ],
-
-            [
-                'group'=>true,
-                'label'=>'3 : Alamat Sekolah',
-                'rowOptions'=>['class'=>'default']
-            ],
-
-
-            [
-                'columns' => [
-                    [
-                        'attribute'=>'address_street',
-                        'valueColOptions'=>['style'=>'width:30%']
-                    ],
-                    [
-                        'attribute'=>'address_village',
-                        'valueColOptions'=>['style'=>'width:30%']
-                    ],
-                ],
-            ],
-            [
-                'columns' => [
-                    [
-                        'attribute'=>'address_sub_district',
-                        'valueColOptions'=>['style'=>'width:30%']
-                    ],
-                    [
-                        'attribute'=>'address_city',
-                        'valueColOptions'=>['style'=>'width:30%']
-                    ],
-                ],
-            ],
-
-            [
-                'columns' => [
-                    [
-                        'attribute'=>'address_province',
-                        'valueColOptions'=>['class'=>'pull-left','style'=>'width:38%']
-                    ],
-                ],
-            ],
-
-            [
-                'group'=>true,
-                'label'=>'5 : Rumah Ke Sekolah',
-                'rowOptions'=>['class'=>'default']
-            ],
-
-
-            [
-                'columns' => [
-                    [
-                        'attribute'=>'residence_id',
-                        'format'=>'html',
-                        'value'=>(empty($model->residence_id)) ? '-' : $model->residence->title,
-                        'type'=>DetailView::INPUT_DROPDOWN_LIST,
-                        'options' => ['id' => 'residence_id', 'prompt' => '', 'disabled'=>false],
-                        'items' => $residenceList,
-                        'widgetOptions'=>[
-                            'data'=>$residenceList,
-                        ],
-                        'valueColOptions'=>['style'=>'width:30%']
-                    ],
-                    [
-                        'attribute'=>'transportation_id',
-                        'format'=>'html',
-                        'value'=>(empty($model->transportation_id)) ? '-' : $model->transportation->title,
-                        'type'=>DetailView::INPUT_DROPDOWN_LIST,
-                        'options' => ['id' => 'transportation_id', 'prompt' => '', 'disabled'=>false],
-                        'items' => $transportationList,
-                        'widgetOptions'=>[
-                            'data'=>$transportationList,
-                        ],
-                        'valueColOptions'=>['style'=>'width:30%']
-                    ],
-                ],
-            ],
-
-            [
-                'columns' => [
-                    [
-                        'attribute'=>'distance',
-                        'valueColOptions'=>['style'=>'width:30%']
-                    ],
-                    [
-                        'attribute' => 'phone_number',
-                        'type'=>DetailView::INPUT_TEXT,
-                        'valueColOptions'=>['style'=>'width:30%']
-                    ],
-                ],
-            ],
-        ],
-        'deleteOptions' => [
-            'url' => ['delete', 'id' => $model->id],
-        ],
-        'enableEditMode' => $editMode,
-    ]) ?>
-
-</div>
+        ]) ?>
+    </div>
+</section>
