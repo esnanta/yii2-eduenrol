@@ -2,6 +2,7 @@
 
 use common\models\project\Applicant;
 use yii\helpers\Html;
+use yii\widgets\DetailView;
 
 /** @var Applicant $model */
 /** @var array $fields */
@@ -14,57 +15,70 @@ $groups = [
     'Personal identity' => ['identity_number', 'nick_name', 'family_card_number', 'birth_certificate_number',
         'birth_place', 'date_birth', 'gender_status', 'religion_id', 'citizenship_status'],
     'Address and contact' => ['address_street', 'address_village', 'address_sub_district', 'address_city',
-        'address_province', 'phone_number'],
+        'address_province'],
     'Family information' => ['birth_order', 'child_status', 'number_of_sibling', 'number_of_step_sibling', 'number_of_dependent'],
     'Physical and health information' => ['blood_type', 'height', 'weight', 'illness', 'disability'],
     'Additional information' => ['native_language', 'hobby', 'description'],
 ];
+$detailOptions = [
+    'model' => $model,
+    'options' => ['class' => 'table table-sm mb-2 align-middle'],
+    'template' => '<tr><th scope="row" class="fw-normal text-muted" style="width:35%">{label}</th><td class="text-break">{value}</td></tr>',
+];
+$displayValue = static fn ($value) => $value === null || $value === '' ? '—' : $value;
+$finalized = (int) $model->final_status === Applicant::FINAL_STATUS_FINALIZED;
 ?>
-<div class="card">
-    <div class="card-body">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-            <h1 class="h4 mb-0"><?= Html::encode($this->title) ?></h1>
-            <?= $editable
-                ? Html::a(Yii::t('frontend', 'Edit Data'), ['update'], ['class' => 'btn btn-primary', 'id' => 'edit-applicant'])
-                : Html::button(Yii::t('frontend', 'Edit Data'), ['class' => 'btn btn-primary', 'id' => 'edit-applicant', 'disabled' => true]) ?>
-        </div>
-        <div class="row align-items-start g-4">
-            <div class="col-sm-auto">
+<div class="card" id="applicant-detail">
+    <div class="card-header bg-transparent d-flex justify-content-between align-items-center gap-2 py-2">
+        <h1 class="h5 mb-0"><?= Html::encode($this->title) ?></h1>
+        <?= $editable
+            ? Html::a(Yii::t('frontend', 'Edit Data'), ['update'], ['class' => 'btn btn-primary btn-sm', 'id' => 'edit-applicant'])
+            : Html::button(Yii::t('frontend', 'Edit Data'), ['class' => 'btn btn-primary btn-sm', 'id' => 'edit-applicant', 'disabled' => true]) ?>
+    </div>
+    <div class="card-body py-2">
+        <h2 class="h6 bg-light rounded px-2 py-1 mb-1"><?= Html::encode(Yii::t('frontend', 'Registration Information')) ?></h2>
+        <div class="row g-2 align-items-start mb-2">
+            <div class="col-sm">
+                <?= DetailView::widget($detailOptions + [
+                    'attributes' => [
+                        ['attribute' => 'title', 'value' => $displayValue($model->title)],
+                        ['attribute' => 'record_number', 'value' => $displayValue($model->record_number)],
+                        ['attribute' => 'admission_period_id', 'value' => $displayValue($model->admissionPeriod?->title)],
+                        [
+                            'attribute' => 'final_status',
+                            'label' => Yii::t('frontend', 'Finalization status'),
+                            'value' => Html::tag('span', Html::encode($model->enumLabel('final_status')), [
+                                'class' => 'badge ' . ($finalized ? 'bg-success' : 'bg-warning text-dark'),
+                            ]),
+                            'format' => 'raw',
+                        ],
+                        ['attribute' => 'email', 'value' => $displayValue($model->email)],
+                        ['attribute' => 'phone_number', 'value' => $displayValue($model->phone_number)],
+                    ],
+                ]) ?>
+            </div>
+            <div class="col-sm-auto d-flex flex-column align-items-center gap-2" id="applicant-photo-panel">
                 <div class="border rounded overflow-hidden bg-light d-flex align-items-center justify-content-center"
-                     style="width:150px;aspect-ratio:3/4">
+                     style="width:120px;height:160px">
                     <?php if ($model->hasPhoto()): ?>
                         <?= Html::img(['photo'], ['alt' => Yii::t('frontend', 'Applicant photo'), 'class' => 'w-100 h-100', 'style' => 'object-fit:cover']) ?>
                     <?php else: ?>
-                        <span class="text-muted"><?= Html::encode(Yii::t('frontend', 'No photo')) ?></span>
+                        <span class="text-muted small"><?= Html::encode(Yii::t('frontend', 'No photo')) ?></span>
                     <?php endif ?>
                 </div>
-                <?= $this->render('_form_avatar', ['model' => $model, 'editable' => $editable]) ?>
-            </div>
-            <div class="col">
-                <h2 class="h3"><?= Html::encode($model->title ?: '—') ?></h2>
-                <p class="text-muted mb-3"><?= Html::encode($model->record_number ?: '—') ?></p>
-                <dl class="row mb-0">
-                    <dt class="col-sm-4"><?= Html::encode(Yii::t('frontend', 'Finalization status')) ?></dt>
-                    <dd class="col-sm-8"><span class="badge <?= $editable ? 'bg-warning text-dark' : 'bg-success' ?>">
-                        <?= Html::encode($model->enumLabel('final_status')) ?></span></dd>
-                    <dt class="col-sm-4"><?= Html::encode(Yii::t('frontend', 'Admission period')) ?></dt>
-                    <dd class="col-sm-8"><?= Html::encode($model->admissionPeriod?->title ?? '—') ?></dd>
-                    <dt class="col-sm-4">Email</dt>
-                    <dd class="col-sm-8"><?= Html::encode($model->email ?: '—') ?></dd>
-                    <dt class="col-sm-4"><?= Html::encode($model->getAttributeLabel('phone_number')) ?></dt>
-                    <dd class="col-sm-8"><?= Html::encode($model->phone_number ?: '—') ?></dd>
-                </dl>
+                <?= Html::button(Yii::t('frontend', 'Change Photo'), [
+                    'class' => 'btn btn-outline-primary btn-sm',
+                    'id' => 'change-applicant-photo',
+                    'disabled' => !$editable,
+                    'data-bs-toggle' => $editable ? 'modal' : null,
+                    'data-bs-target' => $editable ? '#applicant-photo-modal' : null,
+                ]) ?>
             </div>
         </div>
-    </div>
-</div>
-<?php foreach ($groups as $heading => $attributes): ?>
-    <section class="card">
-        <div class="card-body">
-            <h2 class="h5 border-bottom pb-3 mb-3"><?= Html::encode(Yii::t('frontend', $heading)) ?></h2>
-            <dl class="row g-3 mb-0">
-                <?php foreach ($attributes as $attribute): ?>
-                    <?php
+        <?php foreach ($groups as $heading => $attributes): ?>
+            <h2 class="h6 bg-light rounded px-2 py-1 mb-1"><?= Html::encode(Yii::t('frontend', $heading)) ?></h2>
+            <?= DetailView::widget($detailOptions + [
+                'attributes' => array_map(static function (string $attribute) use ($model, $fields, $displayValue): array {
                     $value = $model->$attribute;
                     $type = $fields[$attribute];
                     if (is_array($type)) {
@@ -72,13 +86,25 @@ $groups = [
                     } elseif ($type === 'date' && $value) {
                         $value = Yii::$app->formatter->asDate($value);
                     }
-                    ?>
-                    <div class="<?= $type === 'textarea' ? 'col-12' : 'col-md-6' ?>">
-                        <dt class="text-muted fw-normal small"><?= Html::encode($model->getAttributeLabel($attribute)) ?></dt>
-                        <dd class="mb-0 text-break"><?= Html::encode($value === null || $value === '' ? '—' : (string) $value) ?></dd>
-                    </div>
-                <?php endforeach ?>
-            </dl>
+
+                    return ['attribute' => $attribute, 'value' => $displayValue($value), 'format' => 'text'];
+                }, $attributes),
+            ]) ?>
+        <?php endforeach ?>
+    </div>
+</div>
+<?php if ($editable): ?>
+    <div class="modal fade" id="applicant-photo-modal" tabindex="-1" aria-labelledby="applicant-photo-modal-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="applicant-photo-modal-title"><?= Html::encode(Yii::t('frontend', 'Change Photo')) ?></h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= Html::encode(Yii::t('frontend', 'Close')) ?>"></button>
+                </div>
+                <div class="modal-body">
+                    <?= $this->render('_form_avatar', ['model' => $model, 'editable' => $editable]) ?>
+                </div>
+            </div>
         </div>
-    </section>
-<?php endforeach ?>
+    </div>
+<?php endif ?>

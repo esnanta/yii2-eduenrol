@@ -124,7 +124,10 @@ final class AdmissionEnrollmentCest
         $I->dontSee($otherApplicant->record_number);
         $I->amOnRoute('/applicant/view');
         $I->seeElement('a#edit-applicant');
-        $I->seeElement('#applicant-photo-form');
+        $I->seeElement('#applicant-photo-modal #applicant-photo-form');
+        $I->seeElement('#change-applicant-photo[data-bs-target="#applicant-photo-modal"]');
+        $I->seeNumberOfElements('#applicant-detail table', 6);
+        $I->seeNumberOfElements('#applicant-detail table tr', 33);
         $I->dontSeeElement('#applicant-edit-form');
         $I->amOnRoute('/applicant/update');
         $I->seeElement('#applicant-edit-form');
@@ -238,6 +241,8 @@ final class AdmissionEnrollmentCest
         $I->amOnRoute('/applicant/view');
         $I->seeElement('button#edit-applicant[disabled]');
         $I->dontSeeElement('#applicant-photo-form');
+        $I->dontSeeElement('#applicant-photo-modal');
+        $I->seeElement('button#change-applicant-photo[disabled]');
         $I->amOnRoute('/applicant/update');
         $I->seeResponseCodeIs(409);
         $I->sendAjaxPostRequest(Url::toRoute(['/applicant/photo-save']), ['verlock' => $applicant->verlock]);
