@@ -23,16 +23,39 @@ $groups = [
 $detailOptions = [
     'model' => $model,
     'options' => ['class' => 'table table-sm mb-2 align-middle'],
-    'template' => '<tr><th scope="row" class="fw-normal text-muted" style="width:35%">{label}</th><td class="text-break">{value}</td></tr>',
+    'template' => '<tr><th scope="row" class="fw-normal text-muted">{label}</th><td class="text-break">{value}</td></tr>',
 ];
-// Keep the value column aligned with the full-width DetailViews despite the photo column.
+// Registration uses 85% of the available width; its label occupies 35/85 of that table.
 $this->registerCss(<<<CSS
-@media (min-width: 576px) {
-    #applicant-detail #applicant-photo-panel {
-        width: calc(120px + .5rem);
+#applicant-detail table th {
+    width: 35%;
+}
+#applicant-detail table {
+    table-layout: fixed;
+    width: 100%;
+}
+#applicant-detail .profile-registration {
+    display: grid;
+    grid-template-columns: minmax(0, 85fr) minmax(0, 15fr);
+    align-items: start;
+}
+#applicant-detail .profile-registration-data th {
+    width: 41.1764705882%;
+}
+#applicant-detail #applicant-photo-panel {
+    padding-inline-start: 5%;
+}
+@media (max-width: 575.98px) {
+    #applicant-detail .profile-registration {
+        grid-template-columns: minmax(0, 1fr);
     }
-    #applicant-detail #applicant-registration th {
-        width: calc(35% + 42px + .175rem) !important;
+    #applicant-detail .profile-registration-data th {
+        width: 35%;
+    }
+    #applicant-detail #applicant-photo-panel {
+        width: 40%;
+        padding-inline-start: 0;
+        margin-inline: auto;
     }
 }
 CSS);
@@ -48,8 +71,8 @@ $finalized = (int) $model->final_status === Applicant::FINAL_STATUS_FINALIZED;
     </div>
     <div class="card-body py-2">
         <h2 class="h6 bg-light rounded px-2 py-1 mb-1"><?= Html::encode(Yii::t('frontend', 'Registration Information')) ?></h2>
-        <div class="row g-2 align-items-start mb-2">
-            <div class="col-sm" id="applicant-registration">
+        <div class="profile-registration mb-2">
+            <div class="profile-registration-data" id="applicant-registration">
                 <?= DetailView::widget($detailOptions + [
                     'attributes' => [
                         ['attribute' => 'title', 'value' => $displayValue($model->title)],
@@ -68,9 +91,9 @@ $finalized = (int) $model->final_status === Applicant::FINAL_STATUS_FINALIZED;
                     ],
                 ]) ?>
             </div>
-            <div class="col-sm-auto d-flex flex-column align-items-center gap-2" id="applicant-photo-panel">
+            <div class="d-flex flex-column align-items-center gap-2" id="applicant-photo-panel">
                 <div class="border rounded overflow-hidden bg-light d-flex align-items-center justify-content-center"
-                     style="width:120px;height:160px">
+                     style="width:100%;aspect-ratio:3/4">
                     <?php if ($model->hasPhoto()): ?>
                         <?= Html::img(['photo'], ['alt' => Yii::t('frontend', 'Applicant photo'), 'class' => 'w-100 h-100', 'style' => 'object-fit:cover']) ?>
                     <?php else: ?>
