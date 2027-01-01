@@ -38,8 +38,8 @@ Prerequisite: [preceding stage](11-enrollment-business-workflow.md) completed wi
 
 ### 12.5 Functional verification
 
-- [ ] Prepare functional/acceptance tests for actual public journeys, navigation and menu visibility, validation failures, authorization, enrollment rules and responsive behavior.
-- [ ] Run focused syntax-only lint, review source/diff, and report actual results and blockers.
+- [x] Prepare functional/acceptance tests for actual public journeys, navigation and menu visibility, validation failures, authorization, enrollment rules and responsive behavior.
+- [x] Run focused syntax-only lint, review source/diff, and report actual results and blockers.
 - [ ] Provide all ready-to-run relevant tests in one fenced code block; separate configuration, setup, migration, generator and build commands by purpose and wait only for genuine dependencies. Review maintainer results.
 - [ ] Confirm acceptance criteria and stop; do not start the next stage.
 
