@@ -25,6 +25,17 @@ $detailOptions = [
     'options' => ['class' => 'table table-sm mb-2 align-middle'],
     'template' => '<tr><th scope="row" class="fw-normal text-muted" style="width:35%">{label}</th><td class="text-break">{value}</td></tr>',
 ];
+// Keep the value column aligned with the full-width DetailViews despite the photo column.
+$this->registerCss(<<<CSS
+@media (min-width: 576px) {
+    #applicant-detail #applicant-photo-panel {
+        width: calc(120px + .5rem);
+    }
+    #applicant-detail #applicant-registration th {
+        width: calc(35% + 42px + .175rem) !important;
+    }
+}
+CSS);
 $displayValue = static fn ($value) => $value === null || $value === '' ? '—' : $value;
 $finalized = (int) $model->final_status === Applicant::FINAL_STATUS_FINALIZED;
 ?>
@@ -38,7 +49,7 @@ $finalized = (int) $model->final_status === Applicant::FINAL_STATUS_FINALIZED;
     <div class="card-body py-2">
         <h2 class="h6 bg-light rounded px-2 py-1 mb-1"><?= Html::encode(Yii::t('frontend', 'Registration Information')) ?></h2>
         <div class="row g-2 align-items-start mb-2">
-            <div class="col-sm">
+            <div class="col-sm" id="applicant-registration">
                 <?= DetailView::widget($detailOptions + [
                     'attributes' => [
                         ['attribute' => 'title', 'value' => $displayValue($model->title)],
@@ -67,7 +78,7 @@ $finalized = (int) $model->final_status === Applicant::FINAL_STATUS_FINALIZED;
                     <?php endif ?>
                 </div>
                 <?= Html::button(Yii::t('frontend', 'Change Photo'), [
-                    'class' => 'btn btn-outline-primary btn-sm',
+                    'class' => 'btn btn-outline-primary btn-sm w-100',
                     'id' => 'change-applicant-photo',
                     'disabled' => !$editable,
                     'data-bs-toggle' => $editable ? 'modal' : null,
