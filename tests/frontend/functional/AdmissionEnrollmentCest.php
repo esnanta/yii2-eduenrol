@@ -132,6 +132,8 @@ final class AdmissionEnrollmentCest
             $I->amOnRoute('/applicant/almamater', ['edu' => $edu]);
             $I->seeResponseCodeIs(200);
             $I->seeElement('a#edit-almamater');
+            $I->seeNumberOfElements('#almamater-detail table', 5);
+            $I->seeNumberOfElements('#almamater-detail table tr', 17);
             $I->dontSeeElement('#applicant-edit-form');
             $I->amOnRoute('/applicant/almamater-update', ['edu' => $edu]);
             $I->seeElement('#applicant-edit-form');
