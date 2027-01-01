@@ -17,6 +17,11 @@
  * NOTE: this file must be saved in UTF-8 encoding.
  */
 return [
+    'Cancel' => 'Batal',
+    'Close' => 'Tutup',
+    'Do you want to sign out of your account?' => 'Apakah Anda ingin keluar dari akun?',
+    'Edit document' => 'Edit dokumen',
+    'View document' => 'Lihat dokumen',
     'Actions' => 'Aksi',
     'Edit grade' => 'Edit nilai',
     'Edit grade for {subject}' => 'Edit nilai {subject}',

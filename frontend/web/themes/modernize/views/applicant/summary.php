@@ -52,11 +52,9 @@ foreach ($family as $type => $member) {
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
             <h2 class="h5 mb-0"><?= Html::encode(Yii::t('frontend', 'Completion progress')) ?></h2>
             <?php if ($canFinalize): ?>
-                <?= Html::a(Html::encode(Yii::t('frontend', 'Finalize')), ['final'], [
+                <?= Html::a(Html::encode(Yii::t('frontend', 'Finalize')), '#confirm-finalization', [
                     'class' => 'btn btn-danger',
-                    'data-method' => 'post',
-                    'data-params' => ['verlock' => $applicant->verlock],
-                    'data-confirm' => Yii::t('frontend', 'Finalized data cannot be edited. Continue?'),
+                    'data-bs-toggle' => 'modal',
                 ]) ?>
             <?php elseif (!$open && $applicant->date_final): ?>
                 <p class="mb-0"><?= Html::encode(Yii::t('frontend', 'Finalized on {date}', ['date' => Yii::$app->formatter->asDatetime($applicant->date_final)])) ?></p>
@@ -101,3 +99,12 @@ foreach ($family as $type => $member) {
         </ul>
     </div>
 </div>
+<?php if ($canFinalize): ?>
+    <?= $this->render('../layouts/_confirm-action', [
+        'id' => 'confirm-finalization',
+        'title' => Yii::t('frontend', 'Finalize'),
+        'message' => Yii::t('frontend', 'Finalized data cannot be edited. Continue?'),
+        'route' => ['/applicant/final'],
+        'fields' => ['verlock' => $applicant->verlock],
+    ]) ?>
+<?php endif ?>

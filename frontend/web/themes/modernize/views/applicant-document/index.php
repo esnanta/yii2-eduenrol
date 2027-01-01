@@ -1,6 +1,7 @@
 <?php
 
 use common\models\project\Applicant;
+use common\models\project\ApplicantDocument;
 use yii\helpers\Html;
 
 /** @var yii\web\View $this */
@@ -24,14 +25,35 @@ $this->params['breadcrumbs'][] = $this->title;
         <?php else: ?>
             <div class="table-responsive">
                 <table class="table table-striped align-middle">
-                    <thead><tr><th scope="col"><?= Html::encode(Yii::t('frontend', 'Type')) ?></th><th scope="col"><?= Html::encode(Yii::t('frontend', 'Title')) ?></th><th scope="col"><?= Html::encode(Yii::t('frontend', 'Status')) ?></th></tr></thead>
+                    <thead>
+                        <tr>
+                            <th scope="col"><?= Html::encode(Yii::t('frontend', 'Type')) ?></th>
+                            <th scope="col"><?= Html::encode(Yii::t('frontend', 'Title')) ?></th>
+                            <th scope="col"><?= Html::encode(Yii::t('frontend', 'Status')) ?></th>
+                            <th scope="col" class="text-end"><?= Html::encode(Yii::t('frontend', 'Actions')) ?></th>
+                        </tr>
+                    </thead>
                     <tbody>
                         <?php foreach ($documents as $document): ?>
+                            <?php
+                            $editable = $applicant->isEditable()
+                                && (int) $document->document_status === ApplicantDocument::DOCUMENT_STATUS_PENDING;
+                            $label = $editable ? Yii::t('frontend', 'Edit document') : Yii::t('frontend', 'View document');
+                            ?>
                             <tr>
-                                <th scope="row"><?= Html::a(Html::encode($document->document?->title ?? Yii::t('frontend', 'Documents')),
-                                    ['document', 'id' => $document->id]) ?></th>
+                                <th scope="row"><?= Html::encode($document->document?->title ?? Yii::t('frontend', 'Documents')) ?></th>
                                 <td><?= Html::encode($document->title) ?></td>
                                 <td><?= Html::encode($document->enumLabel('document_status')) ?></td>
+                                <td class="text-end">
+                                    <?= Html::a($editable
+                                        ? '<i class="fas fa-pencil-alt" aria-hidden="true"></i>'
+                                        : '<i class="fas fa-eye" aria-hidden="true"></i>',
+                                        ['document', 'id' => $document->id], [
+                                            'class' => 'btn btn-sm btn-outline-primary',
+                                            'title' => $label,
+                                            'aria-label' => $label,
+                                        ]) ?>
+                                </td>
                             </tr>
                         <?php endforeach ?>
                     </tbody>

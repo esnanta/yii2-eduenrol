@@ -82,6 +82,15 @@ if (Yii::$app->response->statusCode < 400) {
         </div>
 
 
+        <?php if (!$user->isGuest): ?>
+            <?= $this->render('_confirm-action', [
+                'id' => 'confirm-logout',
+                'title' => Yii::t('frontend', 'Logout'),
+                'message' => Yii::t('frontend', 'Do you want to sign out of your account?'),
+                'route' => ['/user/sign-in/logout'],
+                'fields' => [],
+            ]) ?>
+        <?php endif ?>
         <?php $this->endBody() ?>
 
     </body>

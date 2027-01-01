@@ -18,9 +18,8 @@ $sections = [
         Yii::t('frontend', 'Auth'),
         $user->isGuest
             ? [[Yii::t('frontend', 'Login'), Yii::$app->user->loginUrl, 'ti-login', []]]
-            : [[Yii::t('frontend', 'Logout'), ['/user/sign-in/logout'], 'ti-logout', [
-                'data-method' => 'post',
-                'data-confirm' => Yii::t('frontend', 'Logout?'),
+            : [[Yii::t('frontend', 'Logout'), '#confirm-logout', 'ti-logout', [
+                'data-bs-toggle' => 'modal',
             ]]],
     ],
 ];

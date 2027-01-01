@@ -47,8 +47,8 @@ $avatar = $user->identity?->userProfile?->getAvatar($defaultAvatar) ?? $defaultA
                                 <?= Html::a(Html::encode(Yii::t('frontend', 'Settings')), ['/user/default/index'], [
                                     'class' => 'd-flex align-items-center gap-2 dropdown-item',
                                 ]) ?>
-                                <?= Html::a(Html::encode(Yii::t('frontend', 'Logout')), ['/user/sign-in/logout'], [
-                                    'class' => 'btn btn-outline-primary mx-3 mt-2 d-block', 'data-method' => 'post',
+                                <?= Html::a(Html::encode(Yii::t('frontend', 'Logout')), '#confirm-logout', [
+                                    'class' => 'btn btn-outline-primary mx-3 mt-2 d-block', 'data-bs-toggle' => 'modal',
                                 ]) ?>
                             </div>
                         </div>
