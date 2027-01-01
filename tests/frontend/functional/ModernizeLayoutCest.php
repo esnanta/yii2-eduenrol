@@ -67,7 +67,8 @@ final class ModernizeLayoutCest
         $I->amOnRoute('/site/index');
         $I->seeResponseCodeIs(200);
         $I->seeElement('.app-header [data-bs-toggle="dropdown"]');
-        $I->seeElement('.app-header a[data-method="post"][href*="logout"]');
+        $I->seeElement('.app-header a[data-bs-toggle="modal"][href="#confirm-logout"]');
+        $I->seeElement('#confirm-logout form[method="post"][action*="logout"]');
         $I->dontSeeLink('Login');
         $I->dontSeeLink('Signup');
         $I->dontSeeLink('Backend');
