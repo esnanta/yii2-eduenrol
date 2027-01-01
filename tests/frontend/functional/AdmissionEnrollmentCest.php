@@ -33,7 +33,7 @@ final class AdmissionEnrollmentCest
         $url = Url::toRoute(['/applicant/enroll']);
 
         $I->amOnRoute('/site/index');
-        $I->see('PPDB Enrollment test office', 'h1');
+        $I->see($period->title, 'h1');
         $I->seeLink('Register');
         $I->dontSeeElement('#admission-enrollment-form');
         $I->haveHttpHeader('Accept', 'application/json');
@@ -44,9 +44,9 @@ final class AdmissionEnrollmentCest
 
         $I->amLoggedInAs((int) $user->id);
         $I->amOnRoute('/user/default/index');
-        $I->seeLink('Pendaftaran PSB');
+        $I->seeLink('Admission registration');
         $I->dontSeeLink('Register');
-        $I->click('Pendaftaran PSB', '#sidebarnav');
+        $I->click('Admission registration', '#sidebarnav');
         $I->seeElement('#admission-enrollment-form');
         $I->amOnRoute('/applicant/enroll');
         $I->seeResponseCodeIs(405);
@@ -67,8 +67,8 @@ final class AdmissionEnrollmentCest
         Assert::assertSame(3, (int) $applicant->getApplicantFamilies()->count());
 
         $I->amOnRoute('/site/index');
-        $I->seeLink('PSB');
-        $I->dontSeeLink('Pendaftaran PSB');
+        $I->seeLink('Summary');
+        $I->dontSeeLink('Admission registration');
         $I->see($applicant->record_number, '#psb');
         $I->dontSeeElement('#admission-enrollment-form');
         $this->createPeriod('-2 hours', '+2 hours');
@@ -87,7 +87,7 @@ final class AdmissionEnrollmentCest
         foreach ([['+1 day', '+2 days'], ['-2 days', '-1 day']] as [$start, $end]) {
             $this->createPeriod($start, $end);
             $I->amOnRoute('/user/default/index');
-            $I->dontSeeLink('Pendaftaran PSB');
+            $I->dontSeeLink('Admission registration');
             $I->amOnRoute('/site/index');
             $I->dontSeeElement('#admission-enrollment-form');
             $I->sendAjaxPostRequest($url);
@@ -161,13 +161,13 @@ final class AdmissionEnrollmentCest
         Assert::assertTrue($applicant->refresh());
         Assert::assertSame(Applicant::FINAL_STATUS_FINALIZED, (int) $applicant->final_status);
         $I->amOnRoute('/user/default/index');
-        $I->seeLink('PSB');
-        $I->dontSeeLink('Pendaftaran PSB');
+        $I->seeLink('Summary');
+        $I->dontSeeLink('Admission registration');
         foreach ([Applicant::APPROVAL_STATUS_APPROVED, Applicant::APPROVAL_STATUS_REJECTED] as $status) {
             Assert::assertTrue($applicant->changeApprovalStatus($status, (int) $other->id));
             $I->amOnRoute('/user/default/index');
-            $I->seeLink('PSB');
-            $I->dontSeeLink('Pendaftaran PSB');
+            $I->seeLink('Summary');
+            $I->dontSeeLink('Admission registration');
             Assert::assertTrue($applicant->changeApprovalStatus(Applicant::APPROVAL_STATUS_PENDING, (int) $other->id));
         }
         $I->sendAjaxPostRequest(Url::toRoute(['/applicant/final']), ['verlock' => $applicant->verlock]);

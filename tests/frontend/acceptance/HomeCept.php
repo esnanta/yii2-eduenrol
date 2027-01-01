@@ -8,7 +8,7 @@ use yii\helpers\Url;
 $I = new AcceptanceTester($scenario);
 $I->wantTo('ensure that home page works');
 $I->amOnPage(Yii::$app->homeUrl);
-$I->see('PPDB', 'h1');
+$I->seeElement('h1');
 $I->see('Registration Status');
 $I->seeLink('Login');
 $I->amOnPage(Url::toRoute(['/site/about']));
