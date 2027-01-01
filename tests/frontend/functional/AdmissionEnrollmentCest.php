@@ -173,11 +173,19 @@ final class AdmissionEnrollmentCest
             $I->seeElement('a#' . $route . '[href]');
         }
         $I->seeElement('#sidebarnav a.active[aria-current="page"]');
-        $I->seeNumberOfElements('#sidebarnav ul.in', 3);
+        $I->seeNumberOfElements('#sidebarnav ul.collapse', 3);
+        $I->dontSeeElement('#sidebarnav ul.collapse.show');
+        $I->seeNumberOfElements('#sidebarnav button[data-bs-toggle="collapse"][aria-expanded="false"]', 3);
+        $I->see('Finalized', '#applicant-finalization-status');
+        $I->see(Yii::$app->formatter->asDatetime($applicant->date_final), '#applicant-finalization-status');
+        $I->dontSee('Completion progress');
+        $I->dontSee('Use the completion indicators as a guide before finalizing.');
         $I->amOnRoute('/applicant/family', ['type' => 2]);
         $I->seeElement('#sidebarnav a.active[aria-current="page"][href*="type=2"]');
         $I->dontSeeElement('#sidebarnav a.active[href*="type=1"]');
-        $I->seeNumberOfElements('#sidebarnav ul.in', 3);
+        $I->seeNumberOfElements('#sidebarnav ul.collapse.show', 1);
+        $I->seeElement('#sidebar-group-ti-users.show');
+        $I->seeElement('button[aria-controls="sidebar-group-ti-users"][aria-expanded="true"]');
         foreach ($printRoutes as $route) {
             $I->amOnRoute('/applicant/' . $route, ['id' => $otherApplicant->id, 'edit' => 't']);
             $I->seeResponseCodeIs(200);

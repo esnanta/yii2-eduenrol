@@ -96,8 +96,15 @@ if ($this->params['showApplicantNavigation'] ?? false) {
                                 . Html::tag('span', Html::encode($label), ['class' => 'hide-menu']);
                             ?>
                             <?php if ($route === null): ?>
-                                <div class="sidebar-link" aria-expanded="true"><?= $linkContent ?></div>
-                                <ul class="list-unstyled ms-3 in">
+                                <?php $groupId = 'sidebar-group-' . $icon; ?>
+                                <?= Html::button($linkContent . '<span class="ms-auto" aria-hidden="true">&#9662;</span>', [
+                                    'class' => 'sidebar-link btn w-100 text-start',
+                                    'data-bs-toggle' => 'collapse',
+                                    'data-bs-target' => '#' . $groupId,
+                                    'aria-controls' => $groupId,
+                                    'aria-expanded' => $active ? 'true' : 'false',
+                                ]) ?>
+                                <ul id="<?= Html::encode($groupId) ?>" class="list-unstyled ms-3 collapse<?= $active ? ' show' : '' ?>">
                                     <?php foreach ($options as [$childLabel, $childRoute]): ?>
                                         <?php $childActive = $isActive($childRoute); ?>
                                         <li><?= Html::a(Html::encode($childLabel), $childRoute, [
