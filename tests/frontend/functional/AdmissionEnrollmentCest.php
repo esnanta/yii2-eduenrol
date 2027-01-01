@@ -136,6 +136,16 @@ final class AdmissionEnrollmentCest
             $I->amOnRoute('/applicant/almamater-update', ['edu' => $edu]);
             $I->seeElement('#applicant-edit-form');
         }
+        foreach ([1, 2, 3] as $type) {
+            $I->amOnRoute('/applicant/family', ['type' => $type]);
+            $I->seeResponseCodeIs(200);
+            $I->seeElement('a#edit-family');
+            $I->dontSeeElement('#applicant-edit-form');
+            $I->amOnRoute('/applicant/family-update', ['type' => $type]);
+            $I->seeResponseCodeIs(200);
+            $I->seeElement('#applicant-edit-form');
+            $I->seeElement('#sidebarnav a.active[aria-current="page"][href*="type=' . $type . '"]');
+        }
         $I->amOnRoute('/applicant/summary');
         $printRoutes = ['print-card', 'print-card-achievement', 'print-document'];
         foreach ($printRoutes as $route) {
@@ -200,6 +210,12 @@ final class AdmissionEnrollmentCest
         $I->seeElement('button#edit-almamater[disabled]');
         $I->dontSeeElement('#applicant-edit-form');
         $I->amOnRoute('/applicant/almamater-update', ['edu' => 3]);
+        $I->seeResponseCodeIs(409);
+        $I->amOnRoute('/applicant/family', ['type' => 1]);
+        $I->see('Synthetic relative');
+        $I->seeElement('button#edit-family[disabled]');
+        $I->dontSeeElement('#applicant-edit-form');
+        $I->amOnRoute('/applicant/family-update', ['type' => 1]);
         $I->seeResponseCodeIs(409);
         $I->amOnRoute('/applicant/family', ['type' => 2]);
         $I->seeElement('#sidebarnav a.active[aria-current="page"][href*="type=2"]');

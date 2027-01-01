@@ -7,6 +7,12 @@ use common\models\project\ApplicantFamily;
 
 $user = Yii::$app->user;
 $currentRoute = '/' . Yii::$app->controller->getRoute();
+$currentRoute = match ($currentRoute) {
+    '/applicant/update' => '/applicant/view',
+    '/applicant/almamater-update' => '/applicant/almamater',
+    '/applicant/family-update' => '/applicant/family',
+    default => $currentRoute,
+};
 $request = Yii::$app->request;
 $isActive = static function ($route) use ($currentRoute, $request): bool {
     if (!is_array($route) || ($route[0] ?? null) !== $currentRoute) {

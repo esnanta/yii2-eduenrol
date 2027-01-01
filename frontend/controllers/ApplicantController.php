@@ -60,6 +60,7 @@ class ApplicantController extends Controller
                     'almamater' => ['GET', 'HEAD', 'POST'],
                     'almamater-update' => ['GET', 'HEAD', 'POST'],
                     'family' => ['GET', 'HEAD', 'POST'],
+                    'family-update' => ['GET', 'HEAD', 'POST'],
                     'grades' => ['GET', 'HEAD'],
                     'grade' => ['GET', 'HEAD', 'POST'],
                     'documents' => ['GET', 'HEAD'],
@@ -385,8 +386,38 @@ class ApplicantController extends Controller
         if (!$model instanceof ApplicantFamily) {
             throw new NotFoundHttpException();
         }
-        return $this->editProfile($applicant, $model, 'applicant-family/view', $model->enumLabel('family_type')
-            ?? Yii::t('frontend', 'Family'), [
+        $title = $model->enumLabel('family_type') ?? Yii::t('frontend', 'Family');
+        $fields = $this->familyFields();
+        if (Yii::$app->request->isPost) {
+            return $this->updateFamily($applicant, $model, $title, $fields, $type);
+        }
+
+        return $this->render(self::VIEWS . 'applicant-family/view', [
+            'model' => $model, 'title' => $title, 'fields' => $fields, 'editable' => $applicant->isEditable(),
+        ]);
+    }
+
+    public function actionFamilyUpdate(int $type): Response|string
+    {
+        $applicant = $this->ownedApplicant();
+        $model = $applicant->getApplicantFamilies()->andWhere(['family_type' => $type])->one();
+        if (!$model instanceof ApplicantFamily) {
+            throw new NotFoundHttpException();
+        }
+
+        return $this->updateFamily($applicant, $model,
+            $model->enumLabel('family_type') ?? Yii::t('frontend', 'Family'), $this->familyFields(), $type);
+    }
+
+    private function updateFamily(Applicant $applicant, ApplicantFamily $model, string $title, array $fields, int $type): Response|string
+    {
+        $this->requireEditable($applicant);
+        return $this->editProfile($applicant, $model, 'applicant/update', $title, $fields, ['family', 'type' => $type]);
+    }
+
+    private function familyFields(): array
+    {
+        return [
             'title' => 'text', 'identity_number' => 'text', 'birth_place' => 'text', 'date_birth' => 'date',
             'religion_id' => $this->referenceOptions(Religion::class),
             'citizenship_status' => ApplicantFamily::options('citizenship_status'),
@@ -395,7 +426,7 @@ class ApplicantController extends Controller
             'income_id' => $this->referenceOptions(Income::class),
             'address_street' => 'text', 'address_village' => 'text', 'address_sub_district' => 'text',
             'address_city' => 'text', 'address_province' => 'text', 'phone_number' => 'text',
-        ], ['family', 'type' => $type]);
+        ];
     }
 
     public function actionGrades(?int $sem = null): string
