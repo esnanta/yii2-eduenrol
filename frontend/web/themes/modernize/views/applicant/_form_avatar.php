@@ -1,19 +1,26 @@
 <?php
 
 use common\models\project\Applicant;
+use trntv\filekit\widget\Upload;
+use yii\bootstrap5\ActiveForm;
 use yii\helpers\Html;
+use yii\web\JsExpression;
 
 /** @var Applicant $model */
 /** @var bool $editable */
 ?>
 <?php if ($editable): ?>
-    <?= Html::beginForm(['photo-upload'], 'post', ['enctype' => 'multipart/form-data', 'id' => 'applicant-photo-form', 'class' => 'mt-3']) ?>
+    <?php $form = ActiveForm::begin(['action' => ['photo-save'], 'id' => 'applicant-photo-form', 'options' => ['class' => 'mt-3']]); ?>
     <?= Html::hiddenInput('verlock', $model->verlock) ?>
-    <?= Html::label(Yii::t('frontend', 'Change Photo'), 'applicant-photo', ['class' => 'form-label']) ?>
-    <?= Html::fileInput('photo', null, ['id' => 'applicant-photo', 'accept' => 'image/jpeg,image/png', 'required' => true, 'class' => 'form-control form-control-sm']) ?>
-    <small class="text-muted">JPG / PNG · 2 MB</small>
-    <?= Html::submitButton(Yii::t('frontend', 'Save Photo'), ['class' => 'btn btn-outline-primary btn-sm mt-2']) ?>
-    <?= Html::endForm() ?>
+    <?= $form->field($model, 'photo')->widget(Upload::class, [
+        'url' => ['photo-upload'],
+        'maxFileSize' => 2097152,
+        'maxNumberOfFiles' => 1,
+        'acceptFileTypes' => new JsExpression('/(\.|\/)(jpe?g|png)$/i'),
+        'errorHandler' => Upload::YII_ERROR_HANDLER,
+    ])->label(Yii::t('frontend', 'Change Photo'))->hint('JPG / PNG · 2 MB') ?>
+    <?= Html::submitButton(Yii::t('frontend', 'Save Photo'), ['class' => 'btn btn-outline-primary btn-sm']) ?>
+    <?php ActiveForm::end(); ?>
 <?php else: ?>
     <?= Html::button(Yii::t('frontend', 'Change Photo'), ['class' => 'btn btn-outline-primary btn-sm mt-3', 'disabled' => true]) ?>
 <?php endif ?>

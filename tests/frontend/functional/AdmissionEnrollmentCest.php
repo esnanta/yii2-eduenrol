@@ -206,7 +206,7 @@ final class AdmissionEnrollmentCest
         $I->dontSeeElement('#applicant-photo-form');
         $I->amOnRoute('/applicant/update');
         $I->seeResponseCodeIs(409);
-        $I->sendAjaxPostRequest(Url::toRoute(['/applicant/photo-upload']), ['verlock' => $applicant->verlock]);
+        $I->sendAjaxPostRequest(Url::toRoute(['/applicant/photo-save']), ['verlock' => $applicant->verlock]);
         $I->seeResponseCodeIs(409);
         $I->amOnRoute('/user/default/index');
         $I->seeLink('Summary');
@@ -304,15 +304,17 @@ final class AdmissionEnrollmentCest
         $user = $this->createUser();
         $other = $this->createUser('other-photo-test');
         $applicant = $this->createApplicant($user, $period);
-        $this->createApplicant($other, $period);
+        $otherApplicant = $this->createApplicant($other, $period);
         $I->amLoggedInAs((int) $user->id);
         $url = Url::toRoute(['/applicant/photo-upload']);
+        $saveUrl = Url::toRoute(['/applicant/photo-save']);
         $name = null;
         try {
-            $I->sendMultipartPost($url, ['verlock' => $applicant->verlock], [
-                'photo' => $I->makeUploadFile('fake.png', 'Not an image', 'image/png'),
+            $I->sendMultipartPost($url, [], [
+                'file' => $I->makeUploadFile('fake.png', 'Not an image', 'image/png'),
             ]);
-            $I->seeResponseCodeIs(400);
+            $result = json_decode($I->grabPageSource(), true);
+            Assert::assertTrue($result['files'][0]['error'] ?? false);
             Assert::assertTrue($applicant->refresh());
             Assert::assertEmpty($applicant->file_name);
 
@@ -320,29 +322,49 @@ final class AdmissionEnrollmentCest
             ob_start();
             imagepng($image);
             $content = (string) ob_get_clean();
-            $I->sendMultipartPost($url, ['verlock' => $applicant->verlock], [
-                'photo' => $I->makeUploadFile('portrait.png', $content, 'image/png'),
+            $I->sendMultipartPost($url, [], [
+                'file' => $I->makeUploadFile('portrait.png', $content, 'image/png'),
+            ]);
+            $result = json_decode($I->grabPageSource(), true);
+            $name = $result['files'][0]['path'] ?? null;
+            Assert::assertTrue(Applicant::isPhotoName($name));
+            Assert::assertTrue($applicant->refresh());
+            Assert::assertEmpty($applicant->file_name);
+
+            $I->amOnRoute('/applicant/photo-preview', ['path' => $name]);
+            $I->seeResponseCodeIs(200);
+            $I->amLoggedInAs((int) $other->id);
+            $I->amOnRoute('/applicant/photo-preview', ['path' => $name]);
+            $I->seeResponseCodeIs(404);
+            $I->sendAjaxPostRequest($saveUrl, [
+                'Applicant' => ['photo' => ['path' => $name]], 'verlock' => $otherApplicant->verlock,
+            ]);
+            $I->seeResponseCodeIs(400);
+            $I->amLoggedInAs((int) $user->id);
+            $I->sendAjaxPostRequest($saveUrl, [
+                'Applicant' => ['photo' => ['path' => $name]], 'verlock' => $applicant->verlock,
             ]);
             Assert::assertTrue($applicant->refresh());
-            $name = $applicant->file_name;
-            Assert::assertTrue(Applicant::isPhotoName($name));
+            Assert::assertSame($name, $applicant->file_name);
             Assert::assertTrue($applicant->hasPhoto());
 
             $I->amOnRoute('/applicant/view');
             $I->seeElement('img[src*="applicant/photo"]');
+            $I->amOnRoute('/applicant/photo');
+            $I->seeResponseCodeIs(200);
+            Assert::assertSame('private, no-store', Yii::$app->response->headers->get('Cache-Control'));
+            $I->amOnRoute('/applicant/photo-preview', ['path' => $name]);
+            $I->seeResponseCodeIs(404);
             $I->amLoggedInAs((int) $other->id);
             $I->amOnRoute('/applicant/photo', ['id' => $applicant->id]);
             $I->seeResponseCodeIs(404);
             $I->amLoggedInAs((int) $user->id);
-            $I->amOnRoute('/applicant/photo');
-            $I->seeResponseCodeIs(200);
-            Assert::assertSame('private, no-store', Yii::$app->response->headers->get('Cache-Control'));
 
             $I->sendAjaxPostRequest(Url::toRoute(['/applicant/final']), ['verlock' => $applicant->verlock]);
             Assert::assertTrue($applicant->refresh());
             Assert::assertSame(Applicant::FINAL_STATUS_FINALIZED, (int) $applicant->final_status);
-            $I->sendMultipartPost($url, ['verlock' => $applicant->verlock], [
-                'photo' => $I->makeUploadFile('portrait.png', $content, 'image/png'),
+            $I->sendMultipartPost($url, [], [
+                'file' => $I->makeUploadFile('portrait.png', $content, 'image/png'),
             ]);
             $I->seeResponseCodeIs(409);
             Assert::assertTrue($applicant->refresh());

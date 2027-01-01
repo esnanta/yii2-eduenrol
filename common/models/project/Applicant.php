@@ -2,9 +2,13 @@
 
 namespace common\models\project;
 
+use common\behaviors\AuditBehavior;
+use common\components\filesystem\LocalFlysystemBuilder;
 use common\models\project\base\Applicant as BaseApplicant;
 use common\models\User;
-use common\behaviors\AuditBehavior;
+use League\Flysystem\FilesystemOperator;
+use trntv\filekit\behaviors\UploadBehavior;
+use trntv\filekit\Storage;
 use Yii;
 
 /**
@@ -29,6 +33,9 @@ class Applicant extends BaseApplicant
     public const int APPROVAL_STATUS_PENDING = 1;
     public const int APPROVAL_STATUS_APPROVED = 2;
     public const int APPROVAL_STATUS_REJECTED = 3;
+
+    /** @var array|null Trusted File Kit metadata for the photo save operation. */
+    public $photo;
 
     public static function options(string $attribute): array
     {
@@ -89,6 +96,7 @@ class Applicant extends BaseApplicant
                 'enableClientValidation' => false],
             ['user_id', 'exist', 'targetClass' => User::class, 'targetAttribute' => 'id'],
             ['email', 'email'],
+            ['photo', 'safe'],
             ['gender_status', 'in', 'range' => array_keys(self::options('gender_status'))],
             ['citizenship_status', 'in', 'range' => array_keys(self::options('citizenship_status'))],
             ['blood_type', 'in', 'range' => array_keys(self::options('blood_type'))],
@@ -101,7 +109,7 @@ class Applicant extends BaseApplicant
         $scenarios = parent::scenarios();
         array_push(
             $scenarios[self::SCENARIO_DEFAULT],
-            '!record_number', '!file_name', '!final_status', '!date_final',
+            '!record_number', '!file_name', '!photo', '!final_status', '!date_final',
             '!approval_status', '!date_approval', '!approved_by'
         );
 
@@ -249,22 +257,55 @@ class Applicant extends BaseApplicant
         });
     }
 
-    public static function photoStorage(): \\League\\Flysystem\\FilesystemOperator
+    public static function photoStorageConfig(): array
     {
-        $builder = new \\common\\components\\filesystem\\LocalFlysystemBuilder();
-        $builder->path = '@storage/runtime/applicant-photos';
+        return [
+            'class' => Storage::class,
+            'filesystem' => [
+                'class' => LocalFlysystemBuilder::class,
+                'path' => '@storage/runtime/applicant-photos',
+            ],
+            'useDirindex' => false,
+        ];
+    }
 
-        return $builder->build();
+    public static function photoStorage(): FilesystemOperator
+    {
+        return Yii::createObject(self::photoStorageConfig())->getFilesystem();
     }
 
     public static function isPhotoName(?string $name): bool
     {
-        return $name !== null && preg_match('/\\A[a-f0-9]{32}\\.(?:jpg|png)\\z/', $name) === 1;
+        return $name !== null && preg_match('/\A[a-zA-Z0-9_-]{32}\.(?:jpe?g|png)\z/i', $name) === 1;
     }
 
     public function hasPhoto(): bool
     {
         return self::isPhotoName($this->file_name) && self::photoStorage()->fileExists($this->file_name);
+    }
+
+    public function savePhoto(string $path): bool
+    {
+        if (!$this->isEditable() || !self::isPhotoName($path) || !self::photoStorage()->fileExists($path)) {
+            return false;
+        }
+
+        // Use the Starter Kit's single-file mapping only for this explicit save.
+        // File replacement cleanup is deferred until the enclosing transaction commits.
+        $this->photo = ['path' => $path];
+        $this->attachBehavior('photoUpload', [
+            'class' => UploadBehavior::class,
+            'attribute' => 'photo',
+            'pathAttribute' => 'file_name',
+            'filesStorage' => self::photoStorageConfig(),
+        ]);
+        try {
+            $valid = $this->validate(['photo']);
+        } finally {
+            $this->detachBehavior('photoUpload');
+        }
+
+        return $valid && $this->save(false, ['file_name']);
     }
 
     public function isEditable(): bool

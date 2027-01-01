@@ -9,8 +9,8 @@ use common\models\project\ApplicantAlmamater;
 use common\models\project\ApplicantDocument;
 use common\models\project\ApplicantFamily;
 use common\models\project\ApplicantGrade;
-use common\models\project\Document;
 use common\models\project\Course;
+use common\models\project\Document;
 use common\models\project\EducationalStage;
 use common\models\project\Income;
 use common\models\project\Occupation;
@@ -19,11 +19,15 @@ use common\models\project\Residence;
 use common\models\project\Semester;
 use common\models\project\Transportation;
 use common\models\User;
+use common\validators\UploadRules;
 use DateTimeImmutable;
+use trntv\filekit\actions\DeleteAction;
+use trntv\filekit\actions\UploadAction;
 use Yii;
 use yii\db\StaleObjectException;
 use yii\filters\AccessControl;
 use yii\filters\VerbFilter;
+use yii\helpers\Url;
 use yii\validators\DateValidator;
 use yii\web\BadRequestHttpException;
 use yii\web\ConflictHttpException;
@@ -50,6 +54,9 @@ class ApplicantController extends Controller
                     'update' => ['GET', 'HEAD', 'POST'],
                     'photo' => ['GET', 'HEAD'],
                     'photo-upload' => ['POST'],
+                    'photo-save' => ['POST'],
+                    'photo-preview' => ['GET', 'HEAD'],
+                    'photo-delete' => ['DELETE'],
                     'almamater' => ['GET', 'HEAD', 'POST'],
                     'family' => ['GET', 'HEAD', 'POST'],
                     'grades' => ['GET', 'HEAD'],
@@ -178,78 +185,135 @@ class ApplicantController extends Controller
         ];
     }
 
+    public function actions(): array
+    {
+        $previewUrl = Url::to(['/applicant/photo-preview']);
+        $storage = Applicant::photoStorageConfig() + [
+            'baseUrl' => $previewUrl . (str_contains($previewUrl, '?') ? '&' : '?') . 'path=',
+        ];
+
+        return [
+            'photo-upload' => [
+                'class' => UploadAction::class,
+                'fileStorage' => $storage,
+                'sessionKey' => $this->photoSessionKey(),
+                'disableCsrf' => false,
+                'deleteRoute' => 'photo-delete',
+                'validationRules' => [
+                    array_replace(UploadRules::images()[0], [
+                        'extensions' => ['jpg', 'jpeg', 'png'],
+                        'mimeTypes' => ['image/jpeg', 'image/png'],
+                        'maxSize' => 2097152,
+                        'maxWidth' => 4096,
+                        'maxHeight' => 4096,
+                        'skipOnEmpty' => false,
+                    ]),
+                ],
+            ],
+            'photo-delete' => [
+                'class' => DeleteAction::class,
+                'fileStorage' => $storage,
+                'sessionKey' => $this->photoSessionKey(),
+            ],
+        ];
+    }
+
+    public function beforeAction($action): bool
+    {
+        if (!parent::beforeAction($action)) {
+            return false;
+        }
+
+        if (in_array($action->id, ['photo-upload', 'photo-delete'], true)) {
+            $applicant = $this->ownedApplicant();
+            $this->requireEditable($applicant);
+            if ($action->id === 'photo-upload') {
+                if (Yii::$app->request->get('upload-path') !== null
+                    || !is_string($action->fileparam)
+                    || !preg_match('/\A[a-zA-Z0-9_-]{1,128}\z/', $action->fileparam)) {
+                    throw new BadRequestHttpException();
+                }
+                $files = UploadedFile::getInstancesByName($action->fileparam);
+                if (count($files) !== 1 || UploadRules::isExecutableName($files[0]->name)) {
+                    throw new BadRequestHttpException();
+                }
+            } else {
+                $path = Yii::$app->request->get('path');
+                if (!is_string($path) || !Applicant::isPhotoName($path) || $path === $applicant->file_name) {
+                    throw new ForbiddenHttpException();
+                }
+            }
+        }
+
+        return true;
+    }
+
     public function actionPhoto(): Response
     {
-        $applicant = $this->ownedApplicant();
-        $name = $applicant->file_name;
-        if (!Applicant::isPhotoName($name) || !Applicant::photoStorage()->fileExists($name)) {
+        return $this->sendPhoto($this->ownedApplicant()->file_name);
+    }
+
+    public function actionPhotoPreview(string $path): Response
+    {
+        $this->ownedApplicant();
+        $path = ltrim($path, '/');
+        if (!in_array($path, Yii::$app->session->get($this->photoSessionKey(), []), true)) {
+            throw new NotFoundHttpException();
+        }
+
+        return $this->sendPhoto($path);
+    }
+
+    private function sendPhoto(?string $name): Response
+    {
+        $storage = Applicant::photoStorage();
+        if (!Applicant::isPhotoName($name) || !$storage->fileExists($name)) {
             throw new NotFoundHttpException();
         }
 
         $response = Yii::$app->response;
         $response->headers->set('X-Content-Type-Options', 'nosniff');
-        return $response->sendStreamAsFile(Applicant::photoStorage()->readStream($name), $name, [
-            'mimeType' => str_ends_with($name, '.png') ? 'image/png' : 'image/jpeg',
+        return $response->sendStreamAsFile($storage->readStream($name), $name, [
+            'mimeType' => str_ends_with(strtolower($name), '.png') ? 'image/png' : 'image/jpeg',
             'inline' => true,
         ]);
     }
 
-    public function actionPhotoUpload(): Response
+    private function photoSessionKey(): string
     {
-        $name = null;
-        $oldName = null;
-        $storage = Applicant::photoStorage();
+        return '_applicantPhotos_' . Yii::$app->user->id;
+    }
+
+    public function actionPhotoSave(): Response
+    {
+        $data = Yii::$app->request->post('Applicant');
+        $path = is_array($data) && is_array($data['photo'] ?? null) ? ($data['photo']['path'] ?? null) : null;
+        $key = $this->photoSessionKey();
+        $pending = Yii::$app->session->get($key, []);
         try {
-            Applicant::getDb()->transaction(function () use (&$name, &$oldName, $storage): void {
+            $oldName = Applicant::getDb()->transaction(function () use ($path, $pending): ?string {
                 $applicant = $this->ownedApplicant(true);
                 $this->requireEditable($applicant);
                 $this->requireVersion($applicant, Yii::$app->request->post('verlock'));
-                $file = UploadedFile::getInstanceByName('photo');
-                $validator = new \\yii\\validators\\ImageValidator([
-                    'extensions' => ['jpg', 'jpeg', 'png'],
-                    'mimeTypes' => ['image/jpeg', 'image/png'],
-                    'maxSize' => 2097152,
-                    'maxWidth' => 4096,
-                    'maxHeight' => 4096,
-                    'skipOnEmpty' => false,
-                ]);
-                if (!$validator->validate($file, $error)) {
-                    throw new BadRequestHttpException($error);
+                if (!is_string($path) || !Applicant::isPhotoName($path) || !in_array($path, $pending, true)) {
+                    throw new BadRequestHttpException(Yii::t('frontend', 'Select an uploaded photo.'));
                 }
-                $extension = strtolower($file->extension) === 'png' ? 'png' : 'jpg';
-                $name = bin2hex(random_bytes(16)) . '.' . $extension;
                 $oldName = $applicant->file_name;
-                $stream = fopen($file->tempName, 'rb');
-                if ($stream === false) {
-                    throw new BadRequestHttpException(Yii::t('frontend', 'Unable to read photo.'));
-                }
-                try {
-                    $storage->writeStream($name, $stream);
-                } finally {
-                    fclose($stream);
-                }
-                $applicant->file_name = $name;
-                if (!$applicant->save(false, ['file_name'])) {
+                if (!$applicant->savePhoto($path)) {
                     throw new ConflictHttpException(Yii::t('frontend', 'Unable to save photo.'));
                 }
+
+                return $oldName;
             });
-        } catch (\\Throwable $exception) {
-            if ($name !== null) {
-                try {
-                    $storage->delete($name);
-                } catch (\\Throwable $cleanupError) {
-                    Yii::error($cleanupError, __METHOD__);
-                }
-            }
-            if ($exception instanceof StaleObjectException) {
-                throw new ConflictHttpException(Yii::t('frontend', 'The record has changed. Reload it before trying again.'));
-            }
-            throw $exception;
+        } catch (StaleObjectException) {
+            throw new ConflictHttpException(Yii::t('frontend', 'The record has changed. Reload it before trying again.'));
         }
-        if (Applicant::isPhotoName($oldName)) {
+
+        Yii::$app->session->set($key, array_values(array_diff($pending, [$path])));
+        if (Applicant::isPhotoName($oldName) && $oldName !== $path) {
             try {
-                $storage->delete($oldName);
-            } catch (\\Throwable $exception) {
+                Applicant::photoStorage()->delete($oldName);
+            } catch (\Throwable $exception) {
                 Yii::error($exception, __METHOD__);
             }
         }
