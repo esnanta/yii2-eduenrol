@@ -140,6 +140,8 @@ final class AdmissionEnrollmentCest
             $I->amOnRoute('/applicant/family', ['type' => $type]);
             $I->seeResponseCodeIs(200);
             $I->seeElement('a#edit-family');
+            $I->seeNumberOfElements('#family-detail table', 3);
+            $I->seeNumberOfElements('#family-detail table tr', 15);
             $I->dontSeeElement('#applicant-edit-form');
             $I->amOnRoute('/applicant/family-update', ['type' => $type]);
             $I->seeResponseCodeIs(200);
