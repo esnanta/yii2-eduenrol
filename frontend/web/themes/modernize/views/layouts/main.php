@@ -3,12 +3,32 @@
 
 /** @var string $content */
 use frontend\assets\B5AdminModernizeAsset;
+use common\models\project\AdmissionPeriod;
+use common\models\project\Applicant;
+use common\models\project\Semester;
 use yii\bootstrap5\Alert;
 use yii\bootstrap5\Breadcrumbs;
 use yii\helpers\Html;
 
 $asset = B5AdminModernizeAsset::register($this);
 $flash = Yii::$app->session->getFlash('alert');
+$user = Yii::$app->user;
+if (Yii::$app->response->statusCode < 400) {
+    $applicant = $user->isGuest ? null : Applicant::find()->withDeleted()
+        ->where(['user_id' => $user->id])->orderBy(['id' => SORT_ASC])->one();
+    $this->params['showApplicantNavigation'] = $applicant !== null && !$applicant->is_deleted;
+    $registrationAvailable = false;
+    if ($applicant === null) {
+        $period = AdmissionPeriod::find()->where(['is_active' => AdmissionPeriod::ENABLED])->one();
+        $registrationAvailable = $period?->isPublicRegistrationAvailable(new DateTimeImmutable('@' . time()), true) ?? false;
+    }
+    $this->params['showAdmissionRegister'] = $user->isGuest && $registrationAvailable;
+    $this->params['showAdmissionPsb'] = !$user->isGuest && $registrationAvailable;
+    if ($this->params['showApplicantNavigation']) {
+        $this->params['admissionSemesters'] ??= Semester::find()->select(['title', 'id'])
+            ->orderBy(['sequence' => SORT_ASC, 'id' => SORT_ASC])->indexBy('id')->column();
+    }
+}
 ?>
 <?php $this->beginPage() ?>
 <!DOCTYPE html>

@@ -15,7 +15,7 @@ $this->params['breadcrumbs'][] = $this->title;
     <div class="card-body">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
             <h1 class="h4 mb-0"><?= Html::encode($this->title) ?></h1>
-            <?php if ((int) $applicant->final_status === Applicant::FINAL_STATUS_OPEN): ?>
+            <?php if ($applicant->isEditable()): ?>
                 <?= Html::a('Unggah PDF', ['document-create'], ['class' => 'btn btn-primary']) ?>
             <?php endif ?>
         </div>

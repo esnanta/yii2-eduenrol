@@ -7,9 +7,6 @@ use yii\helpers\Html;
 /** @var \common\models\project\Applicant|null $applicant */
 
 $user = Yii::$app->user;
-if ($applicant !== null && !$applicant->is_deleted) {
-    $this->params['showApplicantNavigation'] = true;
-}
 ?>
 <section id="psb" aria-label="<?= Html::encode(Yii::t('frontend', 'PSB')) ?>">
     <ul class="nav nav-tabs mb-3" role="tablist">

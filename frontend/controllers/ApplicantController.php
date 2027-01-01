@@ -8,6 +8,7 @@ use common\models\project\Applicant;
 use common\models\project\ApplicantAlmamater;
 use common\models\project\ApplicantDocument;
 use common\models\project\ApplicantFamily;
+use common\models\project\ApplicantGrade;
 use common\models\project\Document;
 use common\models\project\EducationalStage;
 use common\models\project\Income;
@@ -72,8 +73,9 @@ class ApplicantController extends Controller
         $officeId = Yii::$app->params['admissionOfficeId'];
         Applicant::getDb()->transaction(static function ($db) use ($userId, $officeId): void {
             // Serialize submissions for this account before checking its enrollment history.
+            $userTable = $db->quoteSql(User::tableName());
             $status = $db->createCommand(
-                'SELECT [[status]] FROM {{%user}} WHERE [[id]] = :id FOR UPDATE',
+                "SELECT `status` FROM $userTable WHERE `id` = :id FOR UPDATE",
                 [':id' => $userId],
             )->queryScalar();
             if ($status === false || (int) $status !== User::STATUS_ACTIVE) {
@@ -85,8 +87,9 @@ class ApplicantController extends Controller
             }
 
             // Keep the active period stable until the applicant and its child records are saved.
+            $periodTable = AdmissionPeriod::getDb()->quoteSql(AdmissionPeriod::tableName());
             $period = AdmissionPeriod::findBySql(
-                'SELECT * FROM {{%admission_period}} WHERE [[is_deleted]] = 0 AND [[is_active]] = :active LIMIT 1 FOR SHARE',
+                "SELECT * FROM $periodTable WHERE `is_deleted` = 0 AND `is_active` = :active LIMIT 1 FOR SHARE",
                 [':active' => AdmissionPeriod::ENABLED],
             )->one();
             if (!$period?->isPublicRegistrationAvailable(new DateTimeImmutable('@' . time()), true)) {
@@ -201,7 +204,7 @@ class ApplicantController extends Controller
     {
         $applicant = $this->ownedApplicant();
         $model = $applicant->getApplicantGrades()->andWhere(['id' => $id])->one();
-        if ($model === null) {
+        if (!$model instanceof ApplicantGrade) {
             throw new NotFoundHttpException();
         }
         return $this->editProfile($applicant, $model, 'applicant-grade/view',
@@ -361,8 +364,9 @@ class ApplicantController extends Controller
     {
         $userId = Yii::$app->user->id;
         if ($lock) {
+            $applicantTable = Applicant::getDb()->quoteSql(Applicant::tableName());
             $model = Applicant::findBySql(
-                'SELECT * FROM {{%applicant}} WHERE [[user_id]] = :user AND [[is_deleted]] = 0 ORDER BY [[id]] LIMIT 1 FOR UPDATE',
+                "SELECT * FROM $applicantTable WHERE `user_id` = :user AND `is_deleted` = 0 ORDER BY `id` LIMIT 1 FOR UPDATE",
                 [':user' => $userId],
             )->one();
         } else {
@@ -373,7 +377,6 @@ class ApplicantController extends Controller
         }
         if (!$lock) {
             Yii::$app->response->headers->set('Cache-Control', 'private, no-store');
-            $this->view->params['showApplicantNavigation'] = true;
             $this->view->params['admissionSemesters'] = Semester::find()
                 ->select(['title', 'id'])->orderBy(['sequence' => SORT_ASC, 'id' => SORT_ASC])->indexBy('id')->column();
         }
@@ -414,14 +417,14 @@ class ApplicantController extends Controller
         }
         return $this->render(self::VIEWS . $view, [
             'model' => $model, 'title' => $title, 'fields' => $fields,
-            'editable' => (int) $applicant->final_status === Applicant::FINAL_STATUS_OPEN
+            'editable' => $applicant->isEditable()
                 && (!$model instanceof ApplicantDocument || (int) $model->document_status === ApplicantDocument::DOCUMENT_STATUS_PENDING),
         ]);
     }
 
     private function requireEditable(Applicant $applicant): void
     {
-        if ((int) $applicant->final_status !== Applicant::FINAL_STATUS_OPEN) {
+        if (!$applicant->isEditable()) {
             throw new ConflictHttpException(Yii::t('frontend', 'The applicant record is finalized.'));
         }
     }
@@ -457,6 +460,7 @@ class ApplicantController extends Controller
         }
     }
 
+    /** @param class-string<BaseActiveRecord> $class */
     private function referenceOptions(string $class): array
     {
         return $class::find()->select(['title', 'id'])->orderBy(['title' => SORT_ASC, 'id' => SORT_ASC])

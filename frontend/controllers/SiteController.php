@@ -73,9 +73,6 @@ class SiteController extends Controller
         $applicant = $user->isGuest ? null : Applicant::find()->withDeleted()
             ->where(['user_id' => $user->id])->orderBy(['id' => SORT_ASC])->one();
 
-        $this->view->params['showAdmissionRegister'] = $user->isGuest && $registrationAvailable;
-        $this->view->params['showAdmissionPsb'] = !$user->isGuest && ($registrationAvailable || $applicant !== null);
-
         return $this->render('index', [
             'now' => $now,
             'startsAt' => $startsAt,

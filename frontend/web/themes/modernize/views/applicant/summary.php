@@ -49,51 +49,55 @@ foreach ($family as $type => $member) {
             <dt class="col-sm-4">Status finalisasi</dt>
             <dd class="col-sm-8"><?= Html::encode($applicant->enumLabel('final_status')) ?></dd>
         </dl>
-        <p>Gunakan indikator kelengkapan sebagai panduan sebelum finalisasi.</p>
-        <div class="table-responsive">
-            <table class="table table-striped align-middle">
-                <thead>
-                    <tr><th scope="col">Data</th><th scope="col">Kelengkapan</th><th scope="col">Belum diisi</th></tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($sections as [$label, $route, $record, $columns]): ?>
-                        <?php
-                        $missing = array_filter($columns, static fn ($attribute) => empty($record->$attribute));
-                        $missingLabels = array_map([$record, 'getAttributeLabel'], $missing);
-                        $progress = (int) ceil((count($columns) - count($missing)) * 100 / count($columns));
-                        ?>
-                        <tr>
-                            <th scope="row"><?= Html::a(Html::encode($label), $route) ?></th>
-                            <td>
-                                <progress max="100" value="<?= $progress ?>"
-                                          aria-label="<?= Html::encode($label) ?>"></progress>
-                                <?= $progress ?>%
-                            </td>
-                            <td><?= Html::encode(implode(', ', $missingLabels)) ?></td>
-                        </tr>
-                    <?php endforeach ?>
-                    <tr>
-                        <th scope="row"><?= Html::a('Nilai', ['grades']) ?></th>
-                        <td><?= $filledGrades ?> / <?= $gradeCount ?></td>
-                        <td></td>
-                    </tr>
-                    <tr>
-                        <th scope="row"><?= Html::a('Dokumen', ['documents']) ?></th>
-                        <td><?= $documentCount ?> diunggah</td>
-                        <td></td>
-                    </tr>
-                </tbody>
-            </table>
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <h2 class="h5 mb-0">Progres pengisian data</h2>
+            <?php if ($canFinalize): ?>
+                <?= Html::a('Finalisasi', ['final'], [
+                    'class' => 'btn btn-danger',
+                    'data-method' => 'post',
+                    'data-params' => ['verlock' => $applicant->verlock],
+                    'data-confirm' => 'Data yang difinalisasi tidak dapat diedit. Lanjutkan?',
+                ]) ?>
+            <?php elseif (!$open && $applicant->date_final): ?>
+                <p class="mb-0">Selesai pada <?= Html::encode(Yii::$app->formatter->asDatetime($applicant->date_final)) ?></p>
+            <?php endif ?>
         </div>
-        <?php if ($canFinalize): ?>
-            <?= Html::a('Finalisasi', ['final'], [
-                'class' => 'btn btn-danger',
-                'data-method' => 'post',
-                'data-params' => ['verlock' => $applicant->verlock],
-                'data-confirm' => 'Data yang difinalisasi tidak dapat diedit. Lanjutkan?',
-            ]) ?>
-        <?php elseif (!$open && $applicant->date_final): ?>
-            <p class="mb-0">Selesai pada <?= Html::encode(Yii::$app->formatter->asDatetime($applicant->date_final)) ?></p>
-        <?php endif ?>
+        <p class="bg-light rounded p-3 mb-3">Gunakan indikator kelengkapan sebagai panduan sebelum finalisasi.</p>
+        <ul class="list-group list-group-flush">
+            <?php foreach ($sections as [$label, $route, $record, $columns]): ?>
+                <?php
+                $missing = array_filter($columns, static fn ($attribute) => empty($record->$attribute));
+                $progress = (int) ceil((count($columns) - count($missing)) * 100 / count($columns));
+                ?>
+                <li class="list-group-item px-0 py-3">
+                    <div class="d-flex justify-content-between gap-3 mb-2">
+                        <?= Html::a(Html::encode($label), $route, ['class' => 'fw-semibold']) ?>
+                        <span><?= $progress ?>%</span>
+                    </div>
+                    <div class="progress" role="progressbar" aria-label="<?= Html::encode($label) ?>"
+                         aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?= $progress ?>">
+                        <div class="progress-bar" style="width: <?= $progress ?>%"></div>
+                    </div>
+                    <?php if ($missing !== []): ?>
+                        <details class="mt-2 text-muted">
+                            <summary><?= count($missing) ?> kolom belum diisi</summary>
+                            <ul class="mb-0 mt-2">
+                                <?php foreach ($missing as $attribute): ?>
+                                    <li><?= Html::encode($record->getAttributeLabel($attribute)) ?></li>
+                                <?php endforeach ?>
+                            </ul>
+                        </details>
+                    <?php endif ?>
+                </li>
+            <?php endforeach ?>
+            <li class="list-group-item px-0 py-3 d-flex justify-content-between gap-3">
+                <?= Html::a('Nilai', ['grades'], ['class' => 'fw-semibold']) ?>
+                <span><?= $filledGrades ?> / <?= $gradeCount ?> terisi</span>
+            </li>
+            <li class="list-group-item px-0 py-3 d-flex justify-content-between gap-3">
+                <?= Html::a('Dokumen', ['documents'], ['class' => 'fw-semibold']) ?>
+                <span><?= $documentCount ?> diunggah</span>
+            </li>
+        </ul>
     </div>
 </div>

@@ -48,7 +48,7 @@ if ($this->params['showApplicantNavigation'] ?? false) {
     ]];
     $sections[] = $auth;
 } elseif ($this->params['showAdmissionPsb'] ?? false) {
-    $sections[0][1][] = [Yii::t('frontend', 'PSB'), ['/site/index', '#' => 'psb'], 'ti-file-text', []];
+    $sections[0][1][] = [Yii::t('frontend', 'Pendaftaran PSB'), ['/site/index', '#' => 'psb'], 'ti-file-text', []];
 }
 ?>
 <aside class="left-sidebar">
