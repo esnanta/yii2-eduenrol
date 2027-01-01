@@ -42,27 +42,27 @@ foreach ($family as $type => $member) {
     <div class="card-body">
         <h1 class="h4 mb-3"><?= Html::encode($this->title) ?></h1>
         <dl class="row">
-            <dt class="col-sm-4">Nomor pendaftaran</dt>
+            <dt class="col-sm-4"><?= Html::encode(Yii::t('frontend', 'Registration number')) ?></dt>
             <dd class="col-sm-8"><?= Html::encode($applicant->record_number) ?></dd>
-            <dt class="col-sm-4">Periode pendaftaran</dt>
+            <dt class="col-sm-4"><?= Html::encode(Yii::t('frontend', 'Admission period')) ?></dt>
             <dd class="col-sm-8"><?= Html::encode($applicant->admissionPeriod?->title) ?></dd>
-            <dt class="col-sm-4">Status finalisasi</dt>
+            <dt class="col-sm-4"><?= Html::encode(Yii::t('frontend', 'Finalization status')) ?></dt>
             <dd class="col-sm-8"><?= Html::encode($applicant->enumLabel('final_status')) ?></dd>
         </dl>
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-            <h2 class="h5 mb-0">Progres pengisian data</h2>
+            <h2 class="h5 mb-0"><?= Html::encode(Yii::t('frontend', 'Completion progress')) ?></h2>
             <?php if ($canFinalize): ?>
-                <?= Html::a('Finalisasi', ['final'], [
+                <?= Html::a(Html::encode(Yii::t('frontend', 'Finalize')), ['final'], [
                     'class' => 'btn btn-danger',
                     'data-method' => 'post',
                     'data-params' => ['verlock' => $applicant->verlock],
-                    'data-confirm' => 'Data yang difinalisasi tidak dapat diedit. Lanjutkan?',
+                    'data-confirm' => Yii::t('frontend', 'Finalized data cannot be edited. Continue?'),
                 ]) ?>
             <?php elseif (!$open && $applicant->date_final): ?>
-                <p class="mb-0">Selesai pada <?= Html::encode(Yii::$app->formatter->asDatetime($applicant->date_final)) ?></p>
+                <p class="mb-0"><?= Html::encode(Yii::t('frontend', 'Finalized on {date}', ['date' => Yii::$app->formatter->asDatetime($applicant->date_final)])) ?></p>
             <?php endif ?>
         </div>
-        <p class="bg-light rounded p-3 mb-3">Gunakan indikator kelengkapan sebagai panduan sebelum finalisasi.</p>
+        <p class="bg-light rounded p-3 mb-3"><?= Html::encode(Yii::t('frontend', 'Use the completion indicators as a guide before finalizing.')) ?></p>
         <ul class="list-group list-group-flush">
             <?php foreach ($sections as [$label, $route, $record, $columns]): ?>
                 <?php
@@ -80,7 +80,7 @@ foreach ($family as $type => $member) {
                     </div>
                     <?php if ($missing !== []): ?>
                         <details class="mt-2 text-muted">
-                            <summary><?= count($missing) ?> kolom belum diisi</summary>
+                            <summary><?= Html::encode(Yii::t('frontend', '{count, plural, one{# field missing} other{# fields missing}}', ['count' => count($missing)])) ?></summary>
                             <ul class="mb-0 mt-2">
                                 <?php foreach ($missing as $attribute): ?>
                                     <li><?= Html::encode($record->getAttributeLabel($attribute)) ?></li>
@@ -91,12 +91,12 @@ foreach ($family as $type => $member) {
                 </li>
             <?php endforeach ?>
             <li class="list-group-item px-0 py-3 d-flex justify-content-between gap-3">
-                <?= Html::a('Nilai', ['grades'], ['class' => 'fw-semibold']) ?>
-                <span><?= $filledGrades ?> / <?= $gradeCount ?> terisi</span>
+                <?= Html::a(Html::encode(Yii::t('frontend', 'Grade')), ['grades'], ['class' => 'fw-semibold']) ?>
+                <span><?= Html::encode(Yii::t('frontend', '{filled} of {total} completed', ['filled' => $filledGrades, 'total' => $gradeCount])) ?></span>
             </li>
             <li class="list-group-item px-0 py-3 d-flex justify-content-between gap-3">
-                <?= Html::a('Dokumen', ['documents'], ['class' => 'fw-semibold']) ?>
-                <span><?= $documentCount ?> diunggah</span>
+                <?= Html::a(Html::encode(Yii::t('frontend', 'Documents')), ['documents'], ['class' => 'fw-semibold']) ?>
+                <span><?= Html::encode(Yii::t('frontend', '{count} uploaded', ['count' => $documentCount])) ?></span>
             </li>
         </ul>
     </div>

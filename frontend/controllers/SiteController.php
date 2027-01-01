@@ -5,7 +5,6 @@ namespace frontend\controllers;
 use cheatsheet\Time;
 use common\models\project\AdmissionPeriod;
 use common\models\project\Applicant;
-use common\models\project\Office;
 use common\sitemap\UrlsIterator;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -63,7 +62,6 @@ class SiteController extends Controller
     public function actionIndex()
     {
         $period = AdmissionPeriod::find()->where(['is_active' => AdmissionPeriod::ENABLED])->one();
-        $office = Office::findOne(Yii::$app->params['admissionOfficeId']);
         $zone = new DateTimeZone('Asia/Jakarta');
         $now = new DateTimeImmutable('@' . time());
         $startsAt = $period?->date_start ? new DateTimeImmutable($period->date_start, $zone) : null;
@@ -80,8 +78,13 @@ class SiteController extends Controller
             'registrationWindowOpen' => $period?->isWithinRegistrationWindow($now) ?? false,
             'registrationAvailable' => $registrationAvailable,
             'applicant' => $applicant,
-            'schoolName' => trim($office?->title ?? ''),
+            'periodTitle' => trim($period?->title ?? ''),
         ]);
+    }
+
+    public function actionRegistrationGuide(): string
+    {
+        return $this->render('registration-guide');
     }
 
     /**

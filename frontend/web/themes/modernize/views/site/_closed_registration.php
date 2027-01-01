@@ -30,7 +30,7 @@ use yii\helpers\Html;
                 </tr>
                 <tr>
                     <td>3</td>
-                    <th scope="row" class="fw-normal"><?= Html::encode(Yii::t('frontend', 'Tutup')) ?></th>
+                    <th scope="row" class="fw-normal"><?= Html::encode(Yii::t('frontend', 'Closed')) ?></th>
                     <td class="text-nowrap"><?= Html::encode($endsAt->format('d-m-Y H:i:s')) ?></td>
                 </tr>
             <?php endif ?>

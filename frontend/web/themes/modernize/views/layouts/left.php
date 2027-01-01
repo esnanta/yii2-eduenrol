@@ -9,7 +9,10 @@ $user = Yii::$app->user;
 $sections = [
     [
         $user->isGuest ? Yii::t('frontend', 'Guest') : $user->identity->username,
-        [[Yii::t('frontend', 'Rumah'), ['/site/index'], 'ti-home', []]],
+        [
+            [Yii::t('frontend', 'Home'), ['/site/index'], 'ti-home', []],
+            [Yii::t('frontend', 'Registration guide'), ['/site/registration-guide'], 'ti-book', []],
+        ],
     ],
     [
         Yii::t('frontend', 'Auth'),
@@ -25,7 +28,6 @@ if ($this->params['showAdmissionRegister'] ?? false) {
     $sections[1][1][] = [Yii::t('frontend', 'Register'), ['/user/sign-in/signup'], 'ti-user-plus', []];
 }
 if ($this->params['showApplicantNavigation'] ?? false) {
-    $sections[0][1][] = [Yii::t('frontend', 'PSB'), ['/applicant/summary'], 'ti-file-text', []];
     $family = [];
     foreach (ApplicantFamily::options('family_type') as $type => $label) {
         $family[] = [$label, ['/applicant/family', 'type' => $type]];
@@ -38,17 +40,17 @@ if ($this->params['showApplicantNavigation'] ?? false) {
     $sections[] = [Yii::t('frontend', 'Data'), [
         [Yii::t('frontend', 'Profile'), ['/applicant/view'], 'ti-user', []],
         [Yii::t('frontend', 'Almamater'), null, 'ti-school', [
-            ['Sekolah Dasar', ['/applicant/almamater', 'edu' => 3]],
-            ['Sekolah Menengah Pertama', ['/applicant/almamater', 'edu' => 4]],
+            [Yii::t('frontend', 'Elementary School'), ['/applicant/almamater', 'edu' => 3]],
+            [Yii::t('frontend', 'Junior High School'), ['/applicant/almamater', 'edu' => 4]],
         ]],
         [Yii::t('frontend', 'Family'), null, 'ti-users', $family],
         [Yii::t('frontend', 'Grade'), $grades === [] ? ['/applicant/grades'] : null, 'ti-file-text', $grades],
-        ['Dokumen', ['/applicant/documents'], 'ti-files', []],
+        [Yii::t('frontend', 'Documents'), ['/applicant/documents'], 'ti-files', []],
         [Yii::t('frontend', 'Summary'), ['/applicant/summary'], 'ti-checklist', []],
     ]];
     $sections[] = $auth;
 } elseif ($this->params['showAdmissionPsb'] ?? false) {
-    $sections[0][1][] = [Yii::t('frontend', 'Pendaftaran PSB'), ['/site/index', '#' => 'psb'], 'ti-file-text', []];
+    $sections[0][1][] = [Yii::t('frontend', 'Admission registration'), ['/site/index', '#' => 'psb'], 'ti-file-text', []];
 }
 ?>
 <aside class="left-sidebar">
@@ -76,14 +78,12 @@ if ($this->params['showApplicantNavigation'] ?? false) {
                                 . Html::tag('span', Html::encode($label), ['class' => 'hide-menu']);
                             ?>
                             <?php if ($route === null): ?>
-                                <details>
-                                    <summary class="sidebar-link"><?= $linkContent ?></summary>
-                                    <ul class="list-unstyled ms-3">
-                                        <?php foreach ($options as [$childLabel, $childRoute]): ?>
-                                            <li><?= Html::a(Html::encode($childLabel), $childRoute, ['class' => 'sidebar-link']) ?></li>
-                                        <?php endforeach ?>
-                                    </ul>
-                                </details>
+                                <div class="sidebar-link"><?= $linkContent ?></div>
+                                <ul class="list-unstyled ms-3">
+                                    <?php foreach ($options as [$childLabel, $childRoute]): ?>
+                                        <li><?= Html::a(Html::encode($childLabel), $childRoute, ['class' => 'sidebar-link']) ?></li>
+                                    <?php endforeach ?>
+                                </ul>
                             <?php else: ?>
                                 <?= Html::a($linkContent, $route, ['class' => 'sidebar-link'] + $options) ?>
                             <?php endif ?>

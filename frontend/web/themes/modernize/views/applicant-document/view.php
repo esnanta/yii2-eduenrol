@@ -9,8 +9,8 @@ use yii\helpers\Html;
 /** @var bool $editable */
 
 $this->title = $title;
-$this->params['breadcrumbs'][] = ['label' => 'PSB', 'url' => ['/applicant/summary']];
-$this->params['breadcrumbs'][] = ['label' => 'Dokumen', 'url' => ['documents']];
+$this->params['breadcrumbs'][] = ['label' => Yii::t('frontend', 'PSB'), 'url' => ['/applicant/summary']];
+$this->params['breadcrumbs'][] = ['label' => Yii::t('frontend', 'Documents'), 'url' => ['documents']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="card">
@@ -18,7 +18,7 @@ $this->params['breadcrumbs'][] = $this->title;
         <h1 class="h4"><?= Html::encode($title) ?></h1>
         <p><?= Html::encode($model->enumLabel('document_status')) ?></p>
         <?php if ($model->file_name): ?>
-            <?= Html::a('Unduh PDF', ['document-file', 'id' => $model->id], ['class' => 'btn btn-outline-primary mb-3']) ?>
+            <?= Html::a(Html::encode(Yii::t('frontend', 'Download PDF')), ['document-file', 'id' => $model->id], ['class' => 'btn btn-outline-primary mb-3']) ?>
         <?php endif ?>
         <?php if ($editable): ?>
             <?php $form = ActiveForm::begin(['id' => 'applicant-document-details-form']); ?>
@@ -26,13 +26,13 @@ $this->params['breadcrumbs'][] = $this->title;
             <?= $form->errorSummary($model) ?>
             <?= $form->field($model, 'title')->textInput() ?>
             <?= $form->field($model, 'description')->textarea(['rows' => 3]) ?>
-            <?= Html::submitButton('Simpan', ['class' => 'btn btn-primary']) ?>
+            <?= Html::submitButton(Html::encode(Yii::t('frontend', 'Save')), ['class' => 'btn btn-primary']) ?>
             <?php ActiveForm::end() ?>
-            <?= Html::a('Hapus dokumen', ['document-delete', 'id' => $model->id], [
+            <?= Html::a(Html::encode(Yii::t('frontend', 'Delete document')), ['document-delete', 'id' => $model->id], [
                 'class' => 'btn btn-outline-danger mt-3',
                 'data-method' => 'post',
                 'data-params' => ['verlock' => $model->verlock],
-                'data-confirm' => 'Hapus dokumen ini?',
+                'data-confirm' => Yii::t('frontend', 'Delete this document?'),
             ]) ?>
         <?php else: ?>
             <p><?= Html::encode($model->title) ?></p>

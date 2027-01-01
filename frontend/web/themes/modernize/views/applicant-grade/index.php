@@ -25,7 +25,7 @@ $this->params['breadcrumbs'][] = $this->title;
         <div class="table-responsive">
             <table class="table table-striped align-middle">
                 <thead>
-                    <tr><th scope="col">Semester</th><th scope="col">Mata pelajaran</th><th scope="col">Nilai</th></tr>
+                    <tr><th scope="col"><?= Html::encode(Yii::t('frontend', 'Semester')) ?></th><th scope="col"><?= Html::encode(Yii::t('frontend', 'Subject')) ?></th><th scope="col"><?= Html::encode(Yii::t('frontend', 'Grade')) ?></th></tr>
                 </thead>
                 <tbody>
                     <?php foreach ($grades as $grade): ?>

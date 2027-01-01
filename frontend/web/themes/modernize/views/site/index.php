@@ -9,10 +9,9 @@ use yii\helpers\Html;
 /** @var bool $registrationWindowOpen */
 /** @var bool $registrationAvailable */
 /** @var \common\models\project\Applicant|null $applicant */
-/** @var string $schoolName */
+/** @var string $periodTitle */
 
-$this->title = $schoolName === '' ? Yii::t('frontend', 'PPDB')
-    : Yii::t('frontend', 'PPDB {school}', ['school' => $schoolName]);
+$this->title = $periodTitle === '' ? Yii::t('frontend', 'PPDB') : $periodTitle;
 $upcoming = $startsAt !== null && $endsAt !== null && $now < $startsAt;
 $status = match (true) {
     $registrationWindowOpen => Yii::t('frontend', 'Ongoing'),
