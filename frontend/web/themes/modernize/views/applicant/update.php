@@ -1,6 +1,7 @@
 <?php
 
 use common\models\project\Applicant;
+use common\models\project\ApplicantAlmamater;
 use yii\bootstrap5\ActiveForm;
 use yii\helpers\Html;
 
@@ -36,6 +37,8 @@ $this->params['breadcrumbs'][] = $title;
             <?= Html::submitButton(Yii::t('frontend', 'Save'), ['class' => 'btn btn-primary']) ?>
             <?php if ($model instanceof Applicant): ?>
                 <?= Html::a(Yii::t('frontend', 'Cancel'), ['view'], ['class' => 'btn btn-outline-secondary ms-2']) ?>
+            <?php elseif ($model instanceof ApplicantAlmamater): ?>
+                <?= Html::a(Yii::t('frontend', 'Cancel'), ['almamater', 'edu' => $model->educational_stage_id], ['class' => 'btn btn-outline-secondary ms-2']) ?>
             <?php endif ?>
             <?php ActiveForm::end() ?>
         <?php else: ?>

@@ -128,6 +128,14 @@ final class AdmissionEnrollmentCest
         $I->dontSeeElement('#applicant-edit-form');
         $I->amOnRoute('/applicant/update');
         $I->seeElement('#applicant-edit-form');
+        foreach ([3, 4] as $edu) {
+            $I->amOnRoute('/applicant/almamater', ['edu' => $edu]);
+            $I->seeResponseCodeIs(200);
+            $I->seeElement('a#edit-almamater');
+            $I->dontSeeElement('#applicant-edit-form');
+            $I->amOnRoute('/applicant/almamater-update', ['edu' => $edu]);
+            $I->seeElement('#applicant-edit-form');
+        }
         $I->amOnRoute('/applicant/summary');
         $printRoutes = ['print-card', 'print-card-achievement', 'print-document'];
         foreach ($printRoutes as $route) {
@@ -187,6 +195,12 @@ final class AdmissionEnrollmentCest
         $I->see(Yii::$app->formatter->asDatetime($applicant->date_final), '#applicant-finalization-status');
         $I->dontSee('Completion progress');
         $I->dontSee('Use the completion indicators as a guide before finalizing.');
+        $I->amOnRoute('/applicant/almamater', ['edu' => 3]);
+        $I->see('Synthetic school');
+        $I->seeElement('button#edit-almamater[disabled]');
+        $I->dontSeeElement('#applicant-edit-form');
+        $I->amOnRoute('/applicant/almamater-update', ['edu' => 3]);
+        $I->seeResponseCodeIs(409);
         $I->amOnRoute('/applicant/family', ['type' => 2]);
         $I->seeElement('#sidebarnav a.active[aria-current="page"][href*="type=2"]');
         $I->dontSeeElement('#sidebarnav a.active[href*="type=1"]');

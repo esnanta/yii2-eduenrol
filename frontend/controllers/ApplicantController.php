@@ -58,6 +58,7 @@ class ApplicantController extends Controller
                     'photo-preview' => ['GET', 'HEAD'],
                     'photo-delete' => ['DELETE'],
                     'almamater' => ['GET', 'HEAD', 'POST'],
+                    'almamater-update' => ['GET', 'HEAD', 'POST'],
                     'family' => ['GET', 'HEAD', 'POST'],
                     'grades' => ['GET', 'HEAD'],
                     'grade' => ['GET', 'HEAD', 'POST'],
@@ -332,8 +333,38 @@ class ApplicantController extends Controller
         if (!$model instanceof ApplicantAlmamater) {
             throw new NotFoundHttpException();
         }
-        return $this->editProfile($applicant, $model, 'applicant-almamater/view', $model->educationalStage?->title
-            ?? Yii::t('frontend', 'Almamater'), [
+        $title = $model->educationalStage?->title ?? Yii::t('frontend', 'Almamater');
+        $fields = $this->almamaterFields();
+        if (Yii::$app->request->isPost) {
+            return $this->updateAlmamater($applicant, $model, $title, $fields, $edu);
+        }
+
+        return $this->render(self::VIEWS . 'applicant-almamater/view', [
+            'model' => $model, 'title' => $title, 'fields' => $fields, 'editable' => $applicant->isEditable(),
+        ]);
+    }
+
+    public function actionAlmamaterUpdate(int $edu): Response|string
+    {
+        $applicant = $this->ownedApplicant();
+        $model = $applicant->getApplicantAlmamaters()->andWhere(['educational_stage_id' => $edu])->one();
+        if (!$model instanceof ApplicantAlmamater) {
+            throw new NotFoundHttpException();
+        }
+
+        return $this->updateAlmamater($applicant, $model,
+            $model->educationalStage?->title ?? Yii::t('frontend', 'Almamater'), $this->almamaterFields(), $edu);
+    }
+
+    private function updateAlmamater(Applicant $applicant, ApplicantAlmamater $model, string $title, array $fields, int $edu): Response|string
+    {
+        $this->requireEditable($applicant);
+        return $this->editProfile($applicant, $model, 'applicant/update', $title, $fields, ['almamater', 'edu' => $edu]);
+    }
+
+    private function almamaterFields(): array
+    {
+        return [
             'title' => 'text', 'national_school_principal_number' => 'text',
             'school_status' => ApplicantAlmamater::options('school_status'),
             'national_registration_number' => 'text', 'school_registration_number' => 'text',
@@ -344,7 +375,7 @@ class ApplicantController extends Controller
             'residence_id' => $this->referenceOptions(Residence::class),
             'transportation_id' => $this->referenceOptions(Transportation::class),
             'distance' => 'text', 'description' => 'textarea',
-        ], ['almamater', 'edu' => $edu]);
+        ];
     }
 
     public function actionFamily(int $type): Response|string
