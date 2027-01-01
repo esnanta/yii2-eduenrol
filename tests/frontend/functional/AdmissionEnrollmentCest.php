@@ -172,6 +172,12 @@ final class AdmissionEnrollmentCest
         foreach ($printRoutes as $route) {
             $I->seeElement('a#' . $route . '[href]');
         }
+        $I->seeElement('#sidebarnav a.active[aria-current="page"]');
+        $I->seeNumberOfElements('#sidebarnav ul.in', 3);
+        $I->amOnRoute('/applicant/family', ['type' => 2]);
+        $I->seeElement('#sidebarnav a.active[aria-current="page"][href*="type=2"]');
+        $I->dontSeeElement('#sidebarnav a.active[href*="type=1"]');
+        $I->seeNumberOfElements('#sidebarnav ul.in', 3);
         foreach ($printRoutes as $route) {
             $I->amOnRoute('/applicant/' . $route, ['id' => $otherApplicant->id, 'edit' => 't']);
             $I->seeResponseCodeIs(200);

@@ -6,6 +6,20 @@ use common\models\project\ApplicantFamily;
 /** @var string $assetBaseUrl */
 
 $user = Yii::$app->user;
+$currentRoute = '/' . Yii::$app->controller->getRoute();
+$request = Yii::$app->request;
+$isActive = static function ($route) use ($currentRoute, $request): bool {
+    if (!is_array($route) || ($route[0] ?? null) !== $currentRoute) {
+        return false;
+    }
+    foreach ($route as $key => $value) {
+        if (is_string($key) && (string) $request->get($key) !== (string) $value) {
+            return false;
+        }
+    }
+
+    return true;
+};
 $sections = [
     [
         $user->isGuest ? Yii::t('frontend', 'Guest') : $user->identity->username,
@@ -64,27 +78,39 @@ if ($this->params['showApplicantNavigation'] ?? false) {
             ]) ?>
         </div>
         <nav class="sidebar-nav scroll-sidebar" data-simplebar>
-            <ul id="sidebarnav">
+            <ul id="sidebarnav" data-server-navigation="true">
                 <?php foreach ($sections as [$heading, $links]): ?>
                     <li class="nav-small-cap">
                         <i class="ti ti-dots nav-small-cap-icon fs-4" aria-hidden="true"></i>
                         <span class="hide-menu"><?= Html::encode($heading) ?></span>
                     </li>
                     <?php foreach ($links as [$label, $route, $icon, $options]): ?>
-                        <li class="sidebar-item">
+                        <?php
+                        $active = $route === null
+                            ? in_array(true, array_map(static fn ($child) => $isActive($child[1]), $options), true)
+                            : $isActive($route);
+                        ?>
+                        <li class="sidebar-item<?= $active ? ' selected' : '' ?>">
                             <?php $linkContent =
                                 Html::tag('span', Html::tag('i', '', ['class' => 'ti ' . $icon, 'aria-hidden' => 'true']))
                                 . Html::tag('span', Html::encode($label), ['class' => 'hide-menu']);
                             ?>
                             <?php if ($route === null): ?>
-                                <div class="sidebar-link"><?= $linkContent ?></div>
-                                <ul class="list-unstyled ms-3">
+                                <div class="sidebar-link" aria-expanded="true"><?= $linkContent ?></div>
+                                <ul class="list-unstyled ms-3 in">
                                     <?php foreach ($options as [$childLabel, $childRoute]): ?>
-                                        <li><?= Html::a(Html::encode($childLabel), $childRoute, ['class' => 'sidebar-link']) ?></li>
+                                        <?php $childActive = $isActive($childRoute); ?>
+                                        <li><?= Html::a(Html::encode($childLabel), $childRoute, [
+                                            'class' => 'sidebar-link' . ($childActive ? ' active' : ''),
+                                            'aria-current' => $childActive ? 'page' : null,
+                                        ]) ?></li>
                                     <?php endforeach ?>
                                 </ul>
                             <?php else: ?>
-                                <?= Html::a($linkContent, $route, ['class' => 'sidebar-link'] + $options) ?>
+                                <?= Html::a($linkContent, $route, [
+                                    'class' => 'sidebar-link' . ($active ? ' active' : ''),
+                                    'aria-current' => $active ? 'page' : null,
+                                ] + $options) ?>
                             <?php endif ?>
                         </li>
                     <?php endforeach ?>

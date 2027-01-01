@@ -9,6 +9,10 @@ File: js
 // ==============================================================
 $(function () {
     "use strict";
+    // The application renders active routes and expanded groups on the server.
+    if ($("#sidebarnav").is("[data-server-navigation]")) {
+      return;
+    }
     var url = window.location + "";
     var path = url.replace(
       window.location.protocol + "//" + window.location.host + "/",
